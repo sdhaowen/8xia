@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第2单元·第2节 卷积神经网络及其应用 — 视觉工坊</title>
+<style>
+:root{
+  --bg:#eef2f7;
+  --grid-line:rgba(15,118,110,.08);
+  --paper:#ffffff;
+  --paper2:#f8fafc;
+  --ink:#1e293b;
+  --muted:#64748b;
+  --acc:#ea580c;
+  --acc-soft:#ffedd5;
+  --acc2:#0f766e;
+  --acc2-soft:#ccfbf1;
+  --line:#dbe3ee;
+  --ok:#16a34a;
+  --bad:#dc2626;
+  --warn:#d97706;
+  --mono:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+  --radius:14px;
+  --shadow:0 8px 24px rgba(30,41,59,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:
+    repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 28px),
+    var(--bg);
+  color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-size:16px;line-height:1.7;min-height:100vh;
+}
+header.top{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+  border-bottom:2px solid var(--acc);
+  padding:10px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.badge-unit{
+  background:var(--acc-soft);border:1px solid var(--acc);color:#9a3412;
+  padding:3px 12px;border-radius:6px;font-size:13px;white-space:nowrap;
+}
+header.top h1{font-size:19px;font-weight:800;letter-spacing:.5px;color:#0f172a}
+header.top .pages{color:var(--muted);font-size:13px}
+header.top a.home{
+  margin-left:auto;color:var(--acc2);text-decoration:none;font-size:14px;
+  border:1.5px solid var(--acc2);padding:4px 14px;border-radius:6px;transition:.2s;background:#fff;
+}
+header.top a.home:hover{background:var(--acc2);color:#fff}
+.hero{max-width:1240px;margin:24px auto 4px;padding:0 20px}
+.hero .board{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:20px 26px;
+  border-top:6px solid var(--acc);position:relative;
+}
+.hero h2{font-size:25px;color:#0f172a}
+.hero h2 .px{color:var(--acc);font-family:var(--mono);letter-spacing:2px}
+.hero p{color:var(--muted);margin-top:6px;max-width:940px}
+nav.quick{
+  max-width:1240px;margin:14px auto;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap;
+}
+nav.quick a{
+  color:var(--ink);text-decoration:none;font-size:13.5px;background:var(--paper);
+  border:1px solid var(--line);border-left:4px solid var(--acc2);
+  padding:5px 13px;border-radius:6px;transition:.2s;box-shadow:0 2px 6px rgba(30,41,59,.06);
+}
+nav.quick a:hover{border-color:var(--acc);border-left-color:var(--acc);color:var(--acc)}
+main{max-width:1240px;margin:0 auto;padding:6px 20px 40px}
+section.mod{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);margin:26px 0;padding:22px 24px;
+}
+section.mod>h3{font-size:20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#0f172a}
+.mod-no{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:30px;height:30px;border-radius:6px;font-size:15px;
+  background:var(--acc);color:#fff;font-weight:800;
+}
+.mod-tag{font-size:12px;color:var(--acc2);border:1px solid var(--acc2);border-radius:4px;padding:1px 9px;background:var(--acc2-soft)}
+.taskbox{
+  margin:12px 0;padding:10px 14px;border-left:4px solid var(--acc);
+  background:linear-gradient(90deg,var(--acc-soft),#fff 85%);
+  border-radius:0 10px 10px 0;color:#7c2d12;font-size:14.5px;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid2-13{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media (max-width:960px){.grid2,.grid2-13,.grid3{grid-template-columns:1fr}}
+.subcard{background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.subcard h4{font-size:15.5px;color:var(--acc2);margin-bottom:8px}
+button{
+  font-family:inherit;font-size:14px;cursor:pointer;background:#fff;color:var(--ink);
+  border:1px solid #cbd5e1;border-radius:8px;padding:7px 15px;transition:.15s;
+  box-shadow:0 1px 3px rgba(30,41,59,.08);
+}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.primary:hover{filter:brightness(1.1);color:#fff}
+button.teal{background:var(--acc2);border-color:var(--acc2);color:#fff}
+button.teal:hover{filter:brightness(1.1);color:#fff}
+button.ghost{background:transparent;box-shadow:none}
+button.danger{border-color:#fecaca;color:var(--bad)}
+button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.feedback{min-height:26px;margin-top:10px;padding:8px 12px;border-radius:8px;font-size:14px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:#f0fdf4;border:1px solid #86efac;color:#166534}
+.feedback.bad{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b}
+.feedback.info{background:#eff6ff;border:1px solid #93c5fd;color:#1e40af}
+.hintbox{
+  margin-top:8px;padding:8px 12px;border-radius:8px;font-size:13.5px;display:none;
+  background:#fffbeb;border:1px dashed #f59e0b;color:#92400e;
+}
+.hintbox.show{display:block}
+.mono{font-family:var(--mono)}
+.statline{font-size:14px;color:var(--muted);margin-top:6px}
+.statline b{color:var(--acc);font-family:var(--mono)}
+.slider-row{display:grid;grid-template-columns:110px 1fr 64px;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+.slider-row label{color:var(--muted)}
+.slider-row output{font-family:var(--mono);color:var(--acc2);text-align:right;font-weight:700}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;height:6px;border-radius:3px;width:100%;
+  background:linear-gradient(90deg,var(--acc2),var(--acc));outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;
+  background:#fff;border:3px solid var(--acc);cursor:pointer;
+}
+select,input[type=number],textarea{
+  font-family:inherit;font-size:14px;background:#fff;color:var(--ink);
+  border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;
+}
+input[type=number].knum{width:58px;text-align:center;font-family:var(--mono)}
+.pxwrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.pxgrid{
+  display:grid;grid-template-columns:repeat(16,17px);grid-auto-rows:17px;gap:1px;
+  background:#94a3b8;border:2px solid #475569;width:max-content;user-select:none;touch-action:none;
+}
+.pxgrid .c{cursor:crosshair}
+.pxgrid .c.detect-hit{outline:3px solid var(--ok);z-index:2}
+.pxgrid .c.detect-miss{outline:3px solid var(--bad);z-index:2}
+.mtx{
+  font-family:var(--mono);font-size:9.5px;line-height:1.35;letter-spacing:0;
+  background:#0f172a;color:#7dd3fc;border-radius:8px;padding:10px 12px;
+  overflow:auto;max-width:100%;white-space:pre;
+}
+.charart{
+  font-family:var(--mono);font-size:11px;line-height:1.05;letter-spacing:1px;
+  background:#0f172a;color:#e2e8f0;border-radius:8px;padding:12px 14px;
+  overflow:auto;white-space:pre;
+}
+.convgrids{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.cgrid{display:grid;gap:1px;background:#94a3b8;border:2px solid #475569;width:max-content}
+.cgrid .cc{
+  width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:10.5px;position:relative;
+}
+.cgrid .cc.rf{outline:3px solid var(--acc);outline-offset:-2px;z-index:2}
+.cgrid .cc.cur{outline:3px solid #7c3aed;outline-offset:-2px;z-index:2}
+.cgrid.small .cc{width:30px;height:30px}
+.kernel-grid{display:grid;grid-template-columns:repeat(3,58px);gap:4px;margin:8px 0}
+.calc-panel{
+  font-family:var(--mono);font-size:12.5px;background:#0f172a;color:#a5f3fc;
+  border-radius:8px;padding:10px 12px;margin-top:10px;white-space:pre-wrap;line-height:1.8;min-height:64px;
+}
+.formula{
+  font-family:var(--mono);background:#0f172a;color:#fdba74;border-radius:8px;
+  padding:6px 12px;margin:8px 0;font-size:14.5px;display:inline-block;
+}
+.lenet-slots{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;counter-reset:slot}
+.lenet-slot{
+  min-width:130px;min-height:86px;border:2px dashed #cbd5e1;border-radius:10px;
+  padding:6px 8px;font-size:12.5px;background:#fff;position:relative;flex:1;
+}
+.lenet-slot::before{
+  counter-increment:slot;content:"第" counter(slot) "层";
+  position:absolute;top:-11px;left:8px;background:#fff;padding:0 6px;
+  font-size:11px;color:var(--muted);
+}
+.lenet-slot.filled{border-style:solid;border-color:var(--acc2);background:var(--acc2-soft);cursor:pointer}
+.lenet-slot.rightpos{border-color:var(--ok);background:#f0fdf4}
+.lenet-slot.wrongpos{border-color:var(--bad);background:#fef2f2}
+.lenet-pool{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.lenet-card{
+  border:1.5px solid var(--acc);background:var(--acc-soft);border-radius:10px;
+  padding:8px 10px;font-size:12.5px;cursor:pointer;transition:.15s;max-width:190px;
+}
+.lenet-card:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(234,88,12,.25)}
+.lenet-card b{display:block;font-size:13px;color:#9a3412}
+.lenet-card .mono{color:#7c2d12;font-size:11.5px}
+table.tt{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}
+table.tt th,table.tt td{border:1px solid var(--line);padding:6px 9px;text-align:center;font-family:var(--mono)}
+table.tt th{background:var(--paper2);color:var(--acc2);font-family:inherit}
+.probbars{margin-top:10px}
+.probbar{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.probbar .bar{height:18px;border-radius:4px;background:#e2e8f0;overflow:hidden}
+.probbar .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));width:0%;transition:width .5s}
+.probbar output{font-family:var(--mono);color:var(--acc2);font-weight:700}
+.pipeline{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.pipe-stage{
+  border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;
+  font-size:12.5px;text-align:center;min-width:96px;transition:.3s;
+}
+.pipe-stage.lit{border-color:var(--acc);background:var(--acc-soft);box-shadow:0 3px 10px rgba(234,88,12,.25)}
+.pipe-stage .big{font-size:30px;line-height:1.2}
+.pipe-arrow{color:var(--muted);font-size:18px}
+.featmaps{display:flex;gap:6px;justify-content:center;margin-top:4px}
+.featmaps canvas{border:1px solid var(--line);border-radius:4px}
+.log-list{
+  max-height:260px;overflow:auto;background:#0f172a;border-radius:10px;
+  padding:10px 14px;font-size:13px;font-family:var(--mono);color:#94c7e8;
+}
+.log-list div{border-bottom:1px dashed #1e3a5f;padding:4px 0}
+.progress-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:3px 12px;color:var(--muted);background:#fff}
+.chip.done{border-color:var(--ok);color:var(--ok);background:#f0fdf4}
+.quiz-mini{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+footer{
+  border-top:2px solid var(--acc);margin-top:30px;padding:20px;text-align:center;
+  color:var(--muted);font-size:13px;line-height:2;background:rgba(255,255,255,.8);
+}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <span class="badge-unit">第2单元 洞明世事:机器能识别</span>
+  <h1>第2节 卷积神经网络及其应用</h1>
+  <span class="pages">教材 P53—P64</span>
+  <a class="home" href="./index.html">⌂ 返回目录</a>
+</header>
+
+<div class="hero">
+  <div class="board">
+    <h2>👁 视觉工坊 <span class="px">PIXEL &gt;&gt; FEATURE</span></h2>
+    <p>要让机器认出昆虫,得先让它“看懂”图像。在计算机眼里,图像只是一张充满数字的表格(数字矩阵)。本工坊里,你将亲手涂像素、做字符画、推着卷积核在图像上滑动、给数据“瘦身”(池化),再把 LeNet 模型一层层拼起来——体验一幅昆虫图像如何一步步变成分类结果。</p>
+  </div>
+</div>
+
+<nav class="quick">
+  <a href="#mod1">① 像素与灰度矩阵</a>
+  <a href="#mod2">② 字符画生成器</a>
+  <a href="#mod3">③ 卷积核滑动实验</a>
+  <a href="#mod4">④ 步长与填充</a>
+  <a href="#mod5">⑤ 池化实验</a>
+  <a href="#mod6">⑥ LeNet 拼装台</a>
+  <a href="#mod7">⑦ 昆虫推理流水线</a>
+  <a href="#mod8">⑧ 工坊记录台</a>
+</nav>
+
+<main>
+
+<!-- ============ 模块1 像素与灰度矩阵 ============ -->
+<section class="mod" id="mod1">
+  <h3><span class="mod-no">1</span>像素画板:图像 = 数字矩阵 <span class="mod-tag">原理可视化 · 数据任务</span></h3>
+  <div class="taskbox">
+    任务:下面是一幅 16×16 的灰度图(0=全黑,255=全白)。选择画笔灰度后,在左边格子上点击或拖动涂色,右边的数值矩阵会同步变化——图像和矩阵本来就是同一个东西!涂完后开启“灰度侦探”小挑战:在图中点出灰度值<b>最大</b>的像素。
+  </div>
+  <div class="pxwrap">
+    <div>
+      <div class="btnrow">
+        图案:
+        <button class="on" data-pat="ladybug" id="patLady">🐞 瓢虫</button>
+        <button data-pat="butterfly" id="patBfly">🦋 蝴蝶</button>
+        <button data-pat="dragonfly" id="patDfly">🪰 蜻蜓</button>
+      </div>
+      <div class="pxgrid" id="pxGrid"></div>
+      <div class="slider-row" style="max-width:330px;margin-top:10px">
+        <label>画笔灰度</label><input type="range" id="brush" min="0" max="255" step="5" value="255"><output id="brushO">255</output>
+      </div>
+      <div class="btnrow">
+        <button id="pxInvert">◑ 反相(255−v)</button>
+        <button id="pxReset">↺ 恢复图案</button>
+      </div>
+    </div>
+    <div style="flex:1;min-width:300px">
+      <h4 style="color:var(--acc2);font-size:15px">灰度值矩阵(16×16,与左图实时联动)</h4>
+      <div class="mtx" id="pxMatrix"></div>
+      <div class="statline">当前最亮值 <b id="pxMax">—</b> · 最暗值 <b id="pxMin">—</b> · 彩色图像则是每个像素有 R、G、B 三个 0~255 的数值。</div>
+      <div class="btnrow">
+        <button class="primary" id="detectBtn">🔍 开始“灰度侦探”挑战</button>
+        <button id="detectHint1">提示1</button>
+        <button id="detectHint2">提示2</button>
+      </div>
+      <div class="feedback" id="pxFb"></div>
+      <div class="hintbox" id="pxHintBox"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块2 字符画生成器 ============ -->
+<section class="mod" id="mod2">
+  <h3><span class="mod-no">2</span>体验活动:灰度图 → 字符画 <span class="mod-tag">数据任务</span></h3>
+  <div class="taskbox">
+    任务:教材里小清用 Python 按灰度大小输出不同字符,得到一幅字符画。这里同样的原理:亮的像素用“稀疏”的字符,暗的像素用“浓密”的字符。它用的就是模块①里你涂的那幅图——回去改几个像素,再点“重新生成”看看变化!
+  </div>
+  <div class="grid2">
+    <div class="subcard">
+      <h4>生成设置</h4>
+      <div style="margin-bottom:8px">
+        字符集:
+        <select id="charsetSel">
+          <option value="@#%*+=-:. ">经典浓淡 @#%*+=-:.</option>
+          <option value="■▓▒░  ">方块渐变 ■▓▒░</option>
+          <option value="虫甲羽小点..  ">汉字画 虫甲羽小点</option>
+        </select>
+        <label style="margin-left:10px"><input type="checkbox" id="charInvert"> 亮暗反转</label>
+      </div>
+      <div class="btnrow">
+        <button class="primary" id="charGen">✒ 重新生成字符画</button>
+        <button id="charDownload">⬇ 下载字符画(.txt)</button>
+      </div>
+      <div class="feedback" id="charFb"></div>
+      <div class="statline">原理:每个像素的灰度 v(0~255)被换算成字符表里的第 ⌊(255−v)÷256×字符数⌋ 个字符。数值大(亮)→ 字符稀疏;数值小(暗)→ 字符浓密。</div>
+    </div>
+    <div class="subcard">
+      <h4>字符画输出</h4>
+      <div class="charart" id="charArt">(点击“重新生成字符画”)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块3 卷积核滑动实验 ============ -->
+<section class="mod" id="mod3">
+  <h3><span class="mod-no">3</span>卷积核滑动实验台 <span class="mod-tag">动态模拟</span></h3>
+  <div class="taskbox">
+    任务:卷积核就像一个“过滤器”,在图像上滑一遍,与它相似的特征就被记录下来。左边 8×8 输入图(由模块①的图缩小而来),中间是 3×3 卷积核。点“单步”看卷积核挪一格、算一次乘加;点“运行”看它自动滑完全图,生成 6×6 特征图。换不同的卷积核,比较特征图差别!
+  </div>
+  <div class="btnrow">
+    卷积核:
+    <button class="on" data-k="vedge">竖直边缘</button>
+    <button data-k="hedge">水平边缘</button>
+    <button data-k="blur">模糊(均值)</button>
+    <button data-k="sharpen">锐化</button>
+    <button data-k="custom">自定义…</button>
+  </div>
+  <div id="customKWrap" style="display:none">
+    <div class="kernel-grid" id="customKGrid"></div>
+    <div class="statline">修改数字后点“重置”生效。</div>
+  </div>
+  <div class="convgrids">
+    <div>
+      <h4 style="color:var(--acc2);font-size:14px">输入 8×8(灰度)</h4>
+      <div class="cgrid" id="convIn" style="grid-template-columns:repeat(8,34px)"></div>
+    </div>
+    <div>
+      <h4 style="color:var(--acc);font-size:14px">卷积核 3×3</h4>
+      <div class="cgrid small" id="convK" style="grid-template-columns:repeat(3,30px)"></div>
+      <div class="statline" style="max-width:150px">橙框=当前感受野<br>紫框=当前输出格</div>
+    </div>
+    <div>
+      <h4 style="color:#7c3aed;font-size:14px">特征图 6×6</h4>
+      <div class="cgrid" id="convOut" style="grid-template-columns:repeat(6,34px)"></div>
+    </div>
+  </div>
+  <div class="btnrow">
+    <button class="primary" id="convRun">▶ 运行</button>
+    <button id="convPause">⏸ 暂停</button>
+    <button id="convStep">⏭ 单步</button>
+    <button class="ghost" id="convReset">↺ 重置</button>
+    <span class="statline">进度:<b id="convPos">0</b>/36 格</span>
+  </div>
+  <div class="calc-panel" id="convCalc">点“单步”查看当前位置的乘加计算过程。</div>
+  <div class="feedback" id="convFb"></div>
+</section>
+
+<!-- ============ 模块4 步长与填充 ============ -->
+<section class="mod" id="mod4">
+  <h3><span class="mod-no">4</span>步长 stride 与填充 padding 实验 <span class="mod-tag">原理可视化 · 即时练习</span></h3>
+  <div class="taskbox">
+    任务:卷积核每次滑多远叫<b>步长</b>,在图像边缘补一圈 0 叫<b>填充</b>。拖动滑块,观察右图与输出尺寸公式如何变化;然后完成下面的小练习。
+  </div>
+  <div class="grid2">
+    <div class="subcard">
+      <h4>参数调节</h4>
+      <div class="slider-row"><label>输入尺寸 N</label><input type="range" id="spN" min="4" max="12" step="1" value="8"><output id="spNo">8</output></div>
+      <div class="slider-row"><label>卷积核 k</label><input type="range" id="spK" min="1" max="5" step="2" value="3"><output id="spKo">3</output></div>
+      <div class="slider-row"><label>步长 s</label><input type="range" id="spS" min="1" max="3" step="1" value="1"><output id="spSo">1</output></div>
+      <div class="slider-row"><label>填充 p</label><input type="range" id="spP" min="0" max="2" step="1" value="0"><output id="spPo">0</output></div>
+      <div class="formula" id="spFormula"></div>
+      <div class="statline" id="spNote"></div>
+      <div class="quiz-mini">
+        <b>小练习:</b>LeNet 输入 32×32 灰度图,第一层用 5×5 卷积核、步长1、无填充,输出特征图边长是多少?
+        <div class="btnrow">
+          <input type="number" id="spQuizIn" class="knum" placeholder="?">
+          <button class="primary" id="spQuizBtn">提交</button>
+          <button id="spHint1">提示1</button>
+          <button id="spHint2">提示2</button>
+        </div>
+        <div class="feedback" id="spQuizFb"></div>
+        <div class="hintbox" id="spHintBox"></div>
+      </div>
+    </div>
+    <div class="subcard">
+      <h4>可视化(蓝格=输入,虚线格=填充的0,橙框=卷积核位置)</h4>
+      <svg id="spSvg" viewBox="0 0 420 420" style="max-width:420px"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块5 池化实验 ============ -->
+<section class="mod" id="mod5">
+  <h3><span class="mod-no">5</span>池化实验:给数据“瘦身” <span class="mod-tag">动态模拟 · 即时练习</span></h3>
+  <div class="taskbox">
+    任务:池化层用来减少数据的运算量。用 2×2 的窗口、步长 2 扫过 8×8 输入:<b>最大池化</b>取窗口里最大值,<b>平均池化</b>取平均值。点“单步”逐窗口比较两种池化的结果,再回答下面的问题。
+  </div>
+  <div class="convgrids">
+    <div>
+      <h4 style="color:var(--acc2);font-size:14px">输入 8×8</h4>
+      <div class="cgrid" id="poolIn" style="grid-template-columns:repeat(8,34px)"></div>
+    </div>
+    <div>
+      <h4 style="color:var(--acc);font-size:14px">最大池化 → 4×4</h4>
+      <div class="cgrid" id="poolMax" style="grid-template-columns:repeat(4,34px)"></div>
+    </div>
+    <div>
+      <h4 style="color:#7c3aed;font-size:14px">平均池化 → 4×4</h4>
+      <div class="cgrid" id="poolAvg" style="grid-template-columns:repeat(4,34px)"></div>
+    </div>
+  </div>
+  <div class="btnrow">
+    <button class="primary" id="poolRun">▶ 运行</button>
+    <button id="poolPause">⏸ 暂停</button>
+    <button id="poolStep">⏭ 单步</button>
+    <button class="ghost" id="poolReset">↺ 重置</button>
+    <span class="statline">进度:<b id="poolPos">0</b>/16 窗口 · 数据量 64 → 16,只剩 <b>1/4</b></span>
+  </div>
+  <div class="calc-panel" id="poolCalc">点“单步”查看当前窗口的取最大/取平均计算。</div>
+  <div class="quiz-mini">
+    <b>想一想:</b>为什么卷积神经网络里常用“最大池化”而不是“平均池化”?
+    <div class="btnrow" id="poolQuizBtns">
+      <button data-a="0">A. 最大值算起来更快</button>
+      <button data-a="1">B. 最亮/最强的响应往往就是卷积核找到的特征,保留它最有用</button>
+      <button data-a="2">C. 平均池化会让图变大</button>
+    </div>
+    <div class="feedback" id="poolQuizFb"></div>
+  </div>
+</section>
+
+<!-- ============ 模块6 LeNet拼装台 ============ -->
+<section class="mod" id="mod6">
+  <h3><span class="mod-no">6</span>LeNet 模型拼装台 <span class="mod-tag">即时反馈练习</span></h3>
+  <div class="taskbox">
+    任务:LeNet-5 是杨立昆1998年提出的经典卷积神经网络,共七层,在手写数字数据集上正确率约99.2%。下面的七张“层卡片”被打乱了,请按数据流动的顺序,依次点击卡片把它们放进第1~7层的空位(点已放入的卡片可取回)。规律提示:每个卷积层后面都跟着一个池化层。
+  </div>
+  <div class="lenet-pool" id="lenetPool"></div>
+  <div class="lenet-slots" id="lenetSlots"></div>
+  <div class="btnrow">
+    <button class="primary" id="lenetCheck">提交拼装</button>
+    <button id="lenetHint1">提示1</button>
+    <button id="lenetHint2">提示2</button>
+    <button class="ghost" id="lenetReset">↺ 重新打乱</button>
+  </div>
+  <div class="feedback" id="lenetFb"></div>
+  <div class="hintbox" id="lenetHintBox"></div>
+  <div class="subcard" id="lenetDetail" style="display:none;margin-top:12px">
+    <h4>✔ 拼装成功!LeNet-5 各层数据尺寸与参数量</h4>
+    <table class="tt">
+      <thead><tr><th>层</th><th>类型</th><th>输出尺寸</th><th>参数量(简化计算)</th><th>作用</th></tr></thead>
+      <tbody id="lenetTable"></tbody>
+    </table>
+    <div class="statline">总参数约 <b>61 706</b> 个 ≈ 教材所说“6万多个”,是一个效率非常高的模型。对比:若用全连接处理 100×100 灰度图,仅两层就可能有 100×100×100×100 = 1亿个参数!卷积层每个神经元只连接上一层的一个小区域,参数量大大减少。</div>
+    <div class="quiz-mini">
+      <b>BaseNN 连线:</b>用 BaseNN 搭 LeNet 时,添加“最大池化层”的代码是哪个?
+      <div class="btnrow" id="basennQuizBtns">
+        <button data-a="0" class="mono">model.add('Conv2D', size=(1,6))</button>
+        <button data-a="1" class="mono">model.add('MaxPool', kernel_size=(2,2))</button>
+        <button data-a="2" class="mono">model.add('Linear', size=(84,10))</button>
+      </div>
+      <div class="feedback" id="basennQuizFb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块7 昆虫推理流水线 ============ -->
+<section class="mod" id="mod7">
+  <h3><span class="mod-no">7</span>昆虫图像推理流水线演示 <span class="mod-tag">动态模拟</span></h3>
+  <div class="taskbox">
+    任务:一张昆虫照片进入训练好的卷积神经网络后经历了什么?选一只昆虫,点“运行”或“单步”,观察它依次经过 输入→卷积提特征→池化瘦身→展平→全连接→softmax 输出概率 的全过程(本演示为教学模拟,概率为演示值)。
+  </div>
+  <div class="btnrow">
+    选择输入图像:
+    <button class="on" data-i="0">🦋 蝴蝶</button>
+    <button data-i="1">🐝 蜜蜂</button>
+    <button data-i="2">🐞 瓢虫</button>
+    <button data-i="3">🦗 蝗虫</button>
+  </div>
+  <div class="pipeline" id="pipeline"></div>
+  <div class="btnrow">
+    <button class="primary" id="pipeRun">▶ 运行</button>
+    <button id="pipePause">⏸ 暂停</button>
+    <button id="pipeStep">⏭ 单步</button>
+    <button class="ghost" id="pipeReset">↺ 重置</button>
+    <span class="statline">阶段:<b id="pipeStage">0</b>/6</span>
+  </div>
+  <div class="grid2">
+    <div class="subcard">
+      <h4>当前阶段说明</h4>
+      <div class="calc-panel" id="pipeDesc">点“运行”开始推理演示。</div>
+    </div>
+    <div class="subcard">
+      <h4>分类概率输出(softmax)</h4>
+      <div class="probbars" id="pipeProbs"></div>
+      <div class="feedback" id="pipeFb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块8 工坊记录台 ============ -->
+<section class="mod" id="mod8">
+  <h3><span class="mod-no">8</span>工坊记录台 &amp; 成果导出 <span class="mod-tag">成果输出</span></h3>
+  <div class="taskbox">
+    任务:整理今天的工坊成果:实验记录自动保存在下方;请再写一段小结(如:卷积层和池化层分别做什么?为什么卷积神经网络参数比全连接少?),然后导出档案。数据只保存在本机浏览器。
+  </div>
+  <div class="progress-chips" id="progChips"></div>
+  <div class="grid2">
+    <div class="subcard">
+      <h4>自动实验记录</h4>
+      <div class="log-list" id="logList"><div>暂无记录,先去上面的工位动手吧!</div></div>
+    </div>
+    <div class="subcard">
+      <h4>我的工坊小结</h4>
+      <textarea id="summaryText" rows="7" style="width:100%" placeholder="例:我发现竖直边缘卷积核滑过瓢虫图案时,左右边界的位置数值特别大……池化把 8×8 变成 4×4,数据只剩四分之一……"></textarea>
+      <div class="btnrow">
+        <button id="summarySave">💾 保存小结</button>
+        <button class="primary" id="exportJson">⬇ 导出JSON档案</button>
+        <button id="exportTxt">⬇ 导出文本报告</button>
+        <button class="danger" id="clearData">🗑 清除本机学习数据</button>
+      </div>
+      <div class="feedback" id="recFb"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div>第2单元 洞明世事:机器能识别 · 第2节 卷积神经网络及其应用(教材P53—64) · 视觉工坊</div>
+  <div>本页面为教学模拟器,训练过程为教学模拟,结果仅用于学习;数据仅保存在本机浏览器。</div>
+</footer>
+
+<script>
+"use strict";
+/* ========================================================
+   第2节 卷积神经网络及其应用 · 视觉工坊
+   ======================================================== */
+var PREFIX = "ai8x_u2l2_";
+function $(id){ return document.getElementById(id); }
+function fmt(x, n){ return Number(x).toFixed(n === undefined ? 2 : n); }
+function loadJSON(key, dft){
+  try{
+    var raw = localStorage.getItem(PREFIX + key);
+    return raw ? JSON.parse(raw) : dft;
+  }catch(e){ return dft; }
+}
+function saveJSON(key, val){
+  try{ localStorage.setItem(PREFIX + key, JSON.stringify(val)); }catch(e){}
+}
+var expLog = loadJSON("log", []);
+var progress = loadJSON("progress", {});
+var MODULE_NAMES = {
+  mod1:"① 像素与矩阵", mod2:"② 字符画", mod3:"③ 卷积实验", mod4:"④ 步长填充",
+  mod5:"⑤ 池化实验", mod6:"⑥ LeNet拼装", mod7:"⑦ 推理流水线"
+};
+function nowStr(){
+  var d = new Date();
+  function p(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+function addLog(mod, msg){
+  expLog.push({ t: nowStr(), mod: mod, msg: msg });
+  if(expLog.length > 200) expLog = expLog.slice(-200);
+  saveJSON("log", expLog);
+  renderLog();
+}
+function markDone(modId, detail){
+  progress[modId] = { done:true, detail:detail || "", t: nowStr() };
+  saveJSON("progress", progress);
+  renderChips();
+}
+function renderLog(){
+  var box = $("logList");
+  if(!expLog.length){ box.innerHTML = "<div>暂无记录,先去上面的工位动手吧!</div>"; return; }
+  var html = "";
+  for(var i = expLog.length - 1; i >= 0; i--){
+    var e = expLog[i];
+    html += "<div>[" + e.t + "] " + e.mod + " · " + e.msg + "</div>";
+  }
+  box.innerHTML = html;
+}
+function renderChips(){
+  var wrap = $("progChips"); wrap.innerHTML = "";
+  Object.keys(MODULE_NAMES).forEach(function(id){
+    var c = document.createElement("span");
+    var p = progress[id];
+    c.className = "chip" + (p && p.done ? " done" : "");
+    c.textContent = MODULE_NAMES[id] + (p && p.done ? " ✔" : " ・");
+    wrap.appendChild(c);
+  });
+}
+function showFb(id, cls, html){
+  var el = $(id);
+  el.className = "feedback show " + cls;
+  el.innerHTML = html;
+}
+function hideFb(id){ $(id).className = "feedback"; }
+
+/* ========================================================
+   模块1:像素画板(16×16灰度)
+   ======================================================== */
+var GRID_N = 16;
+var pxData = [];      // 16×16 灰度值 0~255
+var curPattern = "ladybug";
+var detectMode = false;
+function genPattern(name){
+  var g = [];
+  for(var y = 0; y < GRID_N; y++){
+    var row = [];
+    for(var x = 0; x < GRID_N; x++){
+      var dx = x - 7.5, dy = y - 7.5;
+      var r = Math.sqrt(dx * dx + dy * dy);
+      var v = 15;
+      if(name === "ladybug"){
+        if(r < 6.5) v = 205;
+        if(y < 4 && Math.abs(dx) < 2.6 && r < 7.4) v = 110;
+        if(r < 6.5 && Math.abs(dx) < 0.7 && y >= 4) v = 45;
+        var spots = [[-3,-1.5],[3,-1.5],[-2.4,2.6],[2.4,2.6],[0,0.6]];
+        for(var s = 0; s < spots.length; s++){
+          var sdx = dx - spots[s][0], sdy = dy - spots[s][1];
+          if(Math.sqrt(sdx * sdx + sdy * sdy) < 1.25) v = 30;
+        }
+      } else if(name === "butterfly"){
+        var wl = Math.pow((Math.abs(dx) - 4) / 3.4, 2) + Math.pow(dy / 4.6, 2);
+        if(wl < 1) v = 150 + Math.round(80 * (1 - wl));
+        if(Math.abs(dx) < 1 && Math.abs(dy) < 6.2) v = 70;
+        if((y === 0 || y === 1) && (x === 5 || x === 10)) v = 90;
+      } else {
+        if(Math.abs(dx) < 1 && Math.abs(dy) < 7.2) v = 220;
+        var wu = Math.pow(dx / 6.4, 2) + Math.pow((Math.abs(dy) - 2.2) / 1.25, 2);
+        if(wu < 1 && Math.abs(dx) >= 1) v = 135;
+        if(r < 1.6 && y < 7) v = 240;
+      }
+      row.push(Math.max(0, Math.min(255, v)));
+    }
+    g.push(row);
+  }
+  return g;
+}
+function buildPxGrid(){
+  var wrap = $("pxGrid");
+  wrap.innerHTML = "";
+  for(var y = 0; y < GRID_N; y++){
+    for(var x = 0; x < GRID_N; x++){
+      var c = document.createElement("div");
+      c.className = "c";
+      c.dataset.x = x; c.dataset.y = y;
+      wrap.appendChild(c);
+    }
+  }
+}
+function paintPx(){
+  var cells = $("pxGrid").children;
+  var mn = 255, mx = 0;
+  for(var y = 0; y < GRID_N; y++){
+    for(var x = 0; x < GRID_N; x++){
+      var v = pxData[y][x];
+      cells[y * GRID_N + x].style.background = "rgb(" + v + "," + v + "," + v + ")";
+      if(v < mn) mn = v;
+      if(v > mx) mx = v;
+    }
+  }
+  var lines = [];
+  for(var y2 = 0; y2 < GRID_N; y2++){
+    lines.push(pxData[y2].map(function(v){ return String(v).padStart(3, " "); }).join(" "));
+  }
+  $("pxMatrix").textContent = lines.join("\n");
+  $("pxMax").textContent = mx;
+  $("pxMin").textContent = mn;
+}
+var painting = false;
+function pxApply(target){
+  if(!target.classList || !target.classList.contains("c")) return;
+  var x = +target.dataset.x, y = +target.dataset.y;
+  if(detectMode){
+    var mx = 0;
+    for(var yy = 0; yy < GRID_N; yy++){
+      for(var xx = 0; xx < GRID_N; xx++){ if(pxData[yy][xx] > mx) mx = pxData[yy][xx]; }
+    }
+    if(pxData[y][x] === mx){
+      target.classList.add("detect-hit");
+      showFb("pxFb", "ok", "🎯 侦探成功!这个像素的灰度值是 " + pxData[y][x] + ",正是全图最大值——数值越大,像素越亮。");
+      markDone("mod1", "灰度侦探成功,最大值" + mx);
+      addLog("模块1", "灰度侦探成功(最大值" + mx + ")");
+      detectMode = false;
+    }else{
+      target.classList.add("detect-miss");
+      showFb("pxFb", "bad", "这个格子的灰度值是 " + pxData[y][x] + ",还不是最大的(最大值是 " + mx + ")。对照右边矩阵再找找,可再点其他格子。");
+      addLog("模块1", "灰度侦探点错:点了" + pxData[y][x]);
+    }
+    return;
+  }
+  pxData[y][x] = +$("brush").value;
+  paintPx();
+}
+$("pxGrid").addEventListener("pointerdown", function(ev){
+  painting = true;
+  pxApply(ev.target);
+  ev.preventDefault();
+});
+$("pxGrid").addEventListener("pointerover", function(ev){
+  if(painting && !detectMode) pxApply(ev.target);
+});
+document.addEventListener("pointerup", function(){ painting = false; });
+$("brush").addEventListener("input", function(){ $("brushO").textContent = this.value; });
+[["patLady","ladybug"],["patBfly","butterfly"],["patDfly","dragonfly"]].forEach(function(pair){
+  $(pair[0]).onclick = function(){
+    curPattern = pair[1];
+    ["patLady","patBfly","patDfly"].forEach(function(id){ $(id).className = ""; });
+    this.className = "on";
+    pxData = genPattern(curPattern);
+    detectMode = false;
+    clearDetectMarks();
+    paintPx();
+    hideFb("pxFb");
+  };
+});
+function clearDetectMarks(){
+  Array.prototype.forEach.call($("pxGrid").children, function(c){
+    c.classList.remove("detect-hit", "detect-miss");
+  });
+}
+$("pxInvert").onclick = function(){
+  for(var y = 0; y < GRID_N; y++){
+    for(var x = 0; x < GRID_N; x++) pxData[y][x] = 255 - pxData[y][x];
+  }
+  paintPx();
+  addLog("模块1", "对图像执行反相操作");
+};
+$("pxReset").onclick = function(){
+  pxData = genPattern(curPattern);
+  detectMode = false;
+  clearDetectMarks();
+  paintPx();
+  hideFb("pxFb");
+};
+$("detectBtn").onclick = function(){
+  detectMode = true;
+  clearDetectMarks();
+  showFb("pxFb", "info", "侦探模式开启:请在左图中点击你认为灰度值最大(最亮)的像素格。");
+};
+$("detectHint1").onclick = function(){
+  $("pxHintBox").className = "hintbox show";
+  $("pxHintBox").textContent = "提示1:灰度值越大越亮。先用眼睛找图里最白的区域。";
+};
+$("detectHint2").onclick = function(){
+  $("pxHintBox").className = "hintbox show";
+  var mx = 0;
+  for(var y = 0; y < GRID_N; y++){ for(var x = 0; x < GRID_N; x++){ if(pxData[y][x] > mx) mx = pxData[y][x]; } }
+  $("pxHintBox").textContent = "提示2:右边矩阵里找数字 " + mx + ",它的行列位置就是要点的格子(第1行在最上面)。";
+};
+buildPxGrid();
+pxData = genPattern("ladybug");
+paintPx();
+
+/* ========================================================
+   模块2:字符画生成器
+   ======================================================== */
+function genCharArt(){
+  var chars = $("charsetSel").value;
+  var inv = $("charInvert").checked;
+  var lines = [];
+  for(var y = 0; y < GRID_N; y++){
+    var line = "";
+    for(var x = 0; x < GRID_N; x++){
+      var v = pxData[y][x];
+      if(inv) v = 255 - v;
+      var idx = Math.min(chars.length - 1, Math.floor((255 - v) / 256 * chars.length));
+      line += chars[idx];
+    }
+    lines.push(line);
+  }
+  return lines.join("\n");
+}
+$("charGen").onclick = function(){
+  $("charArt").textContent = genCharArt();
+  showFb("charFb", "ok", "已按当前 16×16 灰度矩阵生成字符画。试试换字符集、勾选“亮暗反转”,或回到模块①改图再生成。");
+  markDone("mod2", "生成字符画(" + $("charsetSel").value.trim().slice(0, 6) + ")");
+  addLog("模块2", "生成字符画,字符集=" + $("charsetSel").value.trim());
+};
+function downloadFile(name, text, mime){
+  var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 300);
+}
+$("charDownload").onclick = function(){
+  var art = $("charArt").textContent;
+  if(art.indexOf("(") === 0){ showFb("charFb", "info", "先点“重新生成字符画”,再下载。"); return; }
+  downloadFile("我的字符画.txt", art);
+  showFb("charFb", "ok", "字符画已下载为 txt 文件。");
+  addLog("模块2", "下载字符画txt");
+};
+
+/* ========================================================
+   模块3:卷积核滑动实验
+   ======================================================== */
+var KERNELS = {
+  vedge:  { name:"竖直边缘", m:[[1,0,-1],[1,0,-1],[1,0,-1]] },
+  hedge:  { name:"水平边缘", m:[[1,1,1],[0,0,0],[-1,-1,-1]] },
+  blur:   { name:"模糊(均值)", m:[[0.11,0.11,0.11],[0.11,0.11,0.11],[0.11,0.11,0.11]] },
+  sharpen:{ name:"锐化", m:[[0,-1,0],[-1,5,-1],[0,-1,0]] },
+  custom: { name:"自定义", m:[[0,0,0],[0,1,0],[0,0,0]] }
+};
+var conv = { kName:"vedge", input:[], out:[], pos:0, timer:null };
+function convInput8(){
+  // 由模块①的 16×16 图 2×2 平均降采样得到 8×8
+  var g = [];
+  for(var y = 0; y < 8; y++){
+    var row = [];
+    for(var x = 0; x < 8; x++){
+      var s = pxData[y*2][x*2] + pxData[y*2][x*2+1] + pxData[y*2+1][x*2] + pxData[y*2+1][x*2+1];
+      row.push(Math.round(s / 4));
+    }
+    g.push(row);
+  }
+  return g;
+}
+function buildCustomKGrid(){
+  var wrap = $("customKGrid");
+  wrap.innerHTML = "";
+  for(var i = 0; i < 3; i++){
+    for(var j = 0; j < 3; j++){
+      var inp = document.createElement("input");
+      inp.type = "number"; inp.step = "0.5"; inp.className = "knum";
+      inp.value = KERNELS.custom.m[i][j];
+      inp.dataset.i = i; inp.dataset.j = j;
+      inp.addEventListener("change", function(){
+        KERNELS.custom.m[+this.dataset.i][+this.dataset.j] = parseFloat(this.value) || 0;
+      });
+      wrap.appendChild(inp);
+    }
+  }
+}
+function convReset(){
+  if(conv.timer){ clearInterval(conv.timer); conv.timer = null; }
+  conv.input = convInput8();
+  conv.out = [];
+  for(var i = 0; i < 6; i++){
+    var row = [];
+    for(var j = 0; j < 6; j++) row.push(null);
+    conv.out.push(row);
+  }
+  conv.pos = 0;
+  $("convPos").textContent = "0";
+  $("convCalc").textContent = "点“单步”查看当前位置的乘加计算过程。";
+  hideFb("convFb");
+  renderConv();
+}
+function renderConv(){
+  var K = KERNELS[conv.kName].m;
+  var ri = Math.floor(conv.pos / 6), rj = conv.pos % 6;
+  var showRF = conv.pos < 36 && conv.pos > 0;
+  var hi = conv.pos < 36 ? ri : -9, hj = conv.pos < 36 ? rj : -9;
+  var inWrap = $("convIn");
+  inWrap.innerHTML = "";
+  for(var y = 0; y < 8; y++){
+    for(var x = 0; x < 8; x++){
+      var v = conv.input[y][x];
+      var d = document.createElement("div");
+      d.className = "cc";
+      if(conv.pos < 36 && y >= hi && y < hi + 3 && x >= hj && x < hj + 3) d.className += " rf";
+      d.style.background = "rgb(" + v + "," + v + "," + v + ")";
+      d.style.color = v > 128 ? "#1e293b" : "#e2e8f0";
+      d.textContent = v;
+      inWrap.appendChild(d);
+    }
+  }
+  var kWrap = $("convK");
+  kWrap.innerHTML = "";
+  for(var i = 0; i < 3; i++){
+    for(var j = 0; j < 3; j++){
+      var kd = document.createElement("div");
+      kd.className = "cc";
+      kd.style.background = "#fff7ed";
+      kd.style.color = "#9a3412";
+      kd.textContent = K[i][j];
+      kWrap.appendChild(kd);
+    }
+  }
+  var vals = [];
+  for(var a = 0; a < 6; a++){ for(var b = 0; b < 6; b++){ if(conv.out[a][b] !== null) vals.push(conv.out[a][b]); } }
+  var vmin = vals.length ? Math.min.apply(null, vals) : 0;
+  var vmax = vals.length ? Math.max.apply(null, vals) : 1;
+  var outWrap = $("convOut");
+  outWrap.innerHTML = "";
+  for(var oy = 0; oy < 6; oy++){
+    for(var ox = 0; ox < 6; ox++){
+      var od = document.createElement("div");
+      od.className = "cc";
+      var val = conv.out[oy][ox];
+      if(val === null){
+        od.style.background = "#f1f5f9";
+        od.textContent = "·";
+        od.style.color = "#cbd5e1";
+      }else{
+        var t = vmax > vmin ? (val - vmin) / (vmax - vmin) : 0.5;
+        var g = Math.round(t * 255);
+        od.style.background = "rgb(" + g + "," + g + "," + g + ")";
+        od.style.color = g > 128 ? "#1e293b" : "#e2e8f0";
+        od.textContent = Math.round(val);
+      }
+      if(conv.pos < 36 && oy === hi && ox === hj) od.className += " cur";
+      outWrap.appendChild(od);
+    }
+  }
+}
+function convStep(){
+  if(conv.pos >= 36){
+    if(conv.timer){ clearInterval(conv.timer); conv.timer = null; }
+    return;
+  }
+  var K = KERNELS[conv.kName].m;
+  var i = Math.floor(conv.pos / 6), j = conv.pos % 6;
+  var sum = 0, terms = [];
+  for(var u = 0; u < 3; u++){
+    for(var v = 0; v < 3; v++){
+      var a = conv.input[i + u][j + v];
+      sum += a * K[u][v];
+      terms.push(a + "×" + K[u][v]);
+    }
+  }
+  conv.out[i][j] = sum;
+  conv.pos++;
+  $("convPos").textContent = conv.pos;
+  $("convCalc").textContent =
+    "感受野位置:第" + (i + 1) + "行 第" + (j + 1) + "列(输出格 [" + (i + 1) + "," + (j + 1) + "])\n" +
+    "乘加计算:" + terms.slice(0, 5).join(" + ") + "\n          + " + terms.slice(5).join(" + ") +
+    "\n结果 = " + fmt(sum, 1);
+  renderConv();
+  if(conv.pos >= 36){
+    if(conv.timer){ clearInterval(conv.timer); conv.timer = null; }
+    showFb("convFb", "ok", "🎉 卷积完成!“" + KERNELS[conv.kName].name + "”卷积核在 8×8 图上滑了 36 步,得到 6×6 特征图。观察:特征图里数值大(亮)的位置,就是与卷积核相似度高的特征所在。换个卷积核再试试,对比结果!");
+    markDone("mod3", "完成卷积:" + KERNELS[conv.kName].name);
+    addLog("模块3", "完成一次卷积(" + KERNELS[conv.kName].name + "核)");
+  }
+}
+Array.prototype.forEach.call(document.querySelectorAll("#mod3 button[data-k]"), function(btn){
+  btn.onclick = function(){
+    Array.prototype.forEach.call(btn.parentElement.children, function(b){ if(b.tagName === "BUTTON") b.classList.remove("on"); });
+    btn.classList.add("on");
+    conv.kName = btn.getAttribute("data-k");
+    $("customKWrap").style.display = conv.kName === "custom" ? "block" : "none";
+    convReset();
+    addLog("模块3", "选择卷积核:" + KERNELS[conv.kName].name);
+  };
+});
+$("convStep").onclick = convStep;
+$("convRun").onclick = function(){
+  if(conv.timer) return;
+  if(conv.pos >= 36) convReset();
+  conv.timer = setInterval(convStep, 260);
+};
+$("convPause").onclick = function(){
+  if(conv.timer){ clearInterval(conv.timer); conv.timer = null; }
+};
+$("convReset").onclick = convReset;
+buildCustomKGrid();
+convReset();
+
+/* ========================================================
+   模块4:步长与填充
+   ======================================================== */
+function spParams(){
+  return { N: +$("spN").value, k: +$("spK").value, s: +$("spS").value, p: +$("spP").value };
+}
+function spUpdate(){
+  var q = spParams();
+  $("spNo").textContent = q.N; $("spKo").textContent = q.k;
+  $("spSo").textContent = q.s; $("spPo").textContent = q.p;
+  var raw = (q.N + 2 * q.p - q.k) / q.s + 1;
+  var out = Math.floor(raw);
+  var valid = q.N + 2 * q.p >= q.k && out >= 1;
+  $("spFormula").textContent = "输出尺寸 = ⌊(N + 2p − k) ÷ s⌋ + 1 = ⌊(" + q.N + " + " + (2 * q.p) + " − " + q.k + ") ÷ " + q.s + "⌋ + 1 = " + (valid ? out : "无效");
+  $("spNote").innerHTML = valid ?
+    ("输出特征图为 <b>" + out + "×" + out + "</b>。" + (raw !== out ? "(不能整除,最后一步滑不满就舍弃,所以向下取整)" : "") + (q.p > 0 ? " 填充让边缘像素也能被卷积核“照顾到”。" : "")) :
+    "当前参数下卷积核比(含填充的)输入还大,无法卷积。";
+  var svg = $("spSvg");
+  var total = q.N + 2 * q.p;
+  var cs = Math.min(30, 380 / total);
+  var ox = (420 - cs * total) / 2, oy = (420 - cs * total) / 2;
+  var parts = [];
+  for(var y = 0; y < total; y++){
+    for(var x = 0; x < total; x++){
+      var isPad = x < q.p || y < q.p || x >= total - q.p || y >= total - q.p;
+      parts.push('<rect x="' + (ox + x * cs) + '" y="' + (oy + y * cs) + '" width="' + (cs - 1.5) + '" height="' + (cs - 1.5) +
+        '" fill="' + (isPad ? "#fff" : "#bae6fd") + '" stroke="' + (isPad ? "#94a3b8" : "#0284c7") +
+        '" stroke-width="1"' + (isPad ? ' stroke-dasharray="3,2"' : "") + "/>");
+      if(isPad) parts.push('<text x="' + (ox + x * cs + cs / 2) + '" y="' + (oy + y * cs + cs / 2 + 3) + '" text-anchor="middle" font-size="' + (cs * 0.4) + '" fill="#94a3b8" font-family="monospace">0</text>');
+    }
+  }
+  if(valid){
+    parts.push('<rect x="' + ox + '" y="' + oy + '" width="' + (cs * q.k - 1.5) + '" height="' + (cs * q.k - 1.5) + '" fill="rgba(234,88,12,.25)" stroke="#ea580c" stroke-width="3"/>');
+    if(out > 1){
+      parts.push('<rect x="' + (ox + q.s * cs) + '" y="' + oy + '" width="' + (cs * q.k - 1.5) + '" height="' + (cs * q.k - 1.5) + '" fill="none" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="5,3"/>');
+      parts.push('<text x="' + (ox + q.s * cs + cs * q.k / 2) + '" y="' + (oy - 6) + '" text-anchor="middle" font-size="12" fill="#ea580c">→ 滑动 s=' + q.s + " 格</text>");
+    }
+  }
+  svg.innerHTML = parts.join("");
+}
+["spN","spK","spS","spP"].forEach(function(id){ $(id).addEventListener("input", spUpdate); });
+$("spQuizBtn").onclick = function(){
+  var v = parseInt($("spQuizIn").value, 10);
+  if(isNaN(v)){ showFb("spQuizFb", "info", "先在输入框里填一个数字。"); return; }
+  if(v === 28){
+    showFb("spQuizFb", "ok", "✔ 正确!(32 + 0 − 5) ÷ 1 + 1 = 28,所以 LeNet 第一层卷积输出 6 个 28×28 的特征图——和教材 P58 的描述一致!");
+    markDone("mod4", "输出尺寸练习通过(28)");
+    addLog("模块4", "步长填充小练习答对(28)");
+  }else{
+    showFb("spQuizFb", "bad", "✘ 不对,你答的是 " + v + "。套公式:输出 = ⌊(N + 2p − k) ÷ s⌋ + 1,把 N=32, p=0, k=5, s=1 代进去,再试一次。");
+    addLog("模块4", "小练习答错:" + v);
+  }
+};
+$("spHint1").onclick = function(){
+  $("spHintBox").className = "hintbox show";
+  $("spHintBox").textContent = "提示1:先用上面的滑块把 N 调到最大、k 调到 5、s=1、p=0,观察公式怎么算,再类比 N=32。";
+};
+$("spHint2").onclick = function(){
+  $("spHintBox").className = "hintbox show";
+  $("spHintBox").textContent = "提示2:(32 − 5) ÷ 1 + 1 = ?";
+};
+spUpdate();
+
+/* ========================================================
+   模块5:池化实验
+   ======================================================== */
+var pool = { input:[], maxOut:[], avgOut:[], pos:0, timer:null };
+function poolReset(){
+  if(pool.timer){ clearInterval(pool.timer); pool.timer = null; }
+  pool.input = convInput8();
+  pool.maxOut = []; pool.avgOut = [];
+  for(var i = 0; i < 4; i++){
+    var r1 = [], r2 = [];
+    for(var j = 0; j < 4; j++){ r1.push(null); r2.push(null); }
+    pool.maxOut.push(r1); pool.avgOut.push(r2);
+  }
+  pool.pos = 0;
+  $("poolPos").textContent = "0";
+  $("poolCalc").textContent = "点“单步”查看当前窗口的取最大/取平均计算。";
+  renderPool();
+}
+function renderPool(){
+  var hi = pool.pos < 16 ? Math.floor(pool.pos / 4) : -9;
+  var hj = pool.pos < 16 ? pool.pos % 4 : -9;
+  var inWrap = $("poolIn");
+  inWrap.innerHTML = "";
+  for(var y = 0; y < 8; y++){
+    for(var x = 0; x < 8; x++){
+      var v = pool.input[y][x];
+      var d = document.createElement("div");
+      d.className = "cc";
+      if(pool.pos < 16 && Math.floor(y / 2) === hi && Math.floor(x / 2) === hj) d.className += " rf";
+      d.style.background = "rgb(" + v + "," + v + "," + v + ")";
+      d.style.color = v > 128 ? "#1e293b" : "#e2e8f0";
+      d.textContent = v;
+      inWrap.appendChild(d);
+    }
+  }
+  function renderOut(wrapId, data){
+    var wrap = $(wrapId);
+    wrap.innerHTML = "";
+    for(var a = 0; a < 4; a++){
+      for(var b = 0; b < 4; b++){
+        var od = document.createElement("div");
+        od.className = "cc";
+        var val = data[a][b];
+        if(val === null){
+          od.style.background = "#f1f5f9"; od.textContent = "·"; od.style.color = "#cbd5e1";
+        }else{
+          var g = Math.max(0, Math.min(255, Math.round(val)));
+          od.style.background = "rgb(" + g + "," + g + "," + g + ")";
+          od.style.color = g > 128 ? "#1e293b" : "#e2e8f0";
+          od.textContent = Math.round(val);
+        }
+        if(pool.pos < 16 && a === hi && b === hj) od.className += " cur";
+        wrap.appendChild(od);
+      }
+    }
+  }
+  renderOut("poolMax", pool.maxOut);
+  renderOut("poolAvg", pool.avgOut);
+}
+function poolStep(){
+  if(pool.pos >= 16){
+    if(pool.timer){ clearInterval(pool.timer); pool.timer = null; }
+    return;
+  }
+  var i = Math.floor(pool.pos / 4), j = pool.pos % 4;
+  var vals = [
+    pool.input[i*2][j*2], pool.input[i*2][j*2+1],
+    pool.input[i*2+1][j*2], pool.input[i*2+1][j*2+1]
+  ];
+  var mx = Math.max.apply(null, vals);
+  var av = (vals[0] + vals[1] + vals[2] + vals[3]) / 4;
+  pool.maxOut[i][j] = mx;
+  pool.avgOut[i][j] = av;
+  pool.pos++;
+  $("poolPos").textContent = pool.pos;
+  $("poolCalc").textContent =
+    "当前 2×2 窗口(第" + (i + 1) + "行 第" + (j + 1) + "列):[" + vals.join(", ") + "]\n" +
+    "最大池化 → max = " + mx + "\n平均池化 → (" + vals.join("+") + ") ÷ 4 = " + fmt(av, 1);
+  renderPool();
+  if(pool.pos >= 16){
+    if(pool.timer){ clearInterval(pool.timer); pool.timer = null; }
+    markDone("mod5", "池化实验完成");
+    addLog("模块5", "完成池化实验:8×8→4×4,数据量减为1/4");
+  }
+}
+$("poolStep").onclick = poolStep;
+$("poolRun").onclick = function(){
+  if(pool.timer) return;
+  if(pool.pos >= 16) poolReset();
+  pool.timer = setInterval(poolStep, 350);
+};
+$("poolPause").onclick = function(){
+  if(pool.timer){ clearInterval(pool.timer); pool.timer = null; }
+};
+$("poolReset").onclick = poolReset;
+Array.prototype.forEach.call($("poolQuizBtns").children, function(btn){
+  btn.onclick = function(){
+    if(btn.getAttribute("data-a") === "1"){
+      showFb("poolQuizFb", "ok", "✔ 正确!卷积核检测到特征时会产生强响应(大数值),最大池化保留窗口里最强的响应,既缩小数据又不丢关键特征。");
+      addLog("模块5", "池化思考题答对");
+    }else{
+      showFb("poolQuizFb", "bad", "✘ 再想想:池化的目的是缩小数据,但要尽量保住“最有用”的信息。对比左边最大池化和平均池化的结果,哪个把亮斑保留得更清楚?");
+      addLog("模块5", "池化思考题答错");
+    }
+  };
+});
+poolReset();
+
+/* ========================================================
+   模块6:LeNet拼装台
+   ======================================================== */
+var LENET_LAYERS = [
+  { name:"卷积层 C1", desc:"6个5×5卷积核", out:"6@28×28", params:156,  role:"提取边缘等初级特征" },
+  { name:"池化层 S2", desc:"2×2最大池化", out:"6@14×14", params:0,    role:"缩小特征图,减少运算量" },
+  { name:"卷积层 C3", desc:"16个5×5卷积核", out:"16@10×10", params:2416, role:"组合出更复杂的特征" },
+  { name:"池化层 S4", desc:"2×2最大池化", out:"16@5×5", params:0,    role:"继续缩小特征图" },
+  { name:"全连接层 F5", desc:"400→120, relu", out:"120", params:48120, role:"把展平的特征综合起来" },
+  { name:"全连接层 F6", desc:"120→84, relu", out:"84", params:10164, role:"进一步压缩特征" },
+  { name:"输出层", desc:"84→10, softmax", out:"10类概率", params:850,  role:"输出10个数字的概率" }
+];
+var lenet = { pool:[], slots:[null,null,null,null,null,null,null], tries:0 };
+function lenetShuffle(){
+  var idx = LENET_LAYERS.map(function(_, i){ return i; });
+  for(var i = idx.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+  }
+  // 若恰好全部有序则交换前两个
+  var sorted = idx.every(function(v, i){ return v === i; });
+  if(sorted){ var t2 = idx[0]; idx[0] = idx[1]; idx[1] = t2; }
+  return idx;
+}
+function lenetRender(){
+  var poolWrap = $("lenetPool");
+  poolWrap.innerHTML = "";
+  lenet.pool.forEach(function(li){
+    var L = LENET_LAYERS[li];
+    var card = document.createElement("div");
+    card.className = "lenet-card";
+    card.innerHTML = "<b>" + L.name + "</b><span class='mono'>" + L.desc + " → " + L.out + "</span>";
+    card.onclick = function(){
+      var free = lenet.slots.indexOf(null);
+      if(free < 0) return;
+      lenet.slots[free] = li;
+      lenet.pool.splice(lenet.pool.indexOf(li), 1);
+      lenetRender();
+    };
+    poolWrap.appendChild(card);
+  });
+  if(!lenet.pool.length){
+    var done = document.createElement("span");
+    done.className = "statline";
+    done.textContent = "卡片已全部放入,点“提交拼装”判分。";
+    poolWrap.appendChild(done);
+  }
+  var slotWrap = $("lenetSlots");
+  slotWrap.innerHTML = "";
+  lenet.slots.forEach(function(li, si){
+    var slot = document.createElement("div");
+    slot.className = "lenet-slot" + (li !== null ? " filled" : "");
+    if(li !== null){
+      var L = LENET_LAYERS[li];
+      slot.innerHTML = "<b>" + L.name + "</b><br><span class='mono'>" + L.desc + "</span>";
+      slot.onclick = function(){
+        lenet.pool.push(li);
+        lenet.slots[si] = null;
+        lenetRender();
+      };
+    }else{
+      slot.innerHTML = "<span style='color:#94a3b8'>(空)点上方卡片放入</span>";
+    }
+    slotWrap.appendChild(slot);
+  });
+}
+$("lenetCheck").onclick = function(){
+  if(lenet.slots.indexOf(null) >= 0){
+    showFb("lenetFb", "info", "还有空位,先把7张卡片全部放进去。");
+    return;
+  }
+  lenet.tries++;
+  var right = 0;
+  var slotDivs = $("lenetSlots").children;
+  lenet.slots.forEach(function(li, si){
+    var ok = (li === si);
+    if(ok) right++;
+    slotDivs[si].classList.add(ok ? "rightpos" : "wrongpos");
+  });
+  if(right === 7){
+    showFb("lenetFb", "ok", "🏆 拼装成功(第 " + lenet.tries + " 次尝试)!数据流:输入32×32 → 卷积 → 池化 → 卷积 → 池化 → 全连接×2 → softmax输出。下方已展开各层尺寸与参数量明细。");
+    $("lenetDetail").style.display = "block";
+    var tb = $("lenetTable");
+    tb.innerHTML = "";
+    LENET_LAYERS.forEach(function(L, i){
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + (i + 1) + "</td><td style='font-family:inherit'>" + L.name + "</td><td>" + L.out + "</td><td>" + L.params + "</td><td style='font-family:inherit'>" + L.role + "</td>";
+      tb.appendChild(tr);
+    });
+    markDone("mod6", "LeNet拼装成功,尝试" + lenet.tries + "次");
+    addLog("模块6", "LeNet七层拼装成功(尝试" + lenet.tries + "次)");
+  }else{
+    showFb("lenetFb", "bad", "拼对了 " + right + "/7 层(绿=正确,红=位置不对)。点红色卡片取回重放。记住口诀:卷积提特征,池化来瘦身,最后全连接。");
+    addLog("模块6", "LeNet拼装判分:" + right + "/7");
+  }
+};
+$("lenetHint1").onclick = function(){
+  $("lenetHintBox").className = "hintbox show";
+  $("lenetHintBox").textContent = "提示1:前四层是“卷积→池化→卷积→池化”交替;看特征图尺寸也能排序:28×28 → 14×14 → 10×10 → 5×5,越来越小。";
+};
+$("lenetHint2").onclick = function(){
+  $("lenetHintBox").className = "hintbox show";
+  $("lenetHintBox").textContent = "提示2:后三层全是“全连接”:先 120,再 84,最后输出 10 类概率(softmax)放在第7层。";
+};
+$("lenetReset").onclick = function(){
+  lenet.pool = lenetShuffle();
+  lenet.slots = [null,null,null,null,null,null,null];
+  lenet.tries = 0;
+  hideFb("lenetFb");
+  $("lenetHintBox").className = "hintbox";
+  $("lenetDetail").style.display = "none";
+  lenetRender();
+};
+Array.prototype.forEach.call($("basennQuizBtns").children, function(btn){
+  btn.onclick = function(){
+    if(btn.getAttribute("data-a") === "1"){
+      showFb("basennQuizFb", "ok", "✔ 正确!MaxPool 表示最大池化层;Conv2D 是卷积层,Linear 是全连接层。");
+      addLog("模块6", "BaseNN代码题答对");
+    }else{
+      showFb("basennQuizFb", "bad", "✘ 再看看:Conv2D=卷积层,Linear=全连接层,那“最大池化”对应哪个英文词?");
+    }
+  };
+});
+lenet.pool = lenetShuffle();
+lenetRender();
+
+/* ========================================================
+   模块7:昆虫推理流水线
+   ======================================================== */
+var INSECTS = ["蝴蝶", "蜜蜂", "瓢虫", "蝗虫"];
+var INSECT_EMOJI = ["🦋", "🐝", "🐞", "🦗"];
+var PIPE_PROBS = [
+  [0.87, 0.06, 0.04, 0.03],
+  [0.05, 0.83, 0.07, 0.05],
+  [0.04, 0.08, 0.85, 0.03],
+  [0.06, 0.05, 0.04, 0.85]
+];
+var PIPE_STAGES = [
+  { t:"输入图像", d:"图像被缩放为 32×32 的灰度数字矩阵,每个像素是 0~255 的数值。" },
+  { t:"卷积层提特征", d:"多个卷积核在图上滑动,分别提取边缘、斑点、条纹等特征,得到一叠特征图。" },
+  { t:"池化层瘦身", d:"2×2 池化把每张特征图缩小一半,数据量减为 1/4,保留最强响应。" },
+  { t:"再卷积+池化", d:"更深的卷积层把初级特征组合成“翅膀形状”“斑点排列”等高级特征。" },
+  { t:"展平+全连接", d:"特征图被拉平成一长串数字,全连接层把这些特征综合起来打分。" },
+  { t:"softmax 输出", d:"softmax 把打分变成总和为 1 的概率,概率最大的类别就是识别结果。" }
+];
+var pipe = { insect:0, stage:0, timer:null };
+function pipeRender(){
+  var wrap = $("pipeline");
+  wrap.innerHTML = "";
+  PIPE_STAGES.forEach(function(st, i){
+    if(i > 0){
+      var ar = document.createElement("span");
+      ar.className = "pipe-arrow";
+      ar.textContent = "➜";
+      wrap.appendChild(ar);
+    }
+    var d = document.createElement("div");
+    d.className = "pipe-stage" + (pipe.stage > i ? " lit" : "");
+    var inner = "<div>" + st.t + "</div>";
+    if(i === 0) inner = "<div class='big'>" + INSECT_EMOJI[pipe.insect] + "</div><div>" + st.t + "</div>";
+    if(i === 1 && pipe.stage > 1) inner += "<div class='featmaps' id='fm1'></div>";
+    if(i === 3 && pipe.stage > 3) inner += "<div class='featmaps' id='fm2'></div>";
+    d.innerHTML = inner;
+    wrap.appendChild(d);
+  });
+  if(pipe.stage > 1) drawFeatMaps("fm1", 3, 14, pipe.insect * 7 + 1);
+  if(pipe.stage > 3) drawFeatMaps("fm2", 3, 10, pipe.insect * 7 + 40);
+  $("pipeStage").textContent = pipe.stage;
+}
+function drawFeatMaps(id, count, size, seed){
+  var host = $(id);
+  if(!host) return;
+  host.innerHTML = "";
+  var s = seed;
+  function rnd(){ s = (s * 9301 + 49297) % 233280; return s / 233280; }
+  for(var c = 0; c < count; c++){
+    var cv = document.createElement("canvas");
+    cv.width = size * 2; cv.height = size * 2;
+    cv.style.width = "28px"; cv.style.height = "28px";
+    var ctx = cv.getContext("2d");
+    for(var y = 0; y < size; y++){
+      for(var x = 0; x < size; x++){
+        var v = Math.round(rnd() * rnd() * 255);
+        ctx.fillStyle = "rgb(" + v + "," + v + "," + v + ")";
+        ctx.fillRect(x * 2, y * 2, 2, 2);
+      }
+    }
+    host.appendChild(cv);
+  }
+}
+function pipeShowProbs(final){
+  var wrap = $("pipeProbs");
+  wrap.innerHTML = "";
+  var probs = PIPE_PROBS[pipe.insect];
+  INSECTS.forEach(function(name, k){
+    var row = document.createElement("div");
+    row.className = "probbar";
+    var w = final ? probs[k] * 100 : 0;
+    row.innerHTML = "<span>" + INSECT_EMOJI[k] + " " + name + "</span><div class='bar'><i style='width:" + w + "%'></i></div><output>" + (final ? fmt(probs[k] * 100, 1) + "%" : "—") + "</output>";
+    wrap.appendChild(row);
+  });
+}
+function pipeStep(){
+  if(pipe.stage >= 6){
+    if(pipe.timer){ clearInterval(pipe.timer); pipe.timer = null; }
+    return;
+  }
+  pipe.stage++;
+  var st = PIPE_STAGES[pipe.stage - 1];
+  $("pipeDesc").textContent = "阶段 " + pipe.stage + "/6:" + st.t + "\n" + st.d;
+  pipeRender();
+  if(pipe.stage === 6){
+    if(pipe.timer){ clearInterval(pipe.timer); pipe.timer = null; }
+    pipeShowProbs(true);
+    var probs = PIPE_PROBS[pipe.insect];
+    var best = probs.indexOf(Math.max.apply(null, probs));
+    showFb("pipeFb", "ok", "识别结果:<b>" + INSECT_EMOJI[best] + " " + INSECTS[best] + "</b>(概率 " + fmt(probs[best] * 100, 1) + "%)。注意:概率最大 ≠ 一定正确,所以项目里还要评估模型、扩充数据。");
+    markDone("mod7", "完成一次推理演示:" + INSECTS[pipe.insect]);
+    addLog("模块7", "推理流水线演示完成:输入" + INSECTS[pipe.insect] + " → 识别为" + INSECTS[best]);
+  }
+}
+function pipeReset(){
+  if(pipe.timer){ clearInterval(pipe.timer); pipe.timer = null; }
+  pipe.stage = 0;
+  $("pipeDesc").textContent = "点“运行”开始推理演示。";
+  hideFb("pipeFb");
+  pipeRender();
+  pipeShowProbs(false);
+}
+Array.prototype.forEach.call(document.querySelectorAll("#mod7 button[data-i]"), function(btn){
+  btn.onclick = function(){
+    Array.prototype.forEach.call(btn.parentElement.children, function(b){ if(b.tagName === "BUTTON") b.classList.remove("on"); });
+    btn.classList.add("on");
+    pipe.insect = +btn.getAttribute("data-i");
+    pipeReset();
+  };
+});
+$("pipeStep").onclick = pipeStep;
+$("pipeRun").onclick = function(){
+  if(pipe.timer) return;
+  if(pipe.stage >= 6) pipeReset();
+  pipe.timer = setInterval(pipeStep, 1000);
+};
+$("pipePause").onclick = function(){
+  if(pipe.timer){ clearInterval(pipe.timer); pipe.timer = null; }
+};
+$("pipeReset").onclick = pipeReset;
+pipeReset();
+
+/* ========================================================
+   模块8:工坊记录台
+   ======================================================== */
+$("summaryText").value = loadJSON("summary", "");
+$("summarySave").onclick = function(){
+  saveJSON("summary", $("summaryText").value);
+  showFb("recFb", "ok", "小结已保存到本机浏览器(localStorage)。");
+  addLog("记录台", "保存工坊小结(" + $("summaryText").value.length + "字)");
+};
+function buildReport(){
+  return {
+    unit:"第2单元 洞明世事:机器能识别",
+    lesson:"第2节 卷积神经网络及其应用(教材P53—64)",
+    exportTime: nowStr(),
+    moduleProgress: progress,
+    experimentLog: expLog,
+    summary: $("summaryText").value
+  };
+}
+$("exportJson").onclick = function(){
+  downloadFile("第2节_卷积神经网络_工坊档案.json", JSON.stringify(buildReport(), null, 2), "application/json");
+  showFb("recFb", "ok", "JSON 档案已导出(浏览器下载)。");
+  addLog("记录台", "导出JSON档案");
+};
+$("exportTxt").onclick = function(){
+  var r = buildReport();
+  var lines = ["===== " + r.unit + " =====", r.lesson, "导出时间:" + r.exportTime, "", "--- 模块完成情况 ---"];
+  Object.keys(MODULE_NAMES).forEach(function(id){
+    var p = progress[id];
+    lines.push(MODULE_NAMES[id] + ":" + (p && p.done ? "已完成(" + p.detail + ")" : "未完成"));
+  });
+  lines.push("", "--- 实验记录 ---");
+  expLog.forEach(function(e){ lines.push("[" + e.t + "] " + e.mod + " · " + e.msg); });
+  lines.push("", "--- 工坊小结 ---", $("summaryText").value || "(未填写)");
+  downloadFile("第2节_卷积神经网络_学习报告.txt", lines.join("\n"), "text/plain;charset=utf-8");
+  showFb("recFb", "ok", "文本报告已导出。");
+  addLog("记录台", "导出文本报告");
+};
+$("clearData").onclick = function(){
+  var keys = [];
+  for(var i = 0; i < localStorage.length; i++){
+    var k = localStorage.key(i);
+    if(k && k.indexOf(PREFIX) === 0) keys.push(k);
+  }
+  keys.forEach(function(k){ localStorage.removeItem(k); });
+  expLog = []; progress = {};
+  $("summaryText").value = "";
+  renderLog(); renderChips();
+  showFb("recFb", "info", "已清除本机保存的本节全部学习数据(共 " + keys.length + " 项)。");
+};
+renderLog();
+renderChips();
+</script>
+</body>
+</html>
