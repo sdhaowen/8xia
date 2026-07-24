@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第3单元·第3节 文本与图像的多模态模型 | 图文桥梁</title>
+<style>
+:root{
+  --bg:#f0f6f7;
+  --card:#ffffff;
+  --ink:#1e3240;
+  --ink-soft:#5d7382;
+  --text-c:#2f9e69;      /* 文本模态 = 绿 */
+  --text-deep:#1d7a4d;
+  --img-c:#2e6da4;       /* 图像模态 = 蓝 */
+  --img-deep:#1f4e79;
+  --bridge:#7c5cbf;      /* 桥 = 紫 */
+  --amber:#d99a2b;
+  --green:#2f9e69;
+  --red:#c0392b;
+  --line:#d5e3e8;
+  --radius:14px;
+  --shadow:0 4px 14px rgba(31,78,121,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  background:linear-gradient(180deg,#e8f2f4 0,var(--bg) 260px);
+  color:var(--ink);line-height:1.7;padding-bottom:44px;
+}
+header.top{
+  background:linear-gradient(100deg,var(--img-deep) 0 46%,var(--bridge) 50%,var(--text-deep) 54% 100%);
+  color:#f2f9ff;padding:18px 26px 16px;
+}
+.crumbs{font-size:13.5px;opacity:.95;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.crumbs a{color:#fff;font-weight:700;text-decoration:none;border:1px solid rgba(255,255,255,.6);padding:3px 12px;border-radius:99px}
+.crumbs a:hover{background:rgba(255,255,255,.18)}
+header.top h1{font-size:28px;margin-top:8px;letter-spacing:2px}
+header.top .sub{font-size:14.5px;opacity:.93;margin-top:3px}
+.notice{
+  max-width:1280px;margin:14px auto 0;padding:11px 18px;
+  background:#fdf3df;border:2px dashed var(--amber);border-radius:var(--radius);
+  color:#8a6210;font-weight:600;font-size:14.5px;display:flex;gap:10px;align-items:center;
+}
+/* 双栏骨架:左侧导航 + 右侧内容 */
+.wrap{max-width:1280px;margin:0 auto;padding:10px 18px;display:grid;grid-template-columns:216px 1fr;gap:20px;align-items:start}
+@media(max-width:960px){.wrap{grid-template-columns:1fr}}
+aside.sidenav{
+  position:sticky;top:14px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;
+}
+@media(max-width:960px){aside.sidenav{position:static;display:flex;flex-wrap:wrap;gap:6px}}
+aside.sidenav h3{font-size:13px;color:var(--ink-soft);margin-bottom:8px;letter-spacing:2px}
+@media(max-width:960px){aside.sidenav h3{display:none}}
+aside.sidenav a{
+  display:block;text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600;
+  padding:7px 10px;border-radius:9px;margin-bottom:3px;border-left:3px solid transparent;
+}
+aside.sidenav a:hover{background:#eaf3f6;border-left-color:var(--bridge)}
+aside.sidenav .legend{margin-top:12px;font-size:12px;color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:10px}
+.legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+section.mod{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);margin:0 0 22px;padding:22px 24px;
+  border-left:6px solid var(--bridge);
+}
+section.mod h2{font-size:20px;color:var(--img-deep);display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+section.mod h2 .no{
+  background:linear-gradient(135deg,var(--img-c),var(--bridge) 60%,var(--text-c));color:#fff;
+  border-radius:9px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:none;
+}
+.taskbar{
+  background:#f2f8f5;border:1px solid var(--line);border-left:4px solid var(--text-c);
+  border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink-soft);margin:10px 0 14px;
+}
+.taskbar b{color:var(--text-deep)}
+.btn{
+  display:inline-block;border:none;cursor:pointer;font-size:14px;font-weight:700;
+  padding:8px 17px;border-radius:99px;background:var(--img-c);color:#fff;
+  transition:.15s;margin:3px 4px 3px 0;font-family:inherit;
+}
+.btn:hover{background:var(--img-deep)}
+.btn.green{background:var(--text-c)}
+.btn.green:hover{background:var(--text-deep)}
+.btn.violet{background:var(--bridge)}
+.btn.violet:hover{background:#644a9e}
+.btn.ghost{background:#fff;color:var(--img-deep);border:1.5px solid var(--img-c)}
+.btn.ghost:hover{background:#eaf3fb}
+.btn.gray{background:#8b9aa6}
+.btn.gray:hover{background:#75858f}
+.btn.small{padding:4px 12px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.feedback{border-radius:10px;padding:10px 14px;margin-top:12px;font-size:14px;display:none}
+.feedback.show{display:block;animation:pop .25s}
+.feedback.ok{background:#e8f6ec;color:#20603a;border:1.5px solid #86caa0}
+.feedback.bad{background:#fdecea;color:#8f2318;border:1.5px solid #eaa39b}
+.feedback.info{background:#eaf2fb;color:#1f4e79;border:1.5px solid #a7c6e8}
+@keyframes pop{from{transform:scale(.98);opacity:.4}to{transform:scale(1);opacity:1}}
+.hintbox{margin-top:10px;font-size:13.5px}
+.hintbox .hint-item{background:#fdf6e3;border:1.5px solid var(--amber);border-radius:10px;padding:8px 12px;margin-top:6px;color:#8a6210;display:none}
+.hintbox .hint-item.show{display:block}
+.pill{display:inline-block;border-radius:99px;padding:2px 11px;font-size:12px;font-weight:800}
+.pill.score{background:#efe9fb;color:var(--bridge);border:1px solid #d4c6f0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:880px){.duo{grid-template-columns:1fr}}
+.mini-note{font-size:12.5px;color:var(--ink-soft)}
+/* ① 模态配对 */
+.mt-row{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;margin-top:8px}
+.mt-label{
+  border-radius:10px;padding:8px;text-align:center;font-weight:800;color:#fff;font-size:14px;
+}
+.mt-slot{
+  min-height:44px;border:2px dashed var(--line);border-radius:10px;padding:6px;display:flex;gap:6px;flex-wrap:wrap;background:#fafdfd;
+}
+.mt-pool{display:flex;flex-wrap:wrap;gap:8px;min-height:46px;padding:10px;border:2px dashed var(--line);border-radius:12px;background:#fafdfd;margin-top:8px}
+.mt-chip{
+  background:#fff;border:1.5px solid var(--img-c);color:var(--img-deep);border-radius:99px;
+  padding:4px 13px;font-size:13.5px;cursor:pointer;user-select:none;font-weight:600;
+}
+.mt-chip.sel{background:var(--img-c);color:#fff}
+.mt-chip.right{border-color:var(--green);background:#e8f6ec;color:#20603a}
+.mt-chip.wrong{border-color:var(--red);background:#fdecea;color:#8f2318}
+/* ② CLIP 结构 */
+.clip-stage{border:1px solid var(--line);border-radius:12px;background:#f7fbfc;padding:8px}
+.clip-stage svg{display:block;width:100%;height:auto}
+.clip-part{cursor:pointer;transition:.15s}
+.clip-part:hover{filter:brightness(1.08)}
+.clip-part.active rect,.clip-part.active ellipse{stroke:#f0b03e;stroke-width:3}
+.clip-info{
+  background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;min-height:120px;
+}
+.clip-info h4{color:var(--bridge);margin-bottom:6px;font-size:15px}
+.vecbox{font-family:Consolas,Menlo,monospace;font-size:13px;background:#132433;color:#7fe0c3;border-radius:8px;padding:6px 10px;margin-top:6px;display:inline-block}
+/* ③ 连线矩阵 ④ 热力图 */
+.match-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:880px){.match-grid{grid-template-columns:1fr}}
+.pair-imgs,.pair-txts{display:flex;flex-direction:column;gap:8px}
+.pair-item{
+  display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:10px;
+  padding:6px 10px;cursor:pointer;background:#fff;transition:.13s;font-size:14px;
+}
+.pair-item:hover{border-color:var(--bridge)}
+.pair-item.sel{border-color:var(--amber);background:#fdf6e3}
+.pair-item.linked{border-color:var(--bridge);background:#f3eefc}
+.pair-item svg{flex:none}
+.hm-table{border-collapse:collapse;font-size:13px;margin-top:8px}
+.hm-table th,.hm-table td{border:1px solid #cfdfe6;padding:0;text-align:center}
+.hm-table th{background:#eef5f8;padding:5px 8px;font-size:12.5px;color:var(--ink-soft);max-width:110px}
+.hm-cell{width:74px;height:44px;position:relative;font-weight:800;font-size:13px}
+.hm-cell .v{position:relative;z-index:2}
+.zsc-list{margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.zsc-item{background:#f7fbfc;border:1px solid var(--line);border-radius:10px;padding:7px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tagline{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.txt-tag{
+  background:#e9f7f0;border:1.5px solid var(--text-c);color:var(--text-deep);
+  border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;display:inline-flex;gap:6px;align-items:center;
+}
+.txt-tag button{border:none;background:none;color:var(--red);cursor:pointer;font-weight:800;font-size:13px}
+input.txt{
+  padding:7px 10px;border:1.5px solid var(--line);border-radius:9px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink);
+}
+input.txt:focus{outline:2px solid var(--text-c)}
+/* ⑤ 流程排序 */
+.flow-list{list-style:none;display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.flow-item{
+  background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:9px 13px;
+  display:flex;align-items:center;gap:12px;cursor:grab;user-select:none;font-size:14px;
+}
+.flow-item .order-tag{background:#eef5f8;border-radius:8px;min-width:30px;text-align:center;font-weight:800;color:var(--img-deep);padding:2px 6px;flex:none}
+.flow-item .movers{margin-left:auto;display:flex;gap:4px;flex:none}
+.flow-item .movers button{border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;width:29px;height:27px;color:var(--img-deep)}
+.flow-item.right{border-color:var(--green);background:#eef9f1}
+.flow-item.wrong{border-color:var(--red);background:#fdf0ee}
+.flow-item.dragging{opacity:.5;border-style:dashed}
+/* ⑥ 提示语拼装 */
+.pp-ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px}
+select.sel{padding:7px 10px;border-radius:9px;border:1.5px solid var(--line);font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.pp-out{background:#132433;color:#cfe8dd;border-radius:11px;padding:12px 15px;margin-top:10px;font-size:14.5px}
+.pp-out .seg-sub{color:#8fd6ff}.pp-out .seg-env{color:#ffd28a}.pp-out .seg-sty{color:#d9b8ff}.pp-out .seg-q{color:#9df2c0}
+.pp-preview{border:1px solid var(--line);border-radius:12px;background:#f7fbfc;padding:8px;margin-top:8px}
+.chk{
+  border:1.5px solid var(--line);border-radius:99px;padding:4px 13px;background:#fff;
+  cursor:pointer;font-size:13.5px;user-select:none;display:inline-block;margin:2px;
+}
+.chk.on{background:var(--text-c);color:#fff;border-color:var(--text-c)}
+/* ⑦ 匹配度评价 */
+.rate-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.rate-grid{grid-template-columns:1fr}}
+.rate-card{background:#f7fbfc;border:1px solid var(--line);border-radius:12px;padding:12px}
+.rate-card .prompt-line{font-size:13px;color:var(--ink-soft);margin:6px 0}
+.stars{display:inline-flex;gap:3px}
+.star{cursor:pointer;font-size:20px;color:#c9d8de;user-select:none}
+.star.on{color:var(--amber)}
+.rec-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.rec-table th,.rec-table td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.rec-table th{background:#eef5f8;color:var(--img-deep)}
+textarea.big{
+  width:100%;min-height:88px;border:1.5px solid var(--line);border-radius:10px;padding:10px;
+  font-family:inherit;font-size:14px;background:#fff;color:var(--ink);
+}
+textarea.big:focus{outline:2px solid var(--img-c)}
+footer.foot{
+  max-width:1280px;margin:30px auto 0;padding:16px 24px;font-size:12.5px;color:var(--ink-soft);
+  border-top:2px solid var(--line);text-align:center;
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="crumbs">
+    <a href="./index.html">← 返回目录</a>
+    <span>《信息科技》八年级下册</span><span>|</span>
+    <span>第3单元 妙笔生花:机器能创作</span><span>|</span>
+    <span>第3节 文本与图像的多模态模型</span><span>|</span>
+    <span>教材 P101—111</span>
+  </div>
+  <h1>🌉 图文桥梁:让文字与图像互相“听懂”</h1>
+  <div class="sub">左岸是图像(蓝),右岸是文本(绿),CLIP 模型是把两岸连起来的桥——映射到同一语义空间,算相似度</div>
+</header>
+
+<div class="notice">
+  <span style="font-size:20px">⚠️</span>
+  <span>本页的“编码器”“相似度”均使用<b>预设教学向量</b>模拟,不是真实 CLIP 模型。AI 生成内容可能虚构,使用时须<b>核验事实、尊重版权、保护隐私</b>。</span>
+</div>
+
+<div class="wrap">
+<aside class="sidenav">
+  <h3>本节导航</h3>
+  <a href="#m1">① 模态类型配对</a>
+  <a href="#m2">② CLIP 双塔结构</a>
+  <a href="#m3">③ 正负样本连线</a>
+  <a href="#m4">④ 相似度热力图</a>
+  <a href="#m5">⑤ 文生图流程排序</a>
+  <a href="#m6">⑥ 提示语拼装预览</a>
+  <a href="#m7">⑦ 图文匹配度评价</a>
+  <a href="#m8">⑧ 记录与导出</a>
+  <div class="legend">
+    <span class="sw" style="background:var(--img-c)"></span>图像模态<br>
+    <span class="sw" style="background:var(--text-c)"></span>文本模态<br>
+    <span class="sw" style="background:var(--bridge)"></span>语义空间(桥)
+  </div>
+</aside>
+
+<div class="content">
+
+<!-- ① 模态配对 -->
+<section class="mod" id="m1">
+  <h2><span class="no">①</span>模态类型配对 <span class="pill score" id="mt-pill">未完成</span></h2>
+  <div class="taskbar"><b>任务:</b>人类通过眼、耳等获取语音、文字、图像、视频等信息,这些不同的数据类型就是<b>模态</b>。把下面的例子分到对应的模态行里(点选例子→点目标行),全部放好后“批改”。想一想:哪个例子其实同时包含两种模态?</div>
+  <div class="mt-pool" id="mt-pool"></div>
+  <div id="mt-rows"></div>
+  <div style="margin-top:12px">
+    <button class="btn" id="mt-check">批改</button>
+    <button class="btn ghost" id="mt-hint">需要提示</button>
+    <button class="btn gray" id="mt-reset">重做</button>
+  </div>
+  <div class="feedback" id="mt-fb"></div>
+  <div class="hintbox" id="mt-hints">
+    <div class="hint-item">提示1:模态由“数据本身的形式”决定:看的静止画面=图像,读的文字=文本,听的声音=音频,连续画面=视频。</div>
+    <div class="hint-item">提示2:“朗读课文的录音”虽然内容来自文字,但数据形式是声音,属于音频;“配了字幕的动画片”以视频为主模态。</div>
+  </div>
+</section>
+
+<!-- ② CLIP 双塔 -->
+<section class="mod" id="m2">
+  <h2><span class="no">②</span>CLIP 双塔结构探秘 <span class="pill score" id="clip-pill">演示未完成</span></h2>
+  <div class="taskbar"><b>任务:</b>CLIP(基于文本图像对比的预训练模型)有两座“塔”:<b>图像编码器</b>和<b>文本编码器</b>,它们把两种模态的数据映射到<b>同一语义空间</b>的向量,再计算相似度。先<b>点击图中各部件</b>阅读说明(至少 4 个),再用“单步演示”走一遍:图像→向量、文本→向量→算相似度。</div>
+  <div class="duo">
+    <div class="clip-stage">
+      <svg viewBox="0 0 560 400" id="clip-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c5cbf"/></marker>
+        </defs>
+        <!-- 输入图像 -->
+        <g class="clip-part" data-part="img-in">
+          <rect x="30" y="30" width="110" height="86" rx="10" fill="#dcecf9" stroke="#2e6da4" stroke-width="2"/>
+          <circle cx="62" cy="62" r="13" fill="#f4c744"/>
+          <path d="M38 104 L72 72 L96 92 L112 78 L132 104 Z" fill="#3e8e5a"/>
+          <text x="85" y="26" text-anchor="middle" font-size="12" fill="#1f4e79">输入:一张猫的图像</text>
+          <text x="70" y="95" font-size="20">🐱</text>
+        </g>
+        <!-- 图像编码器 -->
+        <g class="clip-part" data-part="img-enc">
+          <rect x="180" y="26" width="130" height="94" rx="12" fill="#2e6da4" stroke="#1f4e79" stroke-width="2"/>
+          <text x="245" y="66" text-anchor="middle" font-size="15" fill="#fff" font-weight="bold">图像编码器</text>
+          <text x="245" y="88" text-anchor="middle" font-size="11" fill="#cfe4f7">Image Encoder</text>
+        </g>
+        <!-- 图像向量 -->
+        <g class="clip-part" data-part="img-vec">
+          <rect x="350" y="46" width="120" height="52" rx="9" fill="#eaf3fb" stroke="#2e6da4" stroke-width="2" stroke-dasharray="5 3"/>
+          <text x="410" y="68" text-anchor="middle" font-size="13" fill="#1f4e79" font-weight="bold">图像特征向量 I</text>
+          <text x="410" y="86" text-anchor="middle" font-size="11" fill="#5d7382" id="clip-ivec">[ ?, ?, ? ]</text>
+        </g>
+        <!-- 输入文本 -->
+        <g class="clip-part" data-part="txt-in">
+          <rect x="30" y="270" width="110" height="70" rx="10" fill="#e2f4ea" stroke="#2f9e69" stroke-width="2"/>
+          <text x="85" y="300" text-anchor="middle" font-size="13" fill="#1d7a4d" font-weight="bold">“一只可爱的猫”</text>
+          <text x="85" y="322" text-anchor="middle" font-size="11" fill="#5d7382">输入:一句文本</text>
+        </g>
+        <!-- 文本编码器 -->
+        <g class="clip-part" data-part="txt-enc">
+          <rect x="180" y="262" width="130" height="86" rx="12" fill="#2f9e69" stroke="#1d7a4d" stroke-width="2"/>
+          <text x="245" y="298" text-anchor="middle" font-size="15" fill="#fff" font-weight="bold">文本编码器</text>
+          <text x="245" y="320" text-anchor="middle" font-size="11" fill="#d8f3e6">Text Encoder</text>
+        </g>
+        <!-- 文本向量 -->
+        <g class="clip-part" data-part="txt-vec">
+          <rect x="350" y="278" width="120" height="52" rx="9" fill="#eaf8f0" stroke="#2f9e69" stroke-width="2" stroke-dasharray="5 3"/>
+          <text x="410" y="300" text-anchor="middle" font-size="13" fill="#1d7a4d" font-weight="bold">文本特征向量 T</text>
+          <text x="410" y="318" text-anchor="middle" font-size="11" fill="#5d7382" id="clip-tvec">[ ?, ?, ? ]</text>
+        </g>
+        <!-- 相似度 -->
+        <g class="clip-part" data-part="sim">
+          <ellipse cx="410" cy="188" rx="86" ry="38" fill="#efe9fb" stroke="#7c5cbf" stroke-width="2.5"/>
+          <text x="410" y="184" text-anchor="middle" font-size="14" fill="#7c5cbf" font-weight="bold">相似度计算</text>
+          <text x="410" y="204" text-anchor="middle" font-size="12" fill="#5d7382" id="clip-sim">I · T = ?</text>
+        </g>
+        <path d="M142 73 L176 73" stroke="#7c5cbf" stroke-width="2.5" marker-end="url(#arr)"/>
+        <path d="M312 73 L346 73" stroke="#7c5cbf" stroke-width="2.5" marker-end="url(#arr)"/>
+        <path d="M142 305 L176 305" stroke="#7c5cbf" stroke-width="2.5" marker-end="url(#arr)"/>
+        <path d="M312 305 L346 305" stroke="#7c5cbf" stroke-width="2.5" marker-end="url(#arr)"/>
+        <path d="M410 102 L410 146" stroke="#7c5cbf" stroke-width="2.5" marker-end="url(#arr)"/>
+        <path d="M410 274 L410 230" stroke="#7c5cbf" stroke-width="2.5" marker-end="url(#arr)"/>
+        <text x="60" y="196" font-size="12.5" fill="#7c5cbf" font-weight="bold">两座“塔”共享同一个</text>
+        <text x="60" y="214" font-size="12.5" fill="#7c5cbf" font-weight="bold">语义空间(桥)</text>
+      </svg>
+    </div>
+    <div>
+      <div class="clip-info" id="clip-info"><h4>👆 点击左图中的部件</h4>已阅读部件:<span id="clip-read-count">0</span> / 6。每个部件都有自己的职责,全部读完就能拼出 CLIP 的完整工作流程。</div>
+      <div style="margin-top:10px">
+        <button class="btn violet" id="clip-run">▶ 运行演示</button>
+        <button class="btn gray" id="clip-pause" disabled>⏸ 暂停</button>
+        <button class="btn ghost" id="clip-step">⏭ 单步</button>
+        <button class="btn gray" id="clip-reset">⟲ 重置</button>
+      </div>
+      <div class="feedback" id="clip-fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 正负样本连线 -->
+<section class="mod" id="m3">
+  <h2><span class="no">③</span>对比学习:正负样本连线实验 <span class="pill score" id="pair-pill">未完成</span></h2>
+  <div class="taskbar"><b>任务:</b>CLIP 用海量“图像—文本对”训练:配对的是<b>正样本</b>(要拉近),不配对的是<b>负样本</b>(要推远)。第一步:把 4 张图与 4 句描述<b>连线配对</b>(点选左边一张图,再点右边一句话);第二步:检查配对后,查看 4×4 相似度矩阵——对角线为什么亮?</div>
+  <div class="match-grid">
+    <div>
+      <p style="font-weight:700;color:var(--img-deep)">🖼 图像(点选)</p>
+      <div class="pair-imgs" id="pair-imgs"></div>
+    </div>
+    <div>
+      <p style="font-weight:700;color:var(--text-deep)">📄 文本描述(点选完成连线)</p>
+      <div class="pair-txts" id="pair-txts"></div>
+    </div>
+  </div>
+  <div style="margin-top:12px">
+    <button class="btn" id="pair-check">检查配对</button>
+    <button class="btn ghost" id="pair-hint">需要提示</button>
+    <button class="btn gray" id="pair-reset">重新连线</button>
+  </div>
+  <div class="feedback" id="pair-fb"></div>
+  <div class="hintbox" id="pair-hints">
+    <div class="hint-item">提示1:先找最有把握的:哪句话里有“瀑布”?哪张图是鼓楼?</div>
+    <div class="hint-item">提示2:一个训练批次 N=4 时,正样本恰好 4 个(对角线),负样本 4×4−4=12 个(其余格子)。</div>
+  </div>
+  <div id="pair-matrix-wrap" style="display:none;margin-top:14px">
+    <p style="font-weight:700;color:var(--bridge)">模拟相似度矩阵(训练目标:对角线尽可能大,其余尽可能小):</p>
+    <table class="hm-table" id="pair-matrix"></table>
+    <div class="feedback show info" style="margin-top:10px">对角线上的 4 个格子是<b>正样本</b>(图文匹配,相似度高、高亮);其余 12 个格子是<b>负样本</b>(相似度低)。训练时“拉近正样本、推远负样本”,双向优化,最终得到图像编码器和文本编码器。</div>
+  </div>
+</section>
+
+<!-- ④ 相似度热力图 -->
+<section class="mod" id="m4">
+  <h2><span class="no">④</span>图文相似度矩阵与零样本分类 <span class="pill score" id="hm-pill">未实验</span></h2>
+  <div class="taskbar"><b>任务:</b>CLIP 推理时,把一组<b>类别文本</b>编码成向量,再把图像编码成向量,选相似度最高的文本作为分类结果——不需要重新训练,这叫<b>零样本分类</b>(教材 P104)。下面 4 张图与右侧文本标签的相似度用余弦相似度计算(预设教学向量)。试试:<b>删除“一只猫”标签</b>,猫的图会被分成什么?再<b>添加新标签</b>(如“一种动物”“一种交通工具”)观察变化,至少做 2 次增删并记录发现。</div>
+  <div class="duo">
+    <div>
+      <p style="font-weight:700;color:var(--img-deep)">🖼 待分类图像(固定 4 张)</p>
+      <div class="zsc-list" id="hm-imgs"></div>
+    </div>
+    <div>
+      <p style="font-weight:700;color:var(--text-deep)">📄 文本类别标签(可增删)</p>
+      <div class="tagline" id="hm-tags"></div>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+        <input class="txt" id="hm-newtag" placeholder="输入新标签,如:一种动物" maxlength="12" style="flex:1;min-width:150px">
+        <button class="btn green" id="hm-add">＋ 添加标签</button>
+      </div>
+      <p class="mini-note" style="margin-top:6px">可识别的关键词:猫/狗/汽车/车/花/动物/宠物/交通工具/植物/机器/毛茸茸 等。其他词会得到一个“陌生词”向量(相似度都很低)。</p>
+    </div>
+  </div>
+  <p style="font-weight:700;color:var(--bridge);margin-top:14px">相似度热力图(颜色越深 = 相似度越高,★ = 该图的分类结果):</p>
+  <div style="overflow-x:auto"><table class="hm-table" id="hm-table"></table></div>
+  <div class="zsc-list" id="hm-zsc"></div>
+  <div style="margin-top:10px">
+    <button class="btn violet" id="hm-rec">📌 记录我的发现</button>
+  </div>
+  <div class="feedback" id="hm-fb"></div>
+</section>
+
+<!-- ⑤ 流程排序 -->
+<section class="mod" id="m5">
+  <h2><span class="no">⑤</span>文生图流程排序 <span class="pill score" id="fl-pill">未完成</span></h2>
+  <div class="taskbar"><b>任务:</b>输入“一只在街上奔跑的柯基狗”,文生图模型内部经历了哪些步骤?把打乱的 5 个步骤按<b>先后顺序</b>排列(拖动或 ▲▼),再检查。</div>
+  <ul class="flow-list" id="fl-list"></ul>
+  <button class="btn" id="fl-check">检查排序</button>
+  <button class="btn ghost" id="fl-hint">需要提示</button>
+  <button class="btn gray" id="fl-reset">重新打乱</button>
+  <div class="feedback" id="fl-fb"></div>
+  <div class="hintbox" id="fl-hints">
+    <div class="hint-item">提示1:第一步一定是“理解文字”:把提示语交给文本编码器变成向量。</div>
+    <div class="hint-item">提示2:顺序主线:文本编码 → 以文本向量为条件从噪声开始扩散去噪 → 解码成图像 → 用 CLIP 评估图文匹配度。</div>
+  </div>
+</section>
+
+<!-- ⑥ 提示语拼装预览 -->
+<section class="mod" id="m6">
+  <h2><span class="no">⑥</span>文生图提示语拼装台 <span class="pill score" id="pp-pill">已保存 0 条</span></h2>
+  <div class="taskbar"><b>任务:</b>文生图提示语一般包含<b>画面主体、主体/环境描述、风格修饰词、画面质感增强词</b>,用逗号分隔(教材 P109)。选择三栏内容并勾选质量词,右侧会用 SVG 拼出示意画面(教学示意,真实模型生成的是真正的图像)。拼一条“得分 ≥ 80”的提示语并保存。</div>
+  <div class="duo">
+    <div>
+      <div class="pp-ctrl">
+        <label><b style="color:var(--img-deep)">主体:</b></label>
+        <select class="sel" id="pp-sub">
+          <option value="">(未选择)</option>
+          <option value="miao">身着盛装的苗族姑娘</option>
+          <option value="drum">侗寨鼓楼</option>
+          <option value="boat">竞渡的龙舟</option>
+          <option value="cat">一只橘猫</option>
+        </select>
+      </div>
+      <div class="pp-ctrl" style="margin-top:8px">
+        <label><b style="color:var(--amber)">环境:</b></label>
+        <select class="sel" id="pp-env">
+          <option value="">(未选择)</option>
+          <option value="mount">云雾缭绕的青山之间</option>
+          <option value="river">波光粼粼的河面上</option>
+          <option value="night">星空下的梯田旁</option>
+          <option value="field">开满鲜花的田野中</option>
+        </select>
+      </div>
+      <div class="pp-ctrl" style="margin-top:8px">
+        <label><b style="color:var(--bridge)">风格:</b></label>
+        <select class="sel" id="pp-sty">
+          <option value="">(未选择)</option>
+          <option value="ink">中国水墨画风格</option>
+          <option value="paper">民间剪纸风格</option>
+          <option value="cartoon">卡通动画风格</option>
+          <option value="pixel">像素艺术风格</option>
+        </select>
+      </div>
+      <div style="margin-top:8px">
+        <b style="color:var(--text-deep);font-size:14px">质感增强词:</b><br>
+        <span class="chk" data-q="高清细节">高清细节</span>
+        <span class="chk" data-q="色彩层次丰富">色彩层次丰富</span>
+        <span class="chk" data-q="光影柔和">光影柔和</span>
+        <span class="chk" data-q="构图和谐">构图和谐</span>
+      </div>
+      <div class="pp-out" id="pp-out">【提示语】(请选择主体、环境、风格……)</div>
+      <div style="margin-top:10px">
+        <button class="btn" id="pp-score">评分</button>
+        <button class="btn green" id="pp-save">保存这条提示语</button>
+        <button class="btn gray" id="pp-clear">清空</button>
+      </div>
+      <div class="feedback" id="pp-fb"></div>
+    </div>
+    <div>
+      <p style="font-weight:700;color:var(--img-deep)">🖼 拼装示意预览(教学示意图,非真实生成):</p>
+      <div class="pp-preview"><svg id="pp-svg" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <p class="mini-note" style="margin-top:6px">观察:换“环境”背景就变,换“主体”前景就变,换“风格”整体色调与边框纹样就变——提示语的每个部分都控制画面的一个方面,这就是“语义信息越丰富,画面越可控”。</p>
+    </div>
+  </div>
+  <div class="ver-list" id="pp-vers" style="margin-top:10px;display:flex;flex-direction:column;gap:6px"></div>
+</section>
+
+<!-- ⑦ 匹配度评价 -->
+<section class="mod" id="m7">
+  <h2><span class="no">⑦</span>图文匹配度评价室 <span class="pill score" id="rate-pill">未评价</span></h2>
+  <div class="taskbar"><b>任务:</b>评估文生图,既要看图像质量,也要看<b>与文本描述的相关性</b>(教材 P110:借助 CLIP 评估匹配度)。下面 3 张“生成结果”(SVG 示意)都对应提示语<b>「星空下的侗寨鼓楼,中国水墨画风格」</b>。请给每张图的匹配度打 1~5 星,再与参考评分对比。</div>
+  <div class="rate-grid" id="rate-grid"></div>
+  <div style="margin-top:12px">
+    <button class="btn" id="rate-check">与参考评分对比</button>
+    <button class="btn gray" id="rate-reset">重新打分</button>
+  </div>
+  <div class="feedback" id="rate-fb"></div>
+</section>
+
+<!-- ⑧ 导出 -->
+<section class="mod" id="m8">
+  <h2><span class="no">⑧</span>实验记录与学习小结</h2>
+  <div class="taskbar"><b>任务:</b>回顾本节:模态、CLIP 双塔、对比学习(正负样本)、零样本分类、文生图流程与提示语。写下小结(必填)后导出 JSON 或文本报告。数据仅存于<b>本机浏览器</b>。</div>
+  <table class="rec-table" id="rec-table">
+    <thead><tr><th style="width:150px">模块</th><th>完成情况</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p style="margin-top:12px;font-weight:700;color:var(--img-deep)">我的小结(用自己的话说明“CLIP 如何让图文互相理解”,必填):</p>
+  <textarea class="big" id="sum-gain" placeholder="例:CLIP 把图像和文本分别编码成同一空间里的向量,训练时拉近配对的正样本、推远负样本;推理时比较相似度就能给图像分类,不需要重新训练……"></textarea>
+  <p style="margin-top:10px;font-weight:700;color:var(--img-deep)">我的疑问:</p>
+  <textarea class="big" id="sum-q" style="min-height:56px" placeholder="例:CLIP 为什么不适合数物体数量和分辨汽车型号这类细粒度任务?"></textarea>
+  <div style="margin-top:12px">
+    <button class="btn" id="exp-json">⬇ 导出 JSON</button>
+    <button class="btn" id="exp-txt">⬇ 导出文本报告</button>
+    <button class="btn gray" id="wipe">🗑 清除本机学习数据</button>
+  </div>
+  <div class="feedback" id="sum-fb"></div>
+</section>
+
+</div><!-- /content -->
+</div><!-- /wrap -->
+
+<footer class="foot">
+  <p><b>安全与版权提示:</b>本页面为离线教学模拟工具:全部“图像”为 SVG 示意图,“编码器”与“相似度”为预设教学向量的余弦计算,不代表真实 CLIP 模型输出。
+  使用真实多模态工具时,请核验生成内容的真实性、尊重他人著作权与肖像权、不上传隐私图片,遵守《生成式人工智能服务管理暂行办法》。</p>
+  <p style="margin-top:6px">《信息科技》八年级下册 · 第3单元 第3节(教材 P101—111)· 教学演示页面 · 学习数据仅存于本机浏览器</p>
+</footer>
+
+<script>
+"use strict";
+/* ===================== 通用 ===================== */
+const LS = "ai8x_u3l3_";
+function lsGet(k,d){ try{ const v=localStorage.getItem(LS+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function lsSet(k,v){ try{ localStorage.setItem(LS+k, JSON.stringify(v)); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+function showFb(el,cls,html){ el.className="feedback show "+cls; el.innerHTML=html; }
+function hideFb(el){ el.className="feedback"; el.innerHTML=""; }
+function nowStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+function shuffle(a){ const r=a.slice(); for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]];} return r; }
+function addRecord(mod, detail){
+  const recs=lsGet("records",[]);
+  recs.push({time:nowStr(), mod:mod, detail:detail});
+  lsSet("records",recs); renderRecords();
+}
+function renderRecords(){
+  const tb=document.querySelector("#rec-table tbody");
+  const recs=lsGet("records",[]);
+  const byMod={}; recs.forEach(r=>{byMod[r.mod]=r;});
+  const mods=["模态配对","CLIP结构","正负样本","相似度矩阵","流程排序","提示语拼装","匹配度评价"];
+  tb.innerHTML="";
+  mods.forEach(m=>{
+    const tr=document.createElement("tr");
+    const r=byMod[m];
+    tr.innerHTML="<td>"+m+"</td><td>"+(r?("✅ "+r.detail+"(最近:"+r.time+")"):"⬜ 尚未完成")+"</td>";
+    tb.appendChild(tr);
+  });
+}
+function setupHints(btnId, boxId){
+  let lv=0;
+  $(btnId).addEventListener("click",()=>{
+    const items=document.querySelectorAll("#"+boxId+" .hint-item");
+    if(lv<items.length){ items[lv].classList.add("show"); lv++; }
+  });
+  return ()=>{ lv=0; document.querySelectorAll("#"+boxId+" .hint-item").forEach(i=>i.classList.remove("show")); };
+}
+/* SVG 小图标工厂 */
+function svgIcon(kind, size){
+  const s = size||46;
+  const head = '<svg width="'+s+'" height="'+s+'" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">';
+  const tail = '</svg>';
+  const shapes = {
+    cat: '<circle cx="24" cy="27" r="14" fill="#e8a33d"/><path d="M13 18 L16 7 L23 16 Z" fill="#e8a33d"/><path d="M35 18 L32 7 L25 16 Z" fill="#e8a33d"/><circle cx="19" cy="25" r="2.2" fill="#33261a"/><circle cx="29" cy="25" r="2.2" fill="#33261a"/><path d="M20 32 Q24 35 28 32" stroke="#33261a" stroke-width="1.6" fill="none"/><path d="M8 27 L15 28 M8 32 L15 31" stroke="#33261a" stroke-width="1.2"/><path d="M40 27 L33 28 M40 32 L33 31" stroke="#33261a" stroke-width="1.2"/>',
+    dog: '<ellipse cx="24" cy="28" rx="14" ry="12" fill="#a97748"/><ellipse cx="12" cy="18" rx="4.5" ry="8" fill="#7d5230"/><ellipse cx="36" cy="18" rx="4.5" ry="8" fill="#7d5230"/><circle cx="19" cy="26" r="2.2" fill="#2b1c10"/><circle cx="29" cy="26" r="2.2" fill="#2b1c10"/><ellipse cx="24" cy="32" rx="3.4" ry="2.6" fill="#2b1c10"/><path d="M24 34 L24 37" stroke="#2b1c10" stroke-width="1.4"/>',
+    car: '<rect x="6" y="24" width="36" height="10" rx="4" fill="#c0392b"/><path d="M13 24 L18 15 L32 15 L37 24 Z" fill="#e05545"/><rect x="20" y="17" width="9" height="7" rx="1.5" fill="#cfe4f7"/><circle cx="15" cy="35" r="4.4" fill="#2b2b2b"/><circle cx="33" cy="35" r="4.4" fill="#2b2b2b"/><circle cx="15" cy="35" r="1.8" fill="#9aa7b5"/><circle cx="33" cy="35" r="1.8" fill="#9aa7b5"/>',
+    flower: '<circle cx="24" cy="18" r="5.6" fill="#f4c744"/><g fill="#e57ab1"><ellipse cx="24" cy="8.6" rx="4.6" ry="6"/><ellipse cx="33" cy="14" rx="4.6" ry="6" transform="rotate(60 33 14)"/><ellipse cx="33" cy="24" rx="4.6" ry="6" transform="rotate(120 33 24)"/><ellipse cx="24" cy="28" rx="4.6" ry="6" transform="rotate(180 24 28)"/><ellipse cx="15" cy="24" rx="4.6" ry="6" transform="rotate(240 15 24)"/><ellipse cx="15" cy="14" rx="4.6" ry="6" transform="rotate(300 15 14)"/></g><path d="M24 27 L24 42" stroke="#3e8e5a" stroke-width="2.4"/><path d="M24 34 Q30 32 31 27" stroke="#3e8e5a" stroke-width="2" fill="none"/>',
+    fall: '<rect x="4" y="4" width="40" height="40" rx="5" fill="#25604f"/><path d="M4 14 Q14 6 24 12 Q34 18 44 10 L44 4 L4 4 Z" fill="#1a4438"/><rect x="19" y="12" width="10" height="22" fill="#e7f4fb"/><rect x="17" y="34" width="14" height="6" rx="3" fill="#bfe3f2"/><circle cx="15" cy="37" r="1.6" fill="#e7f4fb"/><circle cx="33" cy="38" r="1.4" fill="#e7f4fb"/>',
+    drum: '<rect x="4" y="4" width="40" height="40" rx="5" fill="#31404e"/><path d="M24 6 L26 12 L22 12 Z" fill="#d9a441"/><path d="M17 14 L31 14 L28 19 L20 19 Z" fill="#7a5a3a"/><path d="M15 21 L33 21 L30 26 L18 26 Z" fill="#8a6a44"/><path d="M13 28 L35 28 L32 33 L16 33 Z" fill="#9a7a50"/><rect x="19" y="33" width="10" height="8" fill="#6a4a30"/><rect x="8" y="41" width="32" height="3" fill="#26313c"/>',
+    emb: '<rect x="4" y="4" width="40" height="40" rx="5" fill="#3b2b52"/><g stroke="#e57ab1" stroke-width="2" fill="none"><path d="M24 10 L34 24 L24 38 L14 24 Z"/><path d="M24 16 L29 24 L24 32 L19 24 Z" stroke="#f4c744"/></g><circle cx="24" cy="24" r="2.4" fill="#7fe0c3"/><path d="M9 9 L13 13 M39 9 L35 13 M9 39 L13 35 M39 39 L35 35" stroke="#7fe0c3" stroke-width="1.6"/>',
+    boat: '<path d="M6 30 Q24 38 42 30 L38 38 Q24 44 10 38 Z" fill="#b0622a"/><path d="M6 30 Q10 26 14 30" stroke="#7a3d14" stroke-width="2" fill="none"/><path d="M4 29 Q8 22 14 26" stroke="#c0392b" stroke-width="3" fill="none"/><circle cx="18" cy="26" r="2.6" fill="#f4c744"/><circle cx="26" cy="26" r="2.6" fill="#f4c744"/><circle cx="34" cy="26" r="2.6" fill="#f4c744"/><path d="M18 26 L15 20 M26 26 L23 20 M34 26 L31 20" stroke="#8a5a2a" stroke-width="1.8"/>'
+  };
+  return head + (shapes[kind]||"") + tail;
+}
+
+/* ===================== ① 模态配对 ===================== */
+const MT_BINS = [
+  {id:"text", name:"📄 文本", color:"var(--text-c)"},
+  {id:"image", name:"🖼 图像", color:"var(--img-c)"},
+  {id:"audio", name:"🎵 音频", color:"#b0622a"},
+  {id:"video", name:"🎬 视频", color:"#a04a7c"}
+];
+const MT_CASES = [
+  {id:"t1", text:"明信片背面的一段祝福语", bin:"text"},
+  {id:"t2", text:"一张蜡染纹样的照片", bin:"image"},
+  {id:"t3", text:"侗族大歌的现场录音", bin:"audio"},
+  {id:"t4", text:"配了字幕的苗年节动画片", bin:"video"},
+  {id:"t5", text:"课文《桂林山水》的文字稿", bin:"text"},
+  {id:"t6", text:"朗读这篇课文的录音", bin:"audio"},
+  {id:"t7", text:"黄果树瀑布的延时摄影短片", bin:"video"},
+  {id:"t8", text:"手绘的鼓楼素描", bin:"image"}
+];
+let mtSel=null;
+const mtResetHints = setupHints("mt-hint","mt-hints");
+function mtInit(){
+  const rows=$("mt-rows"); rows.innerHTML="";
+  MT_BINS.forEach(b=>{
+    const row=document.createElement("div");
+    row.className="mt-row";
+    row.innerHTML='<div class="mt-label" style="background:'+b.color+'">'+b.name+'</div><div class="mt-slot" data-bin="'+b.id+'"></div>';
+    rows.appendChild(row);
+  });
+  const pool=$("mt-pool"); pool.innerHTML="";
+  shuffle(MT_CASES).forEach(c=>{
+    const chip=document.createElement("span");
+    chip.className="mt-chip"; chip.textContent=c.text; chip.dataset.id=c.id;
+    pool.appendChild(chip);
+  });
+  mtSel=null; hideFb($("mt-fb")); mtResetHints();
+  $("mt-pill").textContent="未完成";
+}
+document.addEventListener("click", e=>{
+  const chip=e.target.closest(".mt-chip");
+  if(chip){
+    if(chip.parentElement.classList.contains("mt-slot")){
+      chip.classList.remove("right","wrong","sel");
+      $("mt-pool").appendChild(chip);
+      if(mtSel===chip) mtSel=null;
+      return;
+    }
+    if(mtSel===chip){ chip.classList.remove("sel"); mtSel=null; return; }
+    if(mtSel) mtSel.classList.remove("sel");
+    mtSel=chip; chip.classList.add("sel");
+    return;
+  }
+  const slot=e.target.closest(".mt-slot");
+  if(slot && mtSel){
+    mtSel.classList.remove("sel","right","wrong");
+    slot.appendChild(mtSel); mtSel=null;
+  }
+});
+$("mt-check").addEventListener("click", ()=>{
+  const left=$("mt-pool").querySelectorAll(".mt-chip").length;
+  if(left>0){ showFb($("mt-fb"),"info","还有 "+left+" 个例子没有放入模态行。"); return; }
+  let ok=0;
+  document.querySelectorAll(".mt-slot").forEach(slot=>{
+    slot.querySelectorAll(".mt-chip").forEach(chip=>{
+      const c=MT_CASES.find(x=>x.id===chip.dataset.id);
+      const good=c.bin===slot.dataset.bin;
+      chip.classList.toggle("right",good); chip.classList.toggle("wrong",!good);
+      if(good) ok++;
+    });
+  });
+  if(ok===MT_CASES.length){
+    showFb($("mt-fb"),"ok","🎉 8/8 全部正确!注意“配字幕的动画片”:它同时包含视频与文本两种模态——需要<b>同时处理两种以上模态</b>的问题,就是多模态问题。");
+    $("mt-pill").textContent="8/8 完成";
+    addRecord("模态配对","8/8 全部正确");
+  } else {
+    showFb($("mt-fb"),"bad","答对 "+ok+"/8,标红的放错了。点标红的例子可退回,判断标准是<b>数据本身的形式</b>,不是内容来源。");
+    $("mt-pill").textContent=ok+"/8";
+  }
+});
+$("mt-reset").addEventListener("click", mtInit);
+mtInit();
+
+/* ===================== ② CLIP 双塔 ===================== */
+const CLIP_INFO = {
+  "img-in":{t:"输入图像",d:"任何一张图像(例如一张猫的照片)都可以作为输入,即使模型从未“见”过它。图像属于图像模态,有自己的表达方式。"},
+  "img-enc":{t:"图像编码器(Image Encoder)",d:"“图像塔”:一个深度神经网络,把输入图像压缩成一个特征向量。CLIP 用 4 亿个来自互联网的“图像—文本对”训练它,不需要人工标注类别。"},
+  "img-vec":{t:"图像特征向量 I",d:"图像被编码成一串数字(向量),它落在与文本共享的语义空间里。内容相近的图像,向量位置也相近。"},
+  "txt-in":{t:"输入文本",d:"可以是与图像配对的描述(训练时),也可以是一组类别句子如 “plane”“car”“dog”(推理/分类时,文本内容可以任意指定)。"},
+  "txt-enc":{t:"文本编码器(Text Encoder)",d:"“文本塔”:把句子编码成特征向量。它与图像编码器共同训练,双向优化,使匹配的图文向量互相靠近。"},
+  "sim":{t:"相似度计算(桥的中心)",d:"计算图像向量与每个文本向量的相似度(如余弦相似度),分数最高的文本就是图像的内容——这一步是批次并行推理,不是逐个比较。"}
+};
+const clipRead = {};
+let clipStepIdx = 0, clipTimer = null;
+const CLIP_STEPS = [
+  {part:"img-in",  msg:"第1步:输入一张猫的图像。"},
+  {part:"img-enc", msg:"第2步:图像编码器把它变成向量。", act:()=>{ $("clip-ivec").textContent="[0.82, 0.11, 0.55]"; }},
+  {part:"txt-in",  msg:"第3步:输入文本“一只可爱的猫”。"},
+  {part:"txt-enc", msg:"第4步:文本编码器把句子也变成向量。", act:()=>{ $("clip-tvec").textContent="[0.79, 0.15, 0.60]"; }},
+  {part:"sim",     msg:"第5步:计算两个向量的相似度:I·T ≈ 0.97(很高!说明图文匹配)。若换成文本“一辆汽车”,相似度会很低。", act:()=>{ $("clip-sim").textContent="I · T ≈ 0.97 ✔"; }}
+];
+function clipHighlight(part){
+  document.querySelectorAll(".clip-part").forEach(p=>p.classList.toggle("active", p.dataset.part===part));
+}
+function clipShowInfo(part){
+  const info=CLIP_INFO[part];
+  clipRead[part]=true;
+  const n=Object.keys(clipRead).length;
+  $("clip-read-count").textContent=n;
+  $("clip-info").innerHTML="<h4>"+info.t+"</h4>"+info.d+'<div style="margin-top:8px" class="mini-note">已阅读部件:<span id="clip-read-count">'+n+"</span> / 6</div>";
+  if(n>=4 && !clipRead._counted){
+    clipRead._counted=true;
+    $("clip-read-count").textContent=n;
+  }
+}
+document.querySelectorAll(".clip-part").forEach(p=>{
+  p.addEventListener("click", ()=>{ clipHighlight(p.dataset.part); clipShowInfo(p.dataset.part); });
+});
+function clipDoStep(){
+  if(clipStepIdx>=CLIP_STEPS.length){ clipPause(); return; }
+  const st=CLIP_STEPS[clipStepIdx];
+  clipHighlight(st.part);
+  if(st.act) st.act();
+  showFb($("clip-fb"),"info", st.msg + "(" + (clipStepIdx+1) + "/" + CLIP_STEPS.length + ")");
+  clipStepIdx++;
+  if(clipStepIdx>=CLIP_STEPS.length){
+    clipPause();
+    const readN = Object.keys(clipRead).filter(k=>k!=="_counted").length;
+    $("clip-pill").textContent="演示完成";
+    showFb($("clip-fb"),"ok","✅ 演示完成:图像→向量,文本→向量,同一空间算相似度——这就是 CLIP 让图文互相理解的方式。"+(readN>=4?"":"别忘了继续点击部件,把 6 个说明读完(已读 "+readN+" 个)。"));
+    addRecord("CLIP结构","演示完成,已读部件 "+readN+"/6");
+  }
+}
+function clipRun(){
+  if(clipTimer) return;
+  if(clipStepIdx>=CLIP_STEPS.length) clipResetDemo();
+  $("clip-run").disabled=true; $("clip-pause").disabled=false;
+  clipTimer=setInterval(clipDoStep, 1600);
+}
+function clipPause(){
+  if(clipTimer){ clearInterval(clipTimer); clipTimer=null; }
+  $("clip-run").disabled=false; $("clip-pause").disabled=true;
+}
+function clipResetDemo(){
+  clipPause(); clipStepIdx=0;
+  $("clip-ivec").textContent="[ ?, ?, ? ]";
+  $("clip-tvec").textContent="[ ?, ?, ? ]";
+  $("clip-sim").textContent="I · T = ?";
+  clipHighlight(""); hideFb($("clip-fb"));
+}
+$("clip-run").addEventListener("click", clipRun);
+$("clip-pause").addEventListener("click", clipPause);
+$("clip-step").addEventListener("click", ()=>{ clipPause(); clipDoStep(); });
+$("clip-reset").addEventListener("click", clipResetDemo);
+
+/* ===================== ③ 正负样本连线 ===================== */
+const PAIR_ITEMS = [
+  {id:"p1", icon:"cat",  text:"一只可爱的猫"},
+  {id:"p2", icon:"fall", text:"飞流直下的黄果树瀑布"},
+  {id:"p3", icon:"drum", text:"夜色中的侗寨鼓楼"},
+  {id:"p4", icon:"emb",  text:"菱形几何纹样的苗绣"}
+];
+let pairSelImg=null, pairLinks={}, pairTries=0;
+const pairResetHints = setupHints("pair-hint","pair-hints");
+function pairInit(){
+  pairLinks={}; pairSelImg=null; pairTries=0;
+  const imgs=$("pair-imgs"); imgs.innerHTML="";
+  PAIR_ITEMS.forEach((p,i)=>{
+    const div=document.createElement("div");
+    div.className="pair-item"; div.dataset.img=p.id;
+    div.innerHTML=svgIcon(p.icon)+' <b>图'+(i+1)+'</b> <span class="mini-note pair-linkinfo"></span>';
+    imgs.appendChild(div);
+  });
+  const txts=$("pair-txts"); txts.innerHTML="";
+  shuffle(PAIR_ITEMS).forEach(p=>{
+    const div=document.createElement("div");
+    div.className="pair-item"; div.dataset.txt=p.id;
+    div.innerHTML='<span style="font-size:18px">“</span>'+p.text+'<span style="font-size:18px">”</span> <span class="mini-note pair-linkinfo"></span>';
+    txts.appendChild(div);
+  });
+  $("pair-matrix-wrap").style.display="none";
+  hideFb($("pair-fb")); pairResetHints();
+  $("pair-pill").textContent="未完成";
+}
+$("pair-imgs").addEventListener("click", e=>{
+  const item=e.target.closest(".pair-item"); if(!item) return;
+  document.querySelectorAll("#pair-imgs .pair-item").forEach(x=>x.classList.remove("sel"));
+  item.classList.add("sel"); pairSelImg=item.dataset.img;
+});
+$("pair-txts").addEventListener("click", e=>{
+  const item=e.target.closest(".pair-item"); if(!item) return;
+  if(!pairSelImg){ showFb($("pair-fb"),"info","请先在左边点选一张图,再点这句描述完成连线。"); return; }
+  /* 若该文本已被其他图占用,解除 */
+  Object.keys(pairLinks).forEach(k=>{ if(pairLinks[k]===item.dataset.txt) delete pairLinks[k]; });
+  pairLinks[pairSelImg]=item.dataset.txt;
+  pairRenderLinks();
+  document.querySelectorAll("#pair-imgs .pair-item").forEach(x=>x.classList.remove("sel"));
+  pairSelImg=null;
+  hideFb($("pair-fb"));
+});
+function pairRenderLinks(){
+  const num={}; PAIR_ITEMS.forEach((p,i)=>{ num[p.id]="图"+(i+1); });
+  document.querySelectorAll("#pair-imgs .pair-item").forEach(el=>{
+    const linked=pairLinks[el.dataset.img];
+    el.classList.toggle("linked", !!linked);
+    el.querySelector(".pair-linkinfo").textContent = linked ? "→ 已连:“"+PAIR_ITEMS.find(p=>p.id===linked).text+"”" : "";
+  });
+  document.querySelectorAll("#pair-txts .pair-item").forEach(el=>{
+    const owner=Object.keys(pairLinks).find(k=>pairLinks[k]===el.dataset.txt);
+    el.classList.toggle("linked", !!owner);
+    el.querySelector(".pair-linkinfo").textContent = owner ? "← "+num[owner] : "";
+  });
+}
+$("pair-check").addEventListener("click", ()=>{
+  if(Object.keys(pairLinks).length<4){ showFb($("pair-fb"),"info","还有图没有连线:请给每张图都配上一句描述。"); return; }
+  pairTries++;
+  let ok=0;
+  PAIR_ITEMS.forEach(p=>{ if(pairLinks[p.id]===p.id) ok++; });
+  if(ok===4){
+    showFb($("pair-fb"),"ok","🎉 4 对全部配对正确(尝试 "+pairTries+" 次)!你连出的 4 对就是<b>正样本</b>;剩下的 12 种“图—文”组合都是<b>负样本</b>。下方矩阵展示训练的目标。");
+    $("pair-pill").textContent="已完成("+pairTries+"次)";
+    pairShowMatrix();
+    addRecord("正负样本","4/4 配对正确,尝试 "+pairTries+" 次");
+  } else {
+    showFb($("pair-fb"),"bad","配对正确 "+ok+"/4。重新点选图与描述可覆盖原来的连线;拿不准就点“需要提示”。");
+  }
+});
+function pairShowMatrix(){
+  const tbl=$("pair-matrix");
+  let html='<tr><th>相似度</th>';
+  PAIR_ITEMS.forEach(p=>{ html+='<th>T:“'+p.text+'”</th>'; });
+  html+='</tr>';
+  PAIR_ITEMS.forEach((pi,i)=>{
+    html+='<tr><th>I:图'+(i+1)+'</th>';
+    PAIR_ITEMS.forEach((pj,j)=>{
+      const v = i===j ? (0.90+((i*7)%5)*0.015) : (0.06+((i*3+j*5)%9)*0.022);
+      const bg = i===j ? "rgba(124,92,191,"+(0.35+v*0.5)+")" : "rgba(46,109,164,"+(v*0.9)+")";
+      html+='<td class="hm-cell" style="background:'+bg+'"><span class="v" style="color:'+(i===j?'#fff':'#1e3240')+'">'+v.toFixed(2)+(i===j?" ✦":"")+'</span></td>';
+    });
+    html+='</tr>';
+  });
+  tbl.innerHTML=html;
+  $("pair-matrix-wrap").style.display="block";
+}
+$("pair-reset").addEventListener("click", pairInit);
+pairInit();
+
+/* ===================== ④ 相似度热力图与零样本分类 ===================== */
+/* 预设教学向量:7 维 [猫特征, 狗特征, 车辆特征, 花卉特征, 动物性, 自然感, 陌生度] */
+const HM_IMGS = [
+  {id:"cat", name:"猫", icon:"cat", vec:[0.95,0.05,0.02,0.03,0.75,0.35,0]},
+  {id:"dog", name:"狗", icon:"dog", vec:[0.05,0.95,0.03,0.03,0.75,0.40,0]},
+  {id:"car", name:"汽车", icon:"car", vec:[0.02,0.03,0.95,0.02,0.03,0.05,0]},
+  {id:"flower", name:"花", icon:"flower", vec:[0.03,0.02,0.02,0.95,0.05,0.70,0]}
+];
+const HM_LEX = [
+  {re:/猫/,      vec:[0.92,0.06,0.02,0.03,0.70,0.30,0]},
+  {re:/狗|犬/,   vec:[0.06,0.92,0.03,0.03,0.70,0.35,0]},
+  {re:/汽车|车/, vec:[0.02,0.03,0.92,0.02,0.02,0.04,0]},
+  {re:/花|花朵/, vec:[0.03,0.02,0.02,0.92,0.04,0.65,0]},
+  {re:/宠物/,    vec:[0.60,0.60,0.02,0.02,0.85,0.25,0]},
+  {re:/动物/,    vec:[0.55,0.55,0.03,0.04,0.90,0.40,0]},
+  {re:/交通工具|机器/, vec:[0.02,0.03,0.88,0.02,0.02,0.03,0]},
+  {re:/植物/,    vec:[0.03,0.02,0.02,0.85,0.04,0.70,0]},
+  {re:/毛茸茸/,  vec:[0.65,0.60,0.02,0.03,0.75,0.20,0]},
+  {re:/自然|风景/, vec:[0.10,0.10,0.03,0.50,0.20,0.90,0]}
+];
+function textVec(label){
+  for(const l of HM_LEX){ if(l.re.test(label)) return {vec:l.vec, known:true}; }
+  /* 陌生词:主要分量落在"陌生度"维,与所有图像的相似度都很低 */
+  return {vec:[0.03,0.03,0.03,0.03,0.03,0.03,1.0], known:false};
+}
+function cosSim(a,b){
+  let dot=0, na=0, nb=0;
+  for(let i=0;i<a.length;i++){ dot+=a[i]*b[i]; na+=a[i]*a[i]; nb+=b[i]*b[i]; }
+  return dot/(Math.sqrt(na)*Math.sqrt(nb)+1e-9);
+}
+let hmTags = ["一只猫","一只狗","一辆汽车","一朵花"];
+let hmChanges = 0;
+function hmRenderImgs(){
+  const box=$("hm-imgs"); box.innerHTML="";
+  HM_IMGS.forEach(im=>{
+    const div=document.createElement("div");
+    div.className="zsc-item";
+    div.innerHTML=svgIcon(im.icon)+" <b>"+im.name+"</b>的图像";
+    box.appendChild(div);
+  });
+}
+function hmRenderTags(){
+  const box=$("hm-tags"); box.innerHTML="";
+  hmTags.forEach((t,i)=>{
+    const span=document.createElement("span");
+    span.className="txt-tag";
+    span.innerHTML='“'+t+'” <button type="button" data-del="'+i+'" title="删除">✕</button>';
+    box.appendChild(span);
+  });
+}
+function hmCompute(){
+  return HM_IMGS.map(im=>{
+    const sims = hmTags.map(t=>cosSim(im.vec, textVec(t).vec));
+    let best=-1, bi=-1;
+    sims.forEach((s,i)=>{ if(s>best){best=s;bi=i;} });
+    return {img:im, sims:sims, best:bi};
+  });
+}
+function hmRender(){
+  hmRenderTags();
+  const data=hmCompute();
+  const tbl=$("hm-table");
+  if(!hmTags.length){
+    tbl.innerHTML="";
+    $("hm-zsc").innerHTML='<div class="zsc-item">⚠ 没有任何文本标签,CLIP 无法进行零样本分类——分类结果完全取决于给了哪些文本类别!</div>';
+    return;
+  }
+  let html='<tr><th>相似度</th>';
+  hmTags.forEach(t=>{ html+='<th>“'+t+'”'+(textVec(t).known?"":"<br><span style='color:#c0392b'>(陌生词)</span>")+'</th>'; });
+  html+='</tr>';
+  data.forEach(row=>{
+    html+='<tr><th>'+row.img.name+'图</th>';
+    row.sims.forEach((s,i)=>{
+      const isBest=i===row.best;
+      const alpha=Math.max(0,(s-0.2))*1.15;
+      html+='<td class="hm-cell" style="background:rgba('+(isBest?'124,92,191':'46,109,164')+','+Math.min(alpha,0.92)+')">'+
+        '<span class="v" style="color:'+(alpha>0.5?'#fff':'#1e3240')+'">'+s.toFixed(2)+(isBest?" ★":"")+'</span></td>';
+    });
+    html+='</tr>';
+  });
+  tbl.innerHTML=html;
+  const zsc=$("hm-zsc"); zsc.innerHTML="";
+  data.forEach(row=>{
+    const div=document.createElement("div");
+    div.className="zsc-item";
+    div.innerHTML=svgIcon(row.img.icon,36)+" <b>"+row.img.name+"图</b> 的零样本分类结果 → <b style='color:var(--bridge)'>“"+hmTags[row.best]+"”</b>(相似度 "+row.sims[row.best].toFixed(2)+")";
+    zsc.appendChild(div);
+  });
+}
+$("hm-tags").addEventListener("click", e=>{
+  const btn=e.target.closest("button[data-del]"); if(!btn) return;
+  const removed=hmTags.splice(+btn.dataset.del,1)[0];
+  hmChanges++;
+  hmRender();
+  showFb($("hm-fb"),"info","已删除标签“"+removed+"”(第 "+hmChanges+" 次改动)。观察上方:原本分到它的图,现在被分到哪个标签了?");
+});
+$("hm-add").addEventListener("click", ()=>{
+  const v=$("hm-newtag").value.trim();
+  if(!v){ showFb($("hm-fb"),"info","请先输入标签文字,例如“一种动物”。"); return; }
+  if(hmTags.includes(v)){ showFb($("hm-fb"),"info","这个标签已存在。"); return; }
+  if(hmTags.length>=8){ showFb($("hm-fb"),"info","标签太多啦(最多 8 个),先删掉一些再加。"); return; }
+  hmTags.push(v); hmChanges++;
+  $("hm-newtag").value="";
+  hmRender();
+  const known=textVec(v).known;
+  showFb($("hm-fb"), known?"ok":"info",
+    known ? "已添加“"+v+"”(第 "+hmChanges+" 次改动)。看看哪些图被它“抢”走了。"
+          : "已添加“"+v+"”,但它是词典外的陌生词,与所有图相似度都低——真实 CLIP 因为见过 4 亿图文对,几乎没有陌生词,这正是它的优势。");
+});
+$("hm-rec").addEventListener("click", ()=>{
+  if(hmChanges<2){ showFb($("hm-fb"),"info","请先至少做 2 次增删标签的实验(当前 "+hmChanges+" 次),观察分类结果如何变化,再记录。"); return; }
+  $("hm-pill").textContent="已实验 "+hmChanges+" 次改动";
+  showFb($("hm-fb"),"ok","📌 已记录:完成 "+hmChanges+" 次标签增删实验。核心结论:零样本分类的结果取决于<b>给出的文本类别集合</b>,增删文本就能改变分类,而无需重新训练模型。");
+  addRecord("相似度矩阵","完成 "+hmChanges+" 次标签增删实验,当前标签:"+hmTags.join("、"));
+});
+hmRenderImgs(); hmRender();
+
+/* ===================== ⑤ 文生图流程排序 ===================== */
+const FL_STEPS = [
+  {id:"f1", text:"用户输入提示语:“一只在街上奔跑的柯基狗”"},
+  {id:"f2", text:"文本编码器把提示语编码成文本特征向量"},
+  {id:"f3", text:"以文本向量为条件,从随机噪声开始逐步扩散去噪"},
+  {id:"f4", text:"把去噪结果解码成一张清晰的图像"},
+  {id:"f5", text:"用 CLIP 等模型评估图像与提示语的匹配度"}
+];
+let flTries=0, flDragging=null;
+const flResetHints = setupHints("fl-hint","fl-hints");
+function flRender(order){
+  const ul=$("fl-list"); ul.innerHTML="";
+  order.forEach((s,i)=>{
+    const li=document.createElement("li");
+    li.className="flow-item"; li.draggable=true; li.dataset.id=s.id;
+    li.innerHTML='<span class="order-tag">'+(i+1)+'</span><span class="fl-text">'+s.text+'</span>'+
+      '<span class="movers"><button type="button" data-mv="-1">▲</button><button type="button" data-mv="1">▼</button></span>';
+    ul.appendChild(li);
+  });
+}
+function flInit(){
+  flRender(shuffle(FL_STEPS));
+  hideFb($("fl-fb")); flResetHints(); flTries=0;
+  $("fl-pill").textContent="未完成";
+}
+$("fl-list").addEventListener("click", e=>{
+  const btn=e.target.closest("button[data-mv]"); if(!btn) return;
+  const li=btn.closest(".flow-item"), ul=$("fl-list");
+  if(btn.dataset.mv==="-1" && li.previousElementSibling) ul.insertBefore(li, li.previousElementSibling);
+  if(btn.dataset.mv==="1" && li.nextElementSibling) ul.insertBefore(li.nextElementSibling, li);
+  Array.from(ul.children).forEach((item,i)=>{ item.querySelector(".order-tag").textContent=i+1; item.classList.remove("right","wrong"); });
+});
+$("fl-list").addEventListener("dragstart", e=>{
+  const li=e.target.closest(".flow-item"); if(!li) return;
+  flDragging=li; li.classList.add("dragging");
+});
+$("fl-list").addEventListener("dragend", ()=>{
+  if(flDragging){ flDragging.classList.remove("dragging"); flDragging=null; }
+  Array.from($("fl-list").children).forEach((item,i)=>{ item.querySelector(".order-tag").textContent=i+1; });
+});
+$("fl-list").addEventListener("dragover", e=>{
+  e.preventDefault();
+  if(!flDragging) return;
+  const li=e.target.closest(".flow-item");
+  if(!li||li===flDragging) return;
+  const rect=li.getBoundingClientRect();
+  if(e.clientY<rect.top+rect.height/2) $("fl-list").insertBefore(flDragging, li);
+  else $("fl-list").insertBefore(flDragging, li.nextElementSibling);
+});
+$("fl-check").addEventListener("click", ()=>{
+  flTries++;
+  const cur=Array.from($("fl-list").children).map(li=>li.dataset.id);
+  const right=FL_STEPS.map(s=>s.id);
+  let ok=0;
+  Array.from($("fl-list").children).forEach((li,i)=>{
+    const good=cur[i]===right[i];
+    li.classList.toggle("right",good); li.classList.toggle("wrong",!good);
+    if(good) ok++;
+  });
+  if(ok===5){
+    showFb($("fl-fb"),"ok","🎉 顺序完全正确("+flTries+" 次尝试)!文生图 = 文本编码(理解)+ 扩散去噪(创作)+ 解码(呈现)+ 匹配评估(检查),把第2节和本节的知识串了起来。");
+    $("fl-pill").textContent="已完成("+flTries+"次)";
+    addRecord("流程排序","5/5 正确,尝试 "+flTries+" 次");
+  } else {
+    showFb($("fl-fb"),"bad","有 "+(5-ok)+" 步位置不对(标红)。回想:先“理解文字”,再“从噪声画图”,最后“检查匹配度”。");
+  }
+});
+$("fl-reset").addEventListener("click", flInit);
+flInit();
+
+/* ===================== ⑥ 提示语拼装台 ===================== */
+const PP_ENVS = {
+  mount:'<rect width="400" height="300" fill="#dff0ee"/><path d="M0 210 L80 120 L150 200 L230 100 L310 190 L400 130 L400 300 L0 300 Z" fill="#8fbfb2"/><path d="M0 240 L100 170 L200 240 L300 160 L400 220 L400 300 L0 300 Z" fill="#5f9e8e"/><ellipse cx="90" cy="90" rx="46" ry="14" fill="#ffffff" opacity=".8"/><ellipse cx="280" cy="66" rx="60" ry="16" fill="#ffffff" opacity=".7"/>',
+  river:'<rect width="400" height="300" fill="#e8f3fa"/><rect y="170" width="400" height="130" fill="#7fb6d9"/><path d="M0 190 Q60 184 120 190 T240 190 T360 190 T480 190" stroke="#cfe8f7" stroke-width="3" fill="none"/><path d="M0 230 Q60 224 120 230 T240 230 T360 230 T480 230" stroke="#cfe8f7" stroke-width="3" fill="none"/><circle cx="330" cy="60" r="26" fill="#f4c744"/>',
+  night:'<rect width="400" height="300" fill="#1d2a4a"/><circle cx="330" cy="56" r="22" fill="#f0e6b8"/><circle cx="60" cy="40" r="2" fill="#fff"/><circle cx="120" cy="70" r="1.6" fill="#fff"/><circle cx="200" cy="34" r="2.2" fill="#fff"/><circle cx="260" cy="80" r="1.5" fill="#fff"/><circle cx="90" cy="110" r="1.8" fill="#fff"/><path d="M0 260 L70 240 L140 258 L210 236 L280 256 L350 238 L400 252 L400 300 L0 300 Z" fill="#131c33"/><path d="M0 230 L400 218 M0 246 L400 236" stroke="#2c3d66" stroke-width="6"/>',
+  field:'<rect width="400" height="300" fill="#eef7e6"/><rect y="200" width="400" height="100" fill="#9ccb7a"/><circle cx="70" cy="230" r="7" fill="#e57ab1"/><circle cx="130" cy="255" r="6" fill="#f4c744"/><circle cx="210" cy="235" r="7" fill="#e57ab1"/><circle cx="290" cy="258" r="6" fill="#f08c5a"/><circle cx="350" cy="232" r="7" fill="#f4c744"/><circle cx="320" cy="60" r="26" fill="#f7d34c"/>'
+};
+const PP_SUBS = {
+  miao:'<g transform="translate(170,120)"><circle cx="30" cy="30" r="20" fill="#f2c9a0"/><path d="M8 26 Q30 -8 52 26 L46 18 Q30 4 14 18 Z" fill="#3a3a4a"/><path d="M4 20 Q30 -18 56 20" stroke="#d9a441" stroke-width="4" fill="none"/><circle cx="30" cy="-2" r="5" fill="#d9a441"/><path d="M10 52 L50 52 L58 120 L2 120 Z" fill="#4a5f8a"/><path d="M10 66 L50 66 M8 82 L52 82 M6 98 L54 98" stroke="#d9a441" stroke-width="2.4"/><circle cx="23" cy="28" r="2.4" fill="#33261a"/><circle cx="37" cy="28" r="2.4" fill="#33261a"/><path d="M25 38 Q30 41 35 38" stroke="#a5602a" stroke-width="1.6" fill="none"/></g>',
+  drum:'<g transform="translate(150,90)"><path d="M50 0 L54 14 L46 14 Z" fill="#d9a441"/><path d="M32 18 L68 18 L61 32 L39 32 Z" fill="#6a4a30"/><path d="M26 36 L74 36 L67 50 L33 50 Z" fill="#7a5a3a"/><path d="M20 54 L80 54 L73 68 L27 68 Z" fill="#8a6a44"/><path d="M14 72 L86 72 L79 86 L21 86 Z" fill="#9a7a50"/><rect x="38" y="86" width="24" height="34" fill="#5f4128"/><rect x="8" y="120" width="84" height="8" fill="#4a3520"/></g>',
+  boat:'<g transform="translate(90,150)"><path d="M0 40 Q110 66 220 40 L196 74 Q110 96 26 74 Z" fill="#b0622a"/><path d="M-6 38 Q6 16 26 26" stroke="#c0392b" stroke-width="8" fill="none"/><circle cx="60" cy="30" r="9" fill="#f4c744"/><circle cx="110" cy="30" r="9" fill="#f4c744"/><circle cx="160" cy="30" r="9" fill="#f4c744"/><path d="M60 30 L46 6 M110 30 L96 6 M160 30 L146 6" stroke="#8a5a2a" stroke-width="4"/></g>',
+  cat:'<g transform="translate(160,150)"><ellipse cx="40" cy="60" rx="36" ry="30" fill="#e8a33d"/><circle cx="40" cy="26" r="22" fill="#e8a33d"/><path d="M22 12 L26 -6 L38 8 Z" fill="#e8a33d"/><path d="M58 12 L54 -6 L42 8 Z" fill="#e8a33d"/><circle cx="32" cy="24" r="3" fill="#33261a"/><circle cx="48" cy="24" r="3" fill="#33261a"/><path d="M34 34 Q40 38 46 34" stroke="#33261a" stroke-width="2" fill="none"/><path d="M74 66 Q96 58 92 36" stroke="#e8a33d" stroke-width="9" fill="none" stroke-linecap="round"/></g>'
+};
+const PP_STY_FILTERS = {
+  ink:{overlay:'<rect width="400" height="300" fill="#33404d" opacity="0.16"/><rect x="6" y="6" width="388" height="288" fill="none" stroke="#33404d" stroke-width="4"/><text x="360" y="286" font-size="18" fill="#33404d">印</text>', name:"水墨"},
+  paper:{overlay:'<rect x="4" y="4" width="392" height="292" fill="none" stroke="#c0392b" stroke-width="8" stroke-dasharray="14 8"/><rect width="400" height="300" fill="#c0392b" opacity="0.08"/>', name:"剪纸"},
+  cartoon:{overlay:'<rect x="5" y="5" width="390" height="290" rx="18" fill="none" stroke="#f08c5a" stroke-width="6"/><circle cx="30" cy="30" r="9" fill="#f4c744"/><circle cx="370" cy="30" r="9" fill="#f4c744"/>', name:"卡通"},
+  pixel:{overlay:'<g fill="#000" opacity="0.10"><rect x="0" y="0" width="400" height="6"/><rect x="0" y="24" width="400" height="6"/><rect x="0" y="48" width="400" height="6"/><rect x="0" y="72" width="400" height="6"/><rect x="0" y="96" width="400" height="6"/><rect x="0" y="120" width="400" height="6"/><rect x="0" y="144" width="400" height="6"/><rect x="0" y="168" width="400" height="6"/><rect x="0" y="192" width="400" height="6"/><rect x="0" y="216" width="400" height="6"/><rect x="0" y="240" width="400" height="6"/><rect x="0" y="264" width="400" height="6"/><rect x="0" y="288" width="400" height="6"/></g><rect x="3" y="3" width="394" height="294" fill="none" stroke="#5f5f8f" stroke-width="6"/>', name:"像素"}
+};
+function ppSelectedQ(){
+  return Array.from(document.querySelectorAll("#m6 .chk.on")).map(c=>c.dataset.q);
+}
+function ppTexts(){
+  const sub=$("pp-sub"), env=$("pp-env"), sty=$("pp-sty");
+  return {
+    sub: sub.value?sub.options[sub.selectedIndex].text:"",
+    env: env.value?env.options[env.selectedIndex].text:"",
+    sty: sty.value?sty.options[sty.selectedIndex].text:"",
+    q: ppSelectedQ()
+  };
+}
+function ppRender(){
+  const t=ppTexts();
+  const parts=[];
+  if(t.sub) parts.push('<span class="seg-sub">'+t.sub+'</span>');
+  if(t.env) parts.push('<span class="seg-env">'+t.env+'</span>');
+  if(t.sty) parts.push('<span class="seg-sty">'+t.sty+'</span>');
+  t.q.forEach(q=>parts.push('<span class="seg-q">'+q+'</span>'));
+  $("pp-out").innerHTML='【提示语】'+(parts.length?parts.join(","):"(请选择主体、环境、风格……)");
+  /* SVG 预览 */
+  const svg=$("pp-svg");
+  let inner="";
+  inner += $("pp-env").value ? PP_ENVS[$("pp-env").value] : '<rect width="400" height="300" fill="#e6edf0"/><text x="200" y="150" text-anchor="middle" font-size="15" fill="#8b9aa6">(请选择环境作为背景)</text>';
+  if($("pp-sub").value) inner += PP_SUBS[$("pp-sub").value];
+  if($("pp-sty").value) inner += PP_STY_FILTERS[$("pp-sty").value].overlay;
+  if(t.q.length) inner += '<text x="14" y="288" font-size="12" fill="#5d7382">✨ 质感:'+t.q.join("、")+'</text>';
+  svg.innerHTML = inner;
+}
+function ppScoreCalc(){
+  const t=ppTexts();
+  let score=0; const bad=[];
+  if(t.sub) score+=30; else bad.push("缺少画面主体");
+  if(t.env) score+=25; else bad.push("缺少环境描述");
+  if(t.sty) score+=25; else bad.push("缺少风格修饰词");
+  if(t.q.length>=1) score+=15; else bad.push("缺少画面质感增强词");
+  if(t.q.length>=2) score+=5;
+  return {score:score, bad:bad, text:[t.sub,t.env,t.sty].concat(t.q).filter(Boolean).join(",")};
+}
+["pp-sub","pp-env","pp-sty"].forEach(id=>$(id).addEventListener("change", ppRender));
+document.querySelectorAll("#m6 .chk").forEach(c=>c.addEventListener("click", ()=>{ c.classList.toggle("on"); ppRender(); }));
+$("pp-score").addEventListener("click", ()=>{
+  const r=ppScoreCalc();
+  if(!r.text){ showFb($("pp-fb"),"info","还没有选择任何内容,先把主体选出来。"); return; }
+  showFb($("pp-fb"), r.score>=80?"ok":"info",
+    "得分:"+r.score+" / 100。"+(r.bad.length?("待补充:"+r.bad.join("、")+"。"):"四类要素齐全!")+
+    (r.score>=80?"达到保存标准,点“保存这条提示语”。":"补齐要素后能看到预览画面更完整。"));
+});
+function ppRenderVers(){
+  const vers=lsGet("pp_versions",[]);
+  $("pp-pill").textContent="已保存 "+vers.length+" 条";
+  const box=$("pp-vers");
+  box.innerHTML = vers.length? "" : '<span class="mini-note">尚无保存的提示语。</span>';
+  vers.forEach((v,i)=>{
+    const div=document.createElement("div");
+    div.className="zsc-item";
+    div.innerHTML="<b>#"+(i+1)+"</b> <span class='pill score'>"+v.score+"分</span> "+v.text+" <span class='mini-note'>"+v.time+"</span>";
+    box.appendChild(div);
+  });
+}
+$("pp-save").addEventListener("click", ()=>{
+  const r=ppScoreCalc();
+  if(r.score<80){ showFb($("pp-fb"),"info","当前 "+r.score+" 分,未达到 80 分保存标准。先点“评分”查看缺什么要素。"); return; }
+  const vers=lsGet("pp_versions",[]);
+  vers.push({time:nowStr(), text:r.text, score:r.score});
+  lsSet("pp_versions",vers);
+  ppRenderVers();
+  showFb($("pp-fb"),"ok","✅ 已保存(第 "+vers.length+" 条,"+r.score+" 分):「"+r.text+"」。第4节将用同样的结构写真正的明信片图像提示语。");
+  addRecord("提示语拼装","已保存 "+vers.length+" 条,最新得分 "+r.score);
+});
+$("pp-clear").addEventListener("click", ()=>{
+  ["pp-sub","pp-env","pp-sty"].forEach(id=>$(id).value="");
+  document.querySelectorAll("#m6 .chk").forEach(c=>c.classList.remove("on"));
+  ppRender(); hideFb($("pp-fb"));
+});
+ppRender(); ppRenderVers();
+
+/* ===================== ⑦ 图文匹配度评价 ===================== */
+const RATE_ITEMS = [
+  {id:"A", ref:5, svg:'<svg viewBox="0 0 400 300" width="100%">'+PP_ENVS.night+PP_SUBS.drum+PP_STY_FILTERS.ink.overlay+'</svg>',
+   why:"主体(鼓楼)、环境(星空)、风格(水墨边框与墨色)都命中提示语,匹配度最高。"},
+  {id:"B", ref:3, svg:'<svg viewBox="0 0 400 300" width="100%">'+PP_ENVS.mount+PP_SUBS.drum+PP_STY_FILTERS.cartoon.overlay+'</svg>',
+   why:"主体正确(鼓楼),但环境是白天青山、风格是卡通——只满足一部分描述,匹配度中等。"},
+  {id:"C", ref:1, svg:'<svg viewBox="0 0 400 300" width="100%">'+PP_ENVS.field+PP_SUBS.cat+'</svg>',
+   why:"画的是花田里的猫,与“星空下的侗寨鼓楼”几乎无关——CLIP 给它的图文相似度会很低。"}
+];
+let rateScores={};
+function rateInit(){
+  rateScores={};
+  const grid=$("rate-grid"); grid.innerHTML="";
+  RATE_ITEMS.forEach(it=>{
+    const card=document.createElement("div");
+    card.className="rate-card";
+    card.innerHTML='<h4 style="font-size:14.5px;color:var(--img-deep)">生成结果 '+it.id+'</h4>'+it.svg+
+      '<div class="prompt-line">提示语:「星空下的侗寨鼓楼,中国水墨画风格」</div>'+
+      '<div>匹配度:<span class="stars" data-r="'+it.id+'">'+[1,2,3,4,5].map(v=>'<span class="star" data-v="'+v+'">★</span>').join("")+'</span></div>'+
+      '<div class="mini-note" id="rate-why-'+it.id+'" style="margin-top:6px"></div>';
+    grid.appendChild(card);
+  });
+  hideFb($("rate-fb"));
+  $("rate-pill").textContent="未评价";
+}
+$("rate-grid").addEventListener("click", e=>{
+  const star=e.target.closest(".star"); if(!star) return;
+  const wrap=star.parentElement, v=+star.dataset.v;
+  rateScores[wrap.dataset.r]=v;
+  wrap.querySelectorAll(".star").forEach(s=>s.classList.toggle("on", +s.dataset.v<=v));
+});
+$("rate-check").addEventListener("click", ()=>{
+  if(Object.keys(rateScores).length<3){ showFb($("rate-fb"),"info","三张图都要打分哦(已打 "+Object.keys(rateScores).length+"/3)。"); return; }
+  let diff=0;
+  RATE_ITEMS.forEach(it=>{
+    diff+=Math.abs(rateScores[it.id]-it.ref);
+    $("rate-why-"+it.id).innerHTML="<b>参考:"+it.ref+"★</b> — "+it.why;
+  });
+  const cls=diff<=2?"ok":(diff<=4?"info":"bad");
+  showFb($("rate-fb"),cls,
+    diff<=2 ? "👏 与参考评分总偏差仅 "+diff+" 星!你评价时同时考虑了主体、环境、风格三方面的命中情况,这正是图文匹配度评估的思路。"
+    : (diff<=4 ? "与参考总偏差 "+diff+" 星,基本合理。注意:匹配度只看“像不像提示语说的”,画得好看但内容不符,也要给低分。"
+    : "与参考偏差较大("+diff+" 星)。读一读每张图下的参考解析,点“重新打分”再试。"));
+  $("rate-pill").textContent="总偏差 "+diff+" 星";
+  addRecord("匹配度评价","三图评分完成,与参考总偏差 "+diff+" 星");
+});
+$("rate-reset").addEventListener("click", rateInit);
+rateInit();
+
+/* ===================== ⑧ 导出 ===================== */
+function download(name, text, mime){
+  const blob=new Blob([text],{type:mime||"text/plain;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },300);
+}
+function collectAll(){
+  return {
+    page:"第3单元第3节 文本与图像的多模态模型(教材P101—111)",
+    exported: nowStr(),
+    records: lsGet("records",[]),
+    prompt_versions: lsGet("pp_versions",[]),
+    summary:{ gain:$("sum-gain").value.trim(), question:$("sum-q").value.trim() }
+  };
+}
+$("exp-json").addEventListener("click", ()=>{
+  if($("sum-gain").value.trim().length<10){ showFb($("sum-fb"),"info","请先写至少 10 个字的小结再导出——试着提到“向量”“正负样本”“相似度”。"); return; }
+  lsSet("summary", collectAll().summary);
+  download("单元3第3节_学习记录.json", JSON.stringify(collectAll(),null,2), "application/json");
+  showFb($("sum-fb"),"ok","JSON 已导出。");
+});
+$("exp-txt").addEventListener("click", ()=>{
+  if($("sum-gain").value.trim().length<10){ showFb($("sum-fb"),"info","请先写至少 10 个字的小结再导出。"); return; }
+  const d=collectAll(); lsSet("summary", d.summary);
+  let t="《信息科技》八下 第3单元第3节 学习报告(图文桥梁)\n导出时间:"+d.exported+"\n\n【学习记录】\n";
+  d.records.forEach(r=>{ t+="- ["+r.time+"] "+r.mod+":"+r.detail+"\n"; });
+  if(d.prompt_versions.length){
+    t+="\n【保存的文生图提示语】\n";
+    d.prompt_versions.forEach((v,i)=>{ t+="#"+(i+1)+"("+v.score+"分):"+v.text+"\n"; });
+  }
+  t+="\n【我的小结】\n"+d.summary.gain+"\n\n【我的疑问】\n"+(d.summary.question||"(无)")+"\n";
+  t+="\n提醒:本页为教学模拟;AI 生成内容可能虚构,须核验事实、尊重版权、保护隐私。\n";
+  download("单元3第3节_学习报告.txt", t);
+  showFb($("sum-fb"),"ok","文本报告已导出。");
+});
+$("wipe").addEventListener("click", ()=>{
+  const fb=$("sum-fb");
+  if($("wipe").dataset.confirm!=="1"){
+    $("wipe").dataset.confirm="1";
+    $("wipe").textContent="⚠ 再点一次确认清除";
+    showFb(fb,"info","将清除本页保存在本机的全部学习数据。确认请再点一次。");
+    setTimeout(()=>{ $("wipe").dataset.confirm="0"; $("wipe").textContent="🗑 清除本机学习数据"; },4000);
+    return;
+  }
+  Object.keys(localStorage).filter(k=>k.startsWith(LS)).forEach(k=>localStorage.removeItem(k));
+  $("wipe").dataset.confirm="0"; $("wipe").textContent="🗑 清除本机学习数据";
+  renderRecords(); ppRenderVers();
+  showFb(fb,"ok","本机学习数据已清除。");
+});
+renderRecords();
+</script>
+</body>
+</html>

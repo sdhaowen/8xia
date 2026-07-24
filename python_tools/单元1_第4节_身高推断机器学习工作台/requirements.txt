@@ -1,0 +1,17 @@
+# 身高推断机器学习工作台 —— 依赖清单
+# ==================================================
+# 以下依赖均为可选，不安装也可运行降级模式：
+#   * 无 scikit-learn 时，自动改用内置纯 Python 实现的
+#     线性回归（最小二乘）、K近邻回归、决策树回归；
+#   * 无 matplotlib 时，图表自动改用 Tkinter Canvas 简化散点图；
+#   * 无 joblib 时，模型自动改用 JSON 格式保存；
+#   * numpy 是 scikit-learn / matplotlib 的基础库，单独安装无直接作用。
+# 图形界面只依赖 Python 自带的 tkinter（Windows/macOS 官方安装包已内置；
+# Ubuntu/Debian 需要执行：sudo apt-get install python3-tk）。
+# 一键安装全部可选依赖：
+#   pip install -r requirements.txt
+# ==================================================
+scikit-learn
+matplotlib
+joblib
+numpy

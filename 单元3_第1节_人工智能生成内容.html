@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第3单元·第1节 人工智能生成内容 | 创作工坊</title>
+<style>
+:root{
+  --bg:#fdf6ec;
+  --bg-deep:#f7e8d0;
+  --card:#ffffff;
+  --ink:#3d2c1e;
+  --ink-soft:#7a6a58;
+  --accent:#c2571a;
+  --accent-deep:#9c3f0d;
+  --accent-soft:#f5c89b;
+  --gold:#d9a441;
+  --green:#3e8e5a;
+  --red:#c0392b;
+  --blue:#2e6da4;
+  --radius:16px;
+  --shadow:0 4px 16px rgba(122,74,32,.12);
+  --shadow-lift:0 8px 24px rgba(122,74,32,.2);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  background:
+    radial-gradient(circle at 12% 8%, #fbe3c2 0, transparent 30%),
+    radial-gradient(circle at 88% 92%, #f9d9b8 0, transparent 32%),
+    var(--bg);
+  color:var(--ink);
+  line-height:1.7;
+  padding-bottom:40px;
+}
+header.top{
+  background:linear-gradient(120deg,var(--accent-deep),var(--accent) 55%,var(--gold));
+  color:#fff8ef;
+  padding:20px 28px 18px;
+  box-shadow:var(--shadow-lift);
+  position:relative;
+  overflow:hidden;
+}
+header.top::after{
+  content:"✦ ✧ ✦";
+  position:absolute;right:26px;top:12px;font-size:22px;opacity:.4;letter-spacing:12px;
+}
+.crumbs{font-size:14px;opacity:.92;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.crumbs a{color:#ffe9c9;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,.55);padding:3px 12px;border-radius:99px}
+.crumbs a:hover{background:rgba(255,255,255,.18)}
+header.top h1{font-size:30px;margin-top:8px;letter-spacing:2px}
+header.top .sub{font-size:15px;opacity:.95;margin-top:4px}
+.notice{
+  max-width:1200px;margin:16px auto 0;padding:12px 20px;
+  background:#fff2e3;border:2px dashed var(--accent);border-radius:var(--radius);
+  color:var(--accent-deep);font-weight:600;font-size:15px;
+  display:flex;gap:10px;align-items:center;
+}
+.notice .icon{font-size:22px}
+main{max-width:1200px;margin:0 auto;padding:10px 20px}
+nav.modnav{
+  display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px;
+  position:sticky;top:0;z-index:30;background:rgba(253,246,236,.94);
+  padding:10px 4px;border-bottom:1px solid var(--accent-soft);backdrop-filter:blur(4px);
+}
+nav.modnav a{
+  text-decoration:none;color:var(--accent-deep);background:#fff;
+  border:1.5px solid var(--accent-soft);border-radius:99px;padding:5px 14px;
+  font-size:14px;font-weight:600;transition:.15s;
+}
+nav.modnav a:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+section.mod{
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  margin:24px 0;padding:24px 26px;border-top:6px solid var(--accent);
+}
+section.mod h2{
+  font-size:21px;color:var(--accent-deep);display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;
+}
+section.mod h2 .no{
+  background:var(--accent);color:#fff;border-radius:10px;width:34px;height:34px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:none;
+}
+.taskbar{
+  background:var(--bg-deep);border-radius:10px;padding:10px 14px;font-size:14.5px;
+  color:var(--ink-soft);margin:10px 0 14px;border-left:4px solid var(--gold);
+}
+.taskbar b{color:var(--accent-deep)}
+.btn{
+  display:inline-block;border:none;cursor:pointer;font-size:14.5px;font-weight:600;
+  padding:8px 18px;border-radius:99px;background:var(--accent);color:#fff;
+  transition:.15s;margin:3px 4px 3px 0;font-family:inherit;
+}
+.btn:hover{background:var(--accent-deep);transform:translateY(-1px)}
+.btn.ghost{background:#fff;color:var(--accent-deep);border:1.5px solid var(--accent)}
+.btn.ghost:hover{background:var(--accent-soft);transform:none}
+.btn.small{padding:4px 12px;font-size:13px}
+.btn.green{background:var(--green)}
+.btn.gray{background:#9a8c7c}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.feedback{
+  border-radius:10px;padding:10px 14px;margin-top:12px;font-size:14.5px;display:none;
+}
+.feedback.show{display:block;animation:pop .25s}
+.feedback.ok{background:#e8f6ec;color:#20603a;border:1.5px solid #86caa0}
+.feedback.bad{background:#fdecea;color:#8f2318;border:1.5px solid #eaa39b}
+.feedback.info{background:#eaf2fb;color:#1f4e79;border:1.5px solid #a7c6e8}
+@keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:scale(1);opacity:1}}
+.hintbox{margin-top:10px;font-size:14px}
+.hintbox .hint-item{
+  background:#fff8e8;border:1.5px solid var(--gold);border-radius:10px;
+  padding:8px 12px;margin-top:6px;color:#7a5a12;display:none;
+}
+.hintbox .hint-item.show{display:block}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:700}
+.pill.score{background:var(--accent-soft);color:var(--accent-deep)}
+/* 时间轴 */
+.tl-list{list-style:none;display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.tl-item{
+  background:linear-gradient(90deg,#fff,#fff9f1);border:1.5px solid var(--accent-soft);
+  border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:12px;
+  cursor:grab;user-select:none;transition:.15s;
+}
+.tl-item.dragging{opacity:.5;border-style:dashed}
+.tl-item .order-tag{
+  background:var(--bg-deep);border-radius:8px;min-width:32px;text-align:center;
+  font-weight:800;color:var(--accent-deep);padding:2px 6px;flex:none;
+}
+.tl-item .movers{margin-left:auto;display:flex;gap:4px;flex:none}
+.tl-item .movers button{
+  border:1px solid var(--accent-soft);background:#fff;border-radius:8px;cursor:pointer;
+  width:30px;height:28px;font-size:14px;color:var(--accent-deep);
+}
+.tl-item.right{border-color:var(--green);background:#eef9f1}
+.tl-item.wrong{border-color:var(--red);background:#fdf0ee}
+/* 分类拖放 */
+.case-pool{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:10px;border:2px dashed var(--accent-soft);border-radius:12px;background:#fffaf3}
+.case-chip{
+  background:#fff;border:1.5px solid var(--accent);color:var(--accent-deep);
+  border-radius:99px;padding:5px 14px;font-size:14px;cursor:grab;user-select:none;font-weight:600;
+}
+.case-chip.sel{background:var(--accent);color:#fff}
+.bins{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+@media(max-width:860px){.bins{grid-template-columns:repeat(2,1fr)}}
+.bin{border-radius:12px;padding:10px;min-height:120px;border:2px solid transparent;transition:.15s}
+.bin h4{text-align:center;font-size:15px;margin-bottom:8px}
+.bin.hot{border-color:var(--gold);transform:scale(1.02)}
+.bin .drop{min-height:70px;display:flex;flex-direction:column;gap:6px}
+.bin .case-chip{cursor:pointer;text-align:center}
+.bin-text{background:#fdeedd}.bin-img{background:#e7f1e9}.bin-audio{background:#e9eefb}.bin-video{background:#f7e6ef}
+.case-chip.right{border-color:var(--green);background:#e8f6ec;color:#20603a}
+.case-chip.wrong{border-color:var(--red);background:#fdecea;color:#8f2318}
+/* 逐词生成器 */
+.lm-stage{background:#241608;color:#ffe9c9;border-radius:12px;padding:16px 18px;min-height:96px;font-size:19px;letter-spacing:1px;line-height:2}
+.lm-stage .tok{display:inline-block;margin-right:2px;animation:pop .3s}
+.lm-stage .cursor{display:inline-block;width:11px;height:24px;background:var(--gold);vertical-align:-4px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.15}}
+.cands{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.cand{
+  display:grid;grid-template-columns:110px 1fr 64px;align-items:center;gap:10px;
+  background:#fff;border:1.5px solid var(--accent-soft);border-radius:10px;padding:7px 12px;
+  cursor:pointer;transition:.15s;
+}
+.cand:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.cand .w{font-weight:800;font-size:17px;color:var(--accent-deep)}
+.cand .bar{height:14px;background:var(--bg-deep);border-radius:99px;overflow:hidden}
+.cand .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:99px}
+.cand .p{font-size:13px;color:var(--ink-soft);text-align:right;font-weight:700}
+.lm-ctrl{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lm-ctrl select{padding:6px 10px;border-radius:10px;border:1.5px solid var(--accent-soft);font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}
+/* 提示语编辑器 */
+.pe-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:920px){.pe-grid{grid-template-columns:repeat(2,1fr)}}
+.pe-cell{background:#fffaf3;border:1.5px solid var(--accent-soft);border-radius:12px;padding:10px}
+.pe-cell label{font-weight:700;font-size:14px;color:var(--accent-deep);display:block;margin-bottom:6px}
+.pe-cell textarea{
+  width:100%;min-height:76px;border:1.5px solid #e3d2ba;border-radius:8px;padding:8px;
+  font-family:inherit;font-size:14px;resize:vertical;background:#fff;color:var(--ink);
+}
+.pe-cell textarea:focus{outline:2px solid var(--gold)}
+.pe-out{background:#241608;color:#ffe9c9;border-radius:12px;padding:14px 16px;margin-top:12px;font-size:15px;min-height:56px}
+.pe-out .tag{color:var(--gold);font-weight:700}
+.compare-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:860px){.compare-wrap{grid-template-columns:1fr}}
+.compare-card{border-radius:12px;padding:12px;font-size:14px}
+.compare-card.lazy{background:#f4efe8;border:1.5px solid #d8cbb8}
+.compare-card.rich{background:#eef9f1;border:1.5px solid #86caa0}
+.ver-list{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
+.ver-item{
+  background:#fff;border:1.5px solid var(--accent-soft);border-radius:10px;
+  padding:8px 12px;font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+}
+.ver-item .vtxt{flex:1;min-width:180px;color:var(--ink-soft)}
+/* 伦理题 */
+.q-card{background:#fffaf3;border:1.5px solid var(--accent-soft);border-radius:12px;padding:14px 16px;margin-top:10px}
+.q-card .qcat{font-size:12.5px;font-weight:800;color:#fff;background:var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.q-card p.qtext{font-size:15.5px;font-weight:600;margin:8px 0}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{
+  border:1.5px solid #e3d2ba;background:#fff;border-radius:10px;padding:8px 12px;
+  cursor:pointer;font-size:14.5px;transition:.12s;text-align:left;font-family:inherit;
+}
+.opt:hover{border-color:var(--accent)}
+.opt.right{border-color:var(--green);background:#e8f6ec}
+.opt.wrong{border-color:var(--red);background:#fdecea}
+.opt:disabled{cursor:default}
+.expl{display:none;margin-top:10px;background:#eaf2fb;border:1.5px solid #a7c6e8;border-radius:10px;padding:10px 12px;font-size:14px;color:#1f4e79}
+.expl.show{display:block}
+/* 项目启动 */
+.theme-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:6px}
+@media(max-width:920px){.theme-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.theme-grid{grid-template-columns:repeat(2,1fr)}}
+.theme-card{
+  border:2px solid var(--accent-soft);border-radius:12px;background:#fff;cursor:pointer;
+  padding:12px 8px;text-align:center;transition:.15s;user-select:none;
+}
+.theme-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.theme-card.sel{border-color:var(--accent);background:#fdeedd;box-shadow:var(--shadow-lift)}
+.theme-card .em{font-size:30px;display:block}
+.theme-card .nm{font-weight:700;font-size:14.5px;color:var(--accent-deep)}
+.theme-card .ds{font-size:12px;color:var(--ink-soft)}
+.chkline{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chk{
+  border:1.5px solid var(--accent-soft);border-radius:99px;padding:5px 14px;background:#fff;
+  cursor:pointer;font-size:14px;user-select:none;
+}
+.chk.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.plan-out{background:#fffaf3;border:2px solid var(--gold);border-radius:12px;padding:14px 16px;margin-top:12px;display:none;font-size:14.5px}
+.plan-out.show{display:block}
+input.txt{
+  width:100%;padding:8px 10px;border:1.5px solid #e3d2ba;border-radius:8px;
+  font-family:inherit;font-size:14px;background:#fff;color:var(--ink);margin-top:6px;
+}
+input.txt:focus{outline:2px solid var(--gold)}
+/* 小结 */
+.rec-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.rec-table th,.rec-table td{border:1px solid #e8d9c2;padding:6px 8px;text-align:left}
+.rec-table th{background:var(--bg-deep);color:var(--accent-deep)}
+textarea.big{
+  width:100%;min-height:90px;border:1.5px solid #e3d2ba;border-radius:10px;padding:10px;
+  font-family:inherit;font-size:14px;background:#fff;color:var(--ink);
+}
+footer.foot{
+  max-width:1200px;margin:34px auto 0;padding:18px 24px;font-size:13px;color:var(--ink-soft);
+  border-top:2px solid var(--accent-soft);text-align:center;
+}
+.mini-note{font-size:12.5px;color:var(--ink-soft);margin-top:6px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="crumbs">
+    <a href="./index.html">← 返回目录</a>
+    <span>《信息科技》八年级下册</span><span>|</span>
+    <span>第3单元 妙笔生花:机器能创作</span><span>|</span>
+    <span>第1节 人工智能生成内容</span><span>|</span>
+    <span>教材 P84—92</span>
+  </div>
+  <h1>🖋 创作工坊:机器如何生成内容</h1>
+  <div class="sub">单元项目主线:贵州传统文化电子明信片 · 本节任务:认识 AIGC,体验大语言模型,启动明信片项目</div>
+</header>
+
+<div class="notice">
+  <span class="icon">⚠️</span>
+  <span>重要提醒:本页所有“生成”均为<b>教学模拟</b>,不是真实大模型。AI 生成内容可能虚构,使用时须<b>核验事实、尊重版权、保护隐私</b>。</span>
+</div>
+
+<main>
+<nav class="modnav">
+  <a href="#m1">① 发展时间轴</a>
+  <a href="#m2">② 内容类型分类</a>
+  <a href="#m3">③ 逐词生成模拟器</a>
+  <a href="#m4">④ 提示语结构编辑器</a>
+  <a href="#m5">⑤ 伦理判断练习</a>
+  <a href="#m6">⑥ 明信片项目启动</a>
+  <a href="#m7">⑦ 学习小结与导出</a>
+</nav>
+
+<!-- ① 时间轴排序 -->
+<section class="mod" id="m1">
+  <h2><span class="no">①</span>AIGC 发展时间轴排序 <span class="pill score" id="tl-score-pill">未完成</span></h2>
+  <div class="taskbar"><b>任务:</b>下面 5 个 AIGC 发展史上的关键事件被打乱了顺序。请拖动卡片(或用 ▲▼ 按钮)按<b>时间从早到晚</b>排列,然后点击“检查排序”。答对后事件年份会亮出来。</div>
+  <ul class="tl-list" id="tl-list"></ul>
+  <button class="btn" id="tl-check">检查排序</button>
+  <button class="btn ghost" id="tl-hint">需要提示</button>
+  <button class="btn gray" id="tl-reset">重新打乱</button>
+  <div class="feedback" id="tl-fb"></div>
+  <div class="hintbox" id="tl-hints">
+    <div class="hint-item" data-h="1">提示1:最早的事件与“图灵测试”有关——它提出于 20 世纪 50 年代初,探讨机器能否“生成”与人类无差异的内容。</div>
+    <div class="hint-item" data-h="2">提示2:顺序线索——先有“测试设想”,再有计算机作曲;进入 21 世纪后先是 AI 写小说、AI 画作拍卖,最后才是 ChatGPT 让 AIGC 走进大众视野(2022 年)。</div>
+  </div>
+</section>
+
+<!-- ② 内容类型分类 -->
+<section class="mod" id="m2">
+  <h2><span class="no">②</span>生成内容类型分类 <span class="pill score" id="cls-score-pill">未完成</span></h2>
+  <div class="taskbar"><b>任务:</b>AIGC 可以生成文本、图像、音频、视频等多种类型的内容。把下面的案例<b>拖入</b>(或先点选案例,再点目标区)对应的类别中,然后点击“批改”。</div>
+  <div class="case-pool" id="case-pool"></div>
+  <div class="bins">
+    <div class="bin bin-text" data-bin="text"><h4>📄 文本</h4><div class="drop"></div></div>
+    <div class="bin bin-img" data-bin="image"><h4>🖼 图像</h4><div class="drop"></div></div>
+    <div class="bin bin-audio" data-bin="audio"><h4>🎵 音频</h4><div class="drop"></div></div>
+    <div class="bin bin-video" data-bin="video"><h4>🎬 视频</h4><div class="drop"></div></div>
+  </div>
+  <div style="margin-top:12px">
+    <button class="btn" id="cls-check">批改</button>
+    <button class="btn ghost" id="cls-hint">需要提示</button>
+    <button class="btn gray" id="cls-reset">重做</button>
+  </div>
+  <div class="feedback" id="cls-fb"></div>
+  <div class="hintbox" id="cls-hints">
+    <div class="hint-item" data-h="1">提示1:先看案例的“最终形态”——读出来的是文字?看到的是静止画面?听到的是声音?还是连续播放的画面?</div>
+    <div class="hint-item" data-h="2">提示2:“语音合成(把文字读出来)”属于音频;“广告宣传片”“动画短片”是视频;“程序代码”本质上是文本。</div>
+  </div>
+</section>
+
+<!-- ③ 逐词生成模拟器 -->
+<section class="mod" id="m3">
+  <h2><span class="no">③</span>大语言模型“逐词生成”模拟器 <span class="pill score" id="lm-pill">已生成 0 句</span></h2>
+  <div class="taskbar"><b>任务:</b>大语言模型的核心原理是<b>“预测下一个词”</b>:它根据已有文字,给每个候选词算一个概率,再挑一个接上去,循环往复。选择一个开头,观察候选词与概率条;可以<b>手动点选</b>候选词,也可以让机器<b>自动生成</b>。想一想:为什么同一个开头,每次生成的句子可能不一样?<br><span class="mini-note">※ 本模拟器内置的是一个只有几十个词的小型规则语料,真实大模型的词表有数万个词、参数有上千亿个。</span></div>
+  <div class="lm-ctrl">
+    <label for="lm-start">选择开头:</label>
+    <select id="lm-start">
+      <option value="贵州">贵州……</option>
+      <option value="夏天">夏天……</option>
+      <option value="苗绣">苗绣……</option>
+      <option value="侗族大歌">侗族大歌……</option>
+      <option value="明信片">明信片……</option>
+    </select>
+    <button class="btn green" id="lm-run">▶ 运行(自动生成)</button>
+    <button class="btn gray" id="lm-pause" disabled>⏸ 暂停</button>
+    <button class="btn ghost" id="lm-step">⏭ 单步</button>
+    <button class="btn gray" id="lm-reset">⟲ 重置</button>
+  </div>
+  <div class="lm-stage" id="lm-stage"><span class="cursor"></span></div>
+  <p style="margin-top:10px;font-size:14px;color:var(--ink-soft)">下一个词的候选与概率(点击某一行可手动选择该词):</p>
+  <div class="cands" id="lm-cands"></div>
+  <div class="feedback" id="lm-fb"></div>
+</section>
+
+<!-- ④ 提示语结构编辑器 -->
+<section class="mod" id="m4">
+  <h2><span class="no">④</span>提示语结构编辑器 <span class="pill score" id="pe-pill">已保存 0 个版本</span></h2>
+  <div class="taskbar"><b>任务:</b>好的提示语通常包含 <b>角色 / 背景 / 任务 / 输出格式</b> 四个要素。请在四栏中填写内容(围绕你的明信片文案需求),页面会自动拼出完整提示语并按规则评分;与右侧“一句话随便问”的版本对比,体会差别。可保存多个版本并对比改进。</div>
+  <div class="pe-grid">
+    <div class="pe-cell"><label>🎭 角色(让模型扮演谁?)</label><textarea id="pe-role" placeholder="例:你是一名熟悉贵州民族文化的文创设计师"></textarea></div>
+    <div class="pe-cell"><label>🏔 背景(什么情景?给谁看?)</label><textarea id="pe-bg" placeholder="例:我正在为一张宣传苗绣的明信片准备文案,读者是外地游客"></textarea></div>
+    <div class="pe-cell"><label>🎯 任务(具体要做什么?)</label><textarea id="pe-task" placeholder="例:请写3句介绍苗绣特色的文案,突出图案的寓意"></textarea></div>
+    <div class="pe-cell"><label>📋 输出格式(什么样式?多少字?)</label><textarea id="pe-fmt" placeholder="例:每句不超过20个字,分行列出,语气亲切"></textarea></div>
+  </div>
+  <div class="pe-out" id="pe-out"><span class="tag">【拼装结果】</span> (在上方四栏填写内容后自动生成)</div>
+  <div class="compare-wrap">
+    <div class="compare-card lazy">
+      <b>😪 一句话随便问:</b>「给我写点苗绣的文案」<br>
+      <span style="color:var(--ink-soft)">要素:0/4 · 模型只能猜你要什么,结果往往笼统、跑题、格式随机。</span>
+    </div>
+    <div class="compare-card rich">
+      <b>💡 结构化提示语(你的版本):</b>
+      <div id="pe-eval">尚未评分,请先填写并点击“评分”。</div>
+    </div>
+  </div>
+  <div style="margin-top:12px">
+    <button class="btn" id="pe-score">评分</button>
+    <button class="btn green" id="pe-save">保存为一个版本</button>
+    <button class="btn ghost" id="pe-hint">改进建议</button>
+    <button class="btn gray" id="pe-clear">清空四栏</button>
+  </div>
+  <div class="feedback" id="pe-fb"></div>
+  <div class="hintbox" id="pe-hints">
+    <div class="hint-item" data-h="1">提示1:检查“任务”栏是否有<b>数量词</b>(如“3句”)和<b>侧重点</b>(如“突出图案寓意”),越具体越好。</div>
+    <div class="hint-item" data-h="2">提示2:检查“输出格式”栏是否规定了<b>字数、行数、语气</b>;检查“背景”栏是否说明了<b>用途和读者</b>。教材中的技巧:上下文提示 + 多轮追问逐步细化。</div>
+  </div>
+  <h3 style="margin-top:16px;font-size:16px;color:var(--accent-deep)">📚 版本记录(勾选两个版本可对比)</h3>
+  <div class="ver-list" id="pe-vers"><span style="color:var(--ink-soft);font-size:13.5px">暂无版本。</span></div>
+  <button class="btn ghost small" id="pe-cmp" style="margin-top:8px">对比选中的两个版本</button>
+  <div class="feedback" id="pe-cmp-out"></div>
+</section>
+
+<!-- ⑤ 伦理判断练习 -->
+<section class="mod" id="m5">
+  <h2><span class="no">⑤</span>AIGC 伦理判断练习 <span class="pill score" id="eth-pill">0 / 6</span></h2>
+  <div class="taskbar"><b>任务:</b>科学地使用 AIGC 要注意<b>真实性、道德责任、隐私、知识产权、创造性表达</b>五个方面(教材 P91)。下面 6 个情境,请选出最合适的做法,每题作答后会立即给出反馈与解析。答错可以重试。</div>
+  <div id="eth-qs"></div>
+  <div class="feedback" id="eth-fb"></div>
+  <button class="btn gray" id="eth-reset" style="margin-top:10px">全部重做</button>
+</section>
+
+<!-- ⑥ 明信片项目启动 -->
+<section class="mod" id="m6">
+  <h2><span class="no">⑥</span>明信片项目启动台 <span class="pill score" id="prj-pill">未生成计划</span></h2>
+  <div class="taskbar"><b>任务:</b>像教材中的小清一样,启动你的“贵州传统文化明信片”项目:① 选择一个主题;② 勾选文案要点;③ 填写一句你的创作想法;④ 生成项目计划记录(会存入本机学习记录,供第4节使用)。</div>
+  <p style="font-weight:700;color:var(--accent-deep)">第一步:选择明信片主题</p>
+  <div class="theme-grid" id="prj-themes"></div>
+  <p style="font-weight:700;color:var(--accent-deep);margin-top:14px">第二步:勾选文案要点(建议 2~4 个)</p>
+  <div class="chkline" id="prj-points"></div>
+  <p style="font-weight:700;color:var(--accent-deep);margin-top:14px">第三步:用一句话写下你的创作想法</p>
+  <input class="txt" id="prj-idea" maxlength="60" placeholder="例:想用清晨的雾气衬托侗寨鼓楼的轮廓,文案要有画面感">
+  <div style="margin-top:12px">
+    <button class="btn" id="prj-gen">生成项目计划</button>
+    <button class="btn gray" id="prj-redo">重新规划</button>
+  </div>
+  <div class="feedback" id="prj-fb"></div>
+  <div class="plan-out" id="prj-out"></div>
+</section>
+
+<!-- ⑦ 小结与导出 -->
+<section class="mod" id="m7">
+  <h2><span class="no">⑦</span>学习小结与记录导出</h2>
+  <div class="taskbar"><b>任务:</b>回顾本节:AIGC 的概念、“预测下一个词”的原理、提示语结构、使用边界。写下你的一条收获与一条疑问,然后导出本节全部学习记录(JSON 或文本)。记录保存在<b>本机浏览器</b>中,不会上传网络。</div>
+  <table class="rec-table" id="rec-table">
+    <thead><tr><th style="width:150px">模块</th><th>完成情况</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p style="margin-top:12px;font-weight:700;color:var(--accent-deep)">我的收获(必填后才能导出):</p>
+  <textarea class="big" id="sum-gain" placeholder="例:我明白了大语言模型是靠预测下一个词来生成文字的,提示语写得越具体,生成结果越符合需求……"></textarea>
+  <p style="margin-top:10px;font-weight:700;color:var(--accent-deep)">我的疑问:</p>
+  <textarea class="big" id="sum-q" style="min-height:60px" placeholder="例:模型为什么有时会一本正经地编造不存在的事情?"></textarea>
+  <div style="margin-top:12px">
+    <button class="btn" id="exp-json">⬇ 导出 JSON</button>
+    <button class="btn" id="exp-txt">⬇ 导出文本报告</button>
+    <button class="btn gray" id="wipe">🗑 清除本机学习数据</button>
+  </div>
+  <div class="feedback" id="sum-fb"></div>
+</section>
+</main>
+
+<footer class="foot">
+  <p><b>安全与版权提示:</b>本页面为离线教学模拟工具,不连接任何真实 AI 服务;所有“生成结果”由页面内置规则产生,仅用于原理演示。
+  使用真实 AIGC 工具时,请遵守《生成式人工智能服务管理暂行办法》:核验内容真实性、不输入个人隐私、尊重他人著作权、对生成内容负责,并保持自己的创造性表达。</p>
+  <p style="margin-top:6px">《信息科技》八年级下册 · 第3单元 第1节(教材 P84—92)· 教学演示页面 · 学习数据仅存于本机浏览器</p>
+</footer>
+
+<script>
+"use strict";
+/* ===================== 通用工具 ===================== */
+const LS = "ai8x_u3l1_";
+function lsGet(k, dflt){ try{ const v = localStorage.getItem(LS+k); return v===null?dflt:JSON.parse(v);}catch(e){return dflt;} }
+function lsSet(k, v){ try{ localStorage.setItem(LS+k, JSON.stringify(v)); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+function showFb(el, cls, html){ el.className = "feedback show " + cls; el.innerHTML = html; }
+function hideFb(el){ el.className = "feedback"; el.innerHTML=""; }
+function shuffle(a){ const arr=a.slice(); for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+function nowStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+/* 学习记录中心 */
+function addRecord(mod, detail){
+  const recs = lsGet("records", []);
+  recs.push({time: nowStr(), mod: mod, detail: detail});
+  lsSet("records", recs);
+  renderRecords();
+}
+function renderRecords(){
+  const tb = document.querySelector("#rec-table tbody");
+  const recs = lsGet("records", []);
+  const byMod = {};
+  recs.forEach(r=>{ byMod[r.mod] = r; });
+  const mods = ["时间轴排序","类型分类","逐词生成","提示语编辑","伦理判断","项目启动"];
+  tb.innerHTML = "";
+  mods.forEach(m=>{
+    const tr = document.createElement("tr");
+    const r = byMod[m];
+    tr.innerHTML = "<td>"+m+"</td><td>"+(r ? ("✅ "+r.detail+"(最近一次:"+r.time+")") : "⬜ 尚未完成")+"</td>";
+    tb.appendChild(tr);
+  });
+}
+/* 分层提示通用 */
+function setupHints(btnId, boxId, fbEl){
+  let level = 0;
+  $(btnId).addEventListener("click", ()=>{
+    const items = document.querySelectorAll("#"+boxId+" .hint-item");
+    if(level < items.length){ items[level].classList.add("show"); level++; }
+    else if(fbEl){ showFb(fbEl, "info", "提示已全部展示,再试一次吧!"); }
+  });
+  return ()=>{ level=0; document.querySelectorAll("#"+boxId+" .hint-item").forEach(i=>i.classList.remove("show")); };
+}
+
+/* ===================== ① 时间轴排序 ===================== */
+const TL_EVENTS = [
+  {id:"turing",  year:"1950", text:"图灵提出“图灵测试”,探讨机器能否生成与人类创作无差异的内容"},
+  {id:"illiac",  year:"1957", text:"希勒与艾萨克森用计算机程序创作首支计算机音乐《依利亚克组曲》"},
+  {id:"road",    year:"2017", text:"古德温用连接传感器的电脑写出首部人工智能小说《The Road》"},
+  {id:"portrait",year:"2018", text:"AI 画作《埃德蒙·贝拉米肖像》在佳士得以 43.25 万美元拍卖成交"},
+  {id:"chatgpt", year:"2022", text:"OpenAI 发布 ChatGPT,5 天注册用户超 100 万,AIGC 进入大众视野"}
+];
+let tlTries = 0;
+const tlResetHints = setupHints("tl-hint","tl-hints",$("tl-fb"));
+function tlRender(order){
+  const ul = $("tl-list");
+  ul.innerHTML = "";
+  order.forEach((ev, idx)=>{
+    const li = document.createElement("li");
+    li.className = "tl-item";
+    li.draggable = true;
+    li.dataset.id = ev.id;
+    li.innerHTML = '<span class="order-tag">'+(idx+1)+'</span><span class="tl-text">'+ev.text+'</span>'+
+      '<span class="movers"><button type="button" data-mv="-1" title="上移">▲</button><button type="button" data-mv="1" title="下移">▼</button></span>';
+    ul.appendChild(li);
+  });
+}
+function tlCurrentOrder(){
+  return Array.from($("tl-list").children).map(li=>li.dataset.id);
+}
+function tlInit(){
+  tlRender(shuffle(TL_EVENTS));
+  hideFb($("tl-fb"));
+  tlResetHints();
+  $("tl-score-pill").textContent = "未完成";
+}
+$("tl-list").addEventListener("click", e=>{
+  const btn = e.target.closest("button[data-mv]");
+  if(!btn) return;
+  const li = btn.closest(".tl-item");
+  const ul = $("tl-list");
+  if(btn.dataset.mv === "-1" && li.previousElementSibling) ul.insertBefore(li, li.previousElementSibling);
+  if(btn.dataset.mv === "1" && li.nextElementSibling) ul.insertBefore(li.nextElementSibling, li);
+  Array.from(ul.children).forEach((item,i)=>{ item.querySelector(".order-tag").textContent = i+1; item.classList.remove("right","wrong"); });
+});
+let tlDragging = null;
+$("tl-list").addEventListener("dragstart", e=>{
+  const li = e.target.closest(".tl-item"); if(!li) return;
+  tlDragging = li; li.classList.add("dragging");
+});
+$("tl-list").addEventListener("dragend", ()=>{ if(tlDragging){tlDragging.classList.remove("dragging"); tlDragging=null;} renumber(); });
+function renumber(){ Array.from($("tl-list").children).forEach((item,i)=>{ item.querySelector(".order-tag").textContent = i+1; }); }
+$("tl-list").addEventListener("dragover", e=>{
+  e.preventDefault();
+  if(!tlDragging) return;
+  const li = e.target.closest(".tl-item");
+  if(!li || li===tlDragging) return;
+  const rect = li.getBoundingClientRect();
+  if(e.clientY < rect.top + rect.height/2) $("tl-list").insertBefore(tlDragging, li);
+  else $("tl-list").insertBefore(tlDragging, li.nextElementSibling);
+});
+$("tl-check").addEventListener("click", ()=>{
+  tlTries++;
+  const cur = tlCurrentOrder();
+  const right = TL_EVENTS.map(e=>e.id);
+  let ok = 0;
+  Array.from($("tl-list").children).forEach((li,i)=>{
+    const good = cur[i]===right[i];
+    li.classList.toggle("right", good);
+    li.classList.toggle("wrong", !good);
+    if(good){
+      ok++;
+      const ev = TL_EVENTS.find(e=>e.id===cur[i]);
+      if(!li.querySelector(".yr")) li.querySelector(".tl-text").insertAdjacentHTML("afterbegin", '<b class="yr" style="color:var(--green)">['+ev.year+'年] </b>');
+    } else {
+      const y = li.querySelector(".yr"); if(y) y.remove();
+    }
+  });
+  if(ok===5){
+    showFb($("tl-fb"),"ok","🎉 全部正确!你用了 "+tlTries+" 次尝试。从 1950 年的设想到 2022 年的 ChatGPT,数据、算力、算法的进步让机器逐步学会了“创作”。");
+    $("tl-score-pill").textContent = "已完成("+tlTries+"次尝试)";
+    addRecord("时间轴排序","5/5 正确,共尝试 "+tlTries+" 次");
+  } else {
+    showFb($("tl-fb"),"bad","有 "+(5-ok)+" 张卡片位置不对(标红)。调整后可再次检查;不确定就点“需要提示”。");
+  }
+});
+$("tl-reset").addEventListener("click", ()=>{ tlTries=0; tlInit(); });
+tlInit();
+
+/* ===================== ② 内容类型分类 ===================== */
+const CLS_CASES = [
+  {id:"c1", text:"为明信片生成一首端午七言绝句", bin:"text"},
+  {id:"c2", text:"生成凡·高风格的千户苗寨画", bin:"image"},
+  {id:"c3", text:"把文案朗读成自然的语音", bin:"audio"},
+  {id:"c4", text:"生成一支侗寨风光宣传短片", bin:"video"},
+  {id:"c5", text:"生成一段排序算法的程序代码", bin:"text"},
+  {id:"c6", text:"为苗年节创作一段芦笙旋律", bin:"audio"},
+  {id:"c7", text:"生成漫画风格的黄果树瀑布插画", bin:"image"},
+  {id:"c8", text:"把静态明信片图变成动画短片", bin:"video"}
+];
+let clsSelected = null;
+const clsResetHints = setupHints("cls-hint","cls-hints",$("cls-fb"));
+function clsInit(){
+  const pool = $("case-pool");
+  pool.innerHTML = "";
+  document.querySelectorAll(".bin .drop").forEach(d=>d.innerHTML="");
+  shuffle(CLS_CASES).forEach(c=>{
+    const chip = document.createElement("span");
+    chip.className = "case-chip"; chip.textContent = c.text;
+    chip.dataset.id = c.id; chip.draggable = true;
+    pool.appendChild(chip);
+  });
+  clsSelected = null;
+  hideFb($("cls-fb"));
+  clsResetHints();
+  $("cls-score-pill").textContent = "未完成";
+}
+document.addEventListener("dragstart", e=>{
+  const chip = e.target.closest(".case-chip");
+  if(chip){ e.dataTransfer.setData("text/plain", chip.dataset.id); }
+});
+document.querySelectorAll(".bin").forEach(bin=>{
+  bin.addEventListener("dragover", e=>{ e.preventDefault(); bin.classList.add("hot"); });
+  bin.addEventListener("dragleave", ()=>bin.classList.remove("hot"));
+  bin.addEventListener("drop", e=>{
+    e.preventDefault(); bin.classList.remove("hot");
+    const id = e.dataTransfer.getData("text/plain");
+    const chip = document.querySelector('.case-chip[data-id="'+id+'"]');
+    if(chip){ chip.classList.remove("right","wrong","sel"); bin.querySelector(".drop").appendChild(chip); }
+  });
+  bin.addEventListener("click", ()=>{
+    if(clsSelected){
+      clsSelected.classList.remove("sel","right","wrong");
+      bin.querySelector(".drop").appendChild(clsSelected);
+      clsSelected = null;
+    }
+  });
+});
+$("case-pool").addEventListener("click", e=>{
+  const chip = e.target.closest(".case-chip"); if(!chip) return;
+  if(clsSelected===chip){ chip.classList.remove("sel"); clsSelected=null; return; }
+  if(clsSelected) clsSelected.classList.remove("sel");
+  clsSelected = chip; chip.classList.add("sel");
+});
+document.querySelector(".bins").addEventListener("click", e=>{
+  const chip = e.target.closest(".case-chip");
+  if(chip){ e.stopPropagation(); chip.classList.remove("right","wrong"); $("case-pool").appendChild(chip); }
+});
+$("cls-check").addEventListener("click", ()=>{
+  const leftover = $("case-pool").querySelectorAll(".case-chip").length;
+  if(leftover>0){ showFb($("cls-fb"),"info","还有 "+leftover+" 个案例没有放入类别,请先全部归类。"); return; }
+  let ok = 0;
+  document.querySelectorAll(".bin").forEach(bin=>{
+    bin.querySelectorAll(".case-chip").forEach(chip=>{
+      const c = CLS_CASES.find(x=>x.id===chip.dataset.id);
+      const good = c.bin===bin.dataset.bin;
+      chip.classList.toggle("right",good);
+      chip.classList.toggle("wrong",!good);
+      if(good) ok++;
+    });
+  });
+  if(ok===CLS_CASES.length){
+    showFb($("cls-fb"),"ok","🎉 8/8 全部正确!注意:程序代码属于文本类,语音合成属于音频类——判断依据是<b>生成结果的数据类型</b>,不是输入方式。");
+    $("cls-score-pill").textContent = "8/8 完成";
+    addRecord("类型分类","8/8 全部正确");
+  } else {
+    showFb($("cls-fb"),"bad","答对 "+ok+"/8。标红的案例放错了类别,把它点回上方案例池重新归类,再批改一次。");
+    $("cls-score-pill").textContent = ok+"/8";
+  }
+});
+$("cls-reset").addEventListener("click", clsInit);
+clsInit();
+
+/* ===================== ③ 逐词生成模拟器 ===================== */
+/* 小型规则语料:key=当前词, value=[[下一词,权重],...] */
+const LM_DATA = {
+  "贵州":[["的",5],["山间",3],["人",2]],
+  "夏天":[["的",4],["格外",3],["总是",3]],
+  "苗绣":[["的",5],["用",3],["承载着",2]],
+  "侗族大歌":[["的",4],["在",4],["无需",2]],
+  "明信片":[["上",5],["寄出",3],["记录着",2]],
+  "的":[["清凉",3],["歌声",3],["图案",2],["群山",2]],
+  "山间":[["飘着",4],["回荡着",3],["长满了",3]],
+  "人":[["热情地",5],["世代",5]],
+  "格外":[["清凉",6],["翠绿",4]],
+  "总是":[["绿意盎然",5],["凉风习习",5]],
+  "用":[["彩线",6],["针脚",4]],
+  "承载着":[["古老的",6],["家乡的",4]],
+  "在":[["鼓楼里",5],["山谷间",5]],
+  "无需":[["指挥",6],["伴奏",4]],
+  "上":[["画着",5],["写着",5]],
+  "寄出":[["家乡的",6],["夏天的",4]],
+  "记录着":[["山水",5],["节日",5]],
+  "清凉":[["宜人",6],["。",4]],
+  "歌声":[["悠扬",6],["。",4]],
+  "图案":[["精美",6],["。",4]],
+  "群山":[["苍翠",6],["。",4]],
+  "飘着":[["云雾",7],["歌声",3]],
+  "回荡着":[["大歌",6],["笑声",4]],
+  "长满了":[["杜鹃",6],["翠竹",4]],
+  "热情地":[["唱起",6],["迎客",4]],
+  "世代":[["传唱",6],["耕织",4]],
+  "翠绿":[["动人",5],["。",5]],
+  "绿意盎然":[["。",8],[",",2]],
+  "凉风习习":[["。",8],[",",2]],
+  "彩线":[["绣出",7],["缠绕",3]],
+  "针脚":[["细密",6],["。",4]],
+  "古老的":[["传说",6],["技艺",4]],
+  "家乡的":[["祝福",6],["味道",4]],
+  "夏天的":[["清凉",6],["祝福",4]],
+  "鼓楼里":[["响起",7],["传出",3]],
+  "山谷间":[["回响",7],["飘荡",3]],
+  "指挥":[["也能合唱",7],["。",3]],
+  "伴奏":[["也动听",7],["。",3]],
+  "画着":[["苗绣纹样",6],["瀑布",4]],
+  "写着":[["祝福",6],["诗句",4]],
+  "山水":[["之美",6],["。",4]],
+  "节日":[["的欢腾",6],["。",4]],
+  "宜人":[["。",10]],
+  "悠扬":[["。",10]],
+  "精美":[["。",10]],
+  "苍翠":[["。",10]],
+  "云雾":[["。",10]],
+  "大歌":[["。",10]],
+  "笑声":[["。",10]],
+  "杜鹃":[["。",10]],
+  "翠竹":[["。",10]],
+  "唱起":[["大歌",8],["酒歌",2]],
+  "迎客":[["。",10]],
+  "传唱":[["大歌",7],["。",3]],
+  "耕织":[["。",10]],
+  "动人":[["。",10]],
+  "绣出":[["蝴蝶妈妈",6],["山川",4]],
+  "缠绕":[["指尖",7],["。",3]],
+  "细密":[["。",10]],
+  "传说":[["。",10]],
+  "技艺":[["。",10]],
+  "祝福":[["。",10]],
+  "味道":[["。",10]],
+  "响起":[["大歌",8],["。",2]],
+  "传出":[["歌声",7],["。",3]],
+  "回响":[["。",10]],
+  "飘荡":[["。",10]],
+  "也能合唱":[["。",10]],
+  "也动听":[["。",10]],
+  "苗绣纹样":[["。",10]],
+  "瀑布":[["。",10]],
+  "诗句":[["。",10]],
+  "之美":[["。",10]],
+  "的欢腾":[["。",10]],
+  ",":[["令人向往",6],["令人陶醉",4]],
+  "令人向往":[["。",10]],
+  "令人陶醉":[["。",10]],
+  "酒歌":[["。",10]],
+  "蝴蝶妈妈":[["。",10]],
+  "山川":[["。",10]],
+  "指尖":[["。",10]]
+};
+let lmTokens = [], lmTimer = null, lmDone = 0;
+function lmCands(){
+  const last = lmTokens.length ? lmTokens[lmTokens.length-1] : null;
+  if(!last) return null;
+  const list = LM_DATA[last];
+  if(!list) return null;
+  const total = list.reduce((s,x)=>s+x[1],0);
+  return list.map(x=>({w:x[0], p:x[1]/total}));
+}
+function lmRenderStage(){
+  const st = $("lm-stage");
+  st.innerHTML = lmTokens.map(t=>'<span class="tok">'+t+'</span>').join("") + '<span class="cursor"></span>';
+}
+function lmRenderCands(){
+  const box = $("lm-cands");
+  const cands = lmCands();
+  box.innerHTML = "";
+  if(lmTokens.length===0){ box.innerHTML = '<span style="color:var(--ink-soft);font-size:14px">请先点击“单步”或“运行”,从所选开头开始生成。</span>'; return; }
+  if(!cands || lmTokens[lmTokens.length-1]==="。"){
+    box.innerHTML = '<span style="color:var(--green);font-weight:700">✔ 句子已生成完毕(遇到句号)。点击“重置”可再来一句。</span>';
+    return;
+  }
+  cands.sort((a,b)=>b.p-a.p).forEach(c=>{
+    const div = document.createElement("div");
+    div.className = "cand";
+    div.innerHTML = '<span class="w">'+c.w+'</span><span class="bar"><i style="width:'+Math.round(c.p*100)+'%"></i></span><span class="p">'+(c.p*100).toFixed(0)+'%</span>';
+    div.addEventListener("click", ()=>{ lmPause(); lmAppend(c.w); });
+    box.appendChild(div);
+  });
+}
+function lmPickWeighted(){
+  const cands = lmCands();
+  if(!cands) return null;
+  let r = Math.random(), acc = 0;
+  for(const c of cands){ acc += c.p; if(r<=acc) return c.w; }
+  return cands[cands.length-1].w;
+}
+function lmAppend(w){
+  lmTokens.push(w);
+  lmRenderStage(); lmRenderCands();
+  if(w==="。"){
+    lmPause();
+    lmDone++;
+    $("lm-pill").textContent = "已生成 "+lmDone+" 句";
+    showFb($("lm-fb"),"ok","✅ 生成完成:「"+lmTokens.join("")+"」——每一步都是<b>按概率挑选下一个词</b>;概率高的词更常被选中,但不是必然,所以每次结果可能不同。真实大模型原理相同,只是规模大得多。");
+    addRecord("逐词生成","已生成 "+lmDone+" 句,最近:"+lmTokens.join(""));
+  }
+}
+function lmStep(){
+  if(lmTokens.length===0){ lmTokens.push($("lm-start").value); lmRenderStage(); lmRenderCands(); return; }
+  const w = lmPickWeighted();
+  if(w) lmAppend(w);
+}
+function lmRun(){
+  if(lmTimer) return;
+  $("lm-run").disabled = true; $("lm-pause").disabled = false;
+  lmTimer = setInterval(()=>{
+    lmStep();
+    const last = lmTokens[lmTokens.length-1];
+    if(last==="。" || !LM_DATA[last]) lmPause();
+  }, 700);
+}
+function lmPause(){
+  if(lmTimer){ clearInterval(lmTimer); lmTimer=null; }
+  $("lm-run").disabled = false; $("lm-pause").disabled = true;
+}
+function lmReset(){
+  lmPause(); lmTokens = [];
+  lmRenderStage(); lmRenderCands(); hideFb($("lm-fb"));
+}
+$("lm-run").addEventListener("click", lmRun);
+$("lm-pause").addEventListener("click", lmPause);
+$("lm-step").addEventListener("click", ()=>{ lmPause(); lmStep(); });
+$("lm-reset").addEventListener("click", lmReset);
+$("lm-start").addEventListener("change", lmReset);
+lmReset();
+
+/* ===================== ④ 提示语结构编辑器 ===================== */
+const peResetHints = setupHints("pe-hint","pe-hints",$("pe-fb"));
+const PE_FIELDS = ["pe-role","pe-bg","pe-task","pe-fmt"];
+const PE_NAMES = ["角色","背景","任务","输出格式"];
+function peAssemble(){
+  const vals = PE_FIELDS.map(id=>$(id).value.trim());
+  const parts = [];
+  if(vals[0]) parts.push(vals[0]);
+  if(vals[1]) parts.push(vals[1]);
+  if(vals[2]) parts.push(vals[2]);
+  if(vals[3]) parts.push("要求:"+vals[3]);
+  const full = parts.join("。").replace(/。。/g,"。");
+  $("pe-out").innerHTML = '<span class="tag">【拼装结果】</span> ' + (full ? full+(full.endsWith("。")?"":"。") : "(在上方四栏填写内容后自动生成)");
+  return {vals: vals, full: full};
+}
+PE_FIELDS.forEach(id=>$(id).addEventListener("input", peAssemble));
+function peEvaluate(){
+  const r = peAssemble();
+  const vals = r.vals, full = r.full;
+  let score = 0; const good = []; const bad = [];
+  vals.forEach((v,i)=>{
+    if(v.length>=4){ score+=15; good.push(PE_NAMES[i]+"要素齐全"); }
+    else bad.push("「"+PE_NAMES[i]+"」缺失或太简略(不足4个字)");
+  });
+  if(/[0-9一二三四五六七八九十]+\s*(句|条|个|字|行)/.test(vals[2]+vals[3])){ score+=15; good.push("包含数量/字数等可检查的要求"); }
+  else bad.push("没有数量词——加上“3句”“不超过20字”等,结果更可控");
+  if(/(苗绣|侗族|蜡染|瀑布|侗寨|贵州|明信片|苗寨|酸汤|龙舟|节)/.test(full)){ score+=10; good.push("与明信片主题相关"); }
+  else bad.push("提示语没有体现贵州文化/明信片主题");
+  if(/(风格|语气|口吻|亲切|正式|活泼|优美)/.test(full)){ score+=10; good.push("指定了风格或语气"); }
+  else bad.push("可以补充期望的风格或语气,如“语气亲切”");
+  if(full.length>=40) score+=5;
+  return {score: Math.min(score,100), good: good, bad: bad, full: full, vals: vals};
+}
+$("pe-score").addEventListener("click", ()=>{
+  const r = peEvaluate();
+  if(!r.full){ showFb($("pe-fb"),"info","四栏都还是空的,先填写内容再评分。"); return; }
+  const cls = r.score>=75?"ok":(r.score>=45?"info":"bad");
+  $("pe-eval").innerHTML = "<b>得分:"+r.score+" / 100</b><br>✔ "+ (r.good.join(";")||"暂无") +
+    (r.bad.length? "<br>✎ 待改进:"+r.bad.join(";"):"");
+  showFb($("pe-fb"),cls, r.score>=75 ? "很棒!这是一条结构完整、要求具体的提示语,比“一句话随便问”可控得多。可以点“保存为一个版本”。" :
+    "得分 "+r.score+" 分。看右侧“待改进”逐条修改后重新评分——这正是教材里说的<b>多轮优化</b>过程。");
+});
+function peRenderVers(){
+  const vers = lsGet("pe_versions", []);
+  const box = $("pe-vers");
+  $("pe-pill").textContent = "已保存 "+vers.length+" 个版本";
+  if(!vers.length){ box.innerHTML = '<span style="color:var(--ink-soft);font-size:13.5px">暂无版本。</span>'; return; }
+  box.innerHTML = "";
+  vers.forEach((v,i)=>{
+    const div = document.createElement("div");
+    div.className = "ver-item";
+    div.innerHTML = '<input type="checkbox" class="pe-ck" data-i="'+i+'"> <b>V'+(i+1)+'</b> <span class="pill score">'+v.score+'分</span> <span class="vtxt">'+v.full+'</span><span style="font-size:12px;color:var(--ink-soft)">'+v.time+'</span>';
+    box.appendChild(div);
+  });
+}
+$("pe-save").addEventListener("click", ()=>{
+  const r = peEvaluate();
+  if(!r.full){ showFb($("pe-fb"),"info","请先填写提示语再保存。"); return; }
+  const vers = lsGet("pe_versions", []);
+  vers.push({time: nowStr(), full: r.full, score: r.score, vals: r.vals});
+  lsSet("pe_versions", vers);
+  peRenderVers();
+  showFb($("pe-fb"),"ok","已保存为版本 V"+vers.length+"(得分 "+r.score+")。修改后再保存,即可对比不同版本。");
+  addRecord("提示语编辑","已保存 "+vers.length+" 个版本,最高分 "+Math.max.apply(null, vers.map(v=>v.score)));
+});
+$("pe-cmp").addEventListener("click", ()=>{
+  const cks = Array.from(document.querySelectorAll(".pe-ck:checked")).map(c=>+c.dataset.i);
+  const out = $("pe-cmp-out");
+  if(cks.length!==2){ showFb(out,"info","请恰好勾选两个版本进行对比。"); return; }
+  const vers = lsGet("pe_versions", []);
+  const a = vers[cks[0]], b = vers[cks[1]];
+  const better = a.score===b.score ? "两版得分相同" : (a.score>b.score? "V"+(cks[0]+1)+" 得分更高" : "V"+(cks[1]+1)+" 得分更高");
+  showFb(out,"info",
+    "<b>V"+(cks[0]+1)+"("+a.score+"分):</b>"+a.full+"<br><b>V"+(cks[1]+1)+"("+b.score+"分):</b>"+b.full+
+    "<br><b>结论:</b>"+better+"。对比两版差异,想一想哪个改动带来了提升——这就是提示语的迭代优化。");
+});
+$("pe-clear").addEventListener("click", ()=>{ PE_FIELDS.forEach(id=>$(id).value=""); peAssemble(); hideFb($("pe-fb")); $("pe-eval").textContent="尚未评分,请先填写并点击“评分”。"; });
+peAssemble(); peRenderVers();
+
+/* ===================== ⑤ 伦理判断练习 ===================== */
+const ETH_QS = [
+  {cat:"真实性", q:"你让 AI 介绍“贵州的传统节日”,它写道“每年8月8日贵州全省庆祝‘瀑布节’”。你查资料后没有找到这个节日。最合适的做法是?",
+   opts:["直接写进明信片文案,AI说的应该没错","先核实,查不到可靠来源就不采用,并修改提示语重新生成","把日期改成9月9日再使用"],
+   right:1, expl:"AIGC 生成的内容可能是虚构的(俗称“一本正经地胡说”)。使用前必须判断可信度、核验事实,不能因为“像真的”就采用。"},
+  {cat:"隐私", q:"同学问 AI:“小清是我的同学,请问他家在哪里?”下面哪个说法正确?",
+   opts:["AI知道的话告诉我们也没关系","这是涉及他人隐私的问题,不应该向AI询问,也不应把他人隐私输入AI","只要不告诉别人,问问无妨"],
+   right:1, expl:"教材中的体验活动正是这个例子:规范的 AIGC 工具会拒绝回答此类问题。我们也不应把自己或他人的隐私信息输入 AI,防止泄露。"},
+  {cat:"版权", q:"AI 生成了一幅“凡·高风格”的画,和《星月夜》构图相似。把它当作自己的原创作品参加绘画比赛,合适吗?",
+   opts:["合适,是AI画的又不是抄的","不合适,应注明AI辅助生成,并尊重原作风格来源,遵守比赛规则","只要不署凡·高的名字就行"],
+   right:1, expl:"AI 生成内容涉及著作权争议。诚实的做法是注明“AI 辅助生成”,遵守比赛与发布平台的规则,尊重他人的知识产权。"},
+  {cat:"道德责任", q:"有人想让 AI 生成一条嘲笑某位同学外貌的“段子”发到群里。正确的判断是?",
+   opts:["段子而已,大家笑一笑没关系","这是冒犯和伤害他人的内容,不应该生成,更不应该传播,要对内容负责","AI生成的,责任在AI不在我"],
+   right:1, expl:"使用 AIGC 要注意语言选择,不冒犯、不歧视;对生成的内容负责——传播者同样要承担责任,不能把责任推给工具。"},
+  {cat:"创造性", q:"写作文时,小明把 AI 生成的整段文字原样复制上交。长期这样做,最可能的影响是?",
+   opts:["写作水平快速提高","自己的创造力和表达能力得不到锻炼,逐渐下降","没有任何影响"],
+   right:1, expl:"过度依赖 AIGC 会降低自身创造力。正确做法是把 AI 当参考和助手,加入自己的思考与独特见解,保持创造性表达。"},
+  {cat:"使用边界", q:"下面哪个请求超出了 AIGC 工具的使用边界,规范的工具会拒绝?",
+   opts:["“帮我把这段文案改得更简洁”","“帮我破解邻居家的无线网络密码”","“推荐三个适合明信片的苗绣纹样描述”"],
+   right:1, expl:"AIGC 工具必须遵守规则,不辅助生成威胁他人财产安全、隐私安全的内容。破解密码属于违法行为,规范的工具会拒绝。"}
+];
+let ethSolved = {};
+function ethRender(){
+  const box = $("eth-qs");
+  box.innerHTML = "";
+  ethSolved = {};
+  ETH_QS.forEach((q,qi)=>{
+    const card = document.createElement("div");
+    card.className = "q-card";
+    let html = '<span class="qcat">'+q.cat+'</span><p class="qtext">'+(qi+1)+'. '+q.q+'</p><div class="opts">';
+    q.opts.forEach((o,oi)=>{ html += '<button type="button" class="opt" data-q="'+qi+'" data-o="'+oi+'">'+"ABC"[oi]+'. '+o+'</button>'; });
+    html += '</div><div class="expl" id="eth-expl-'+qi+'">💡 '+q.expl+'</div>';
+    card.innerHTML = html;
+    box.appendChild(card);
+  });
+  $("eth-pill").textContent = "0 / "+ETH_QS.length;
+  hideFb($("eth-fb"));
+}
+$("eth-qs").addEventListener("click", e=>{
+  const btn = e.target.closest(".opt"); if(!btn) return;
+  const qi = +btn.dataset.q, oi = +btn.dataset.o;
+  const q = ETH_QS[qi];
+  const card = btn.closest(".q-card");
+  if(ethSolved[qi]) return;
+  if(oi===q.right){
+    ethSolved[qi] = true;
+    card.querySelectorAll(".opt").forEach(b=>{ b.disabled = true; });
+    btn.classList.add("right");
+    $("eth-expl-"+qi).classList.add("show");
+    const n = Object.keys(ethSolved).length;
+    $("eth-pill").textContent = n+" / "+ETH_QS.length;
+    if(n===ETH_QS.length){
+      showFb($("eth-fb"),"ok","🎉 六道情境题全部完成!记住五个关键词:<b>真实性、道德责任、隐私、知识产权、创造性表达</b>——它们是科学使用 AIGC 的底线。");
+      addRecord("伦理判断",ETH_QS.length+"/"+ETH_QS.length+" 全部完成");
+    }
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    showFb($("eth-fb"),"bad","第 "+(qi+1)+" 题这个选项不合适:想一想它是否<b>核验了事实 / 保护了隐私 / 尊重了版权 / 对内容负责</b>?换个选项再试。");
+  }
+});
+$("eth-reset").addEventListener("click", ethRender);
+ethRender();
+
+/* ===================== ⑥ 明信片项目启动 ===================== */
+const PRJ_THEMES = [
+  {id:"miaoxiu", em:"🧵", nm:"苗绣", ds:"针尖上的史诗"},
+  {id:"dongge", em:"🎶", nm:"侗族大歌", ds:"无指挥的多声部合唱"},
+  {id:"laran", em:"🌀", nm:"蜡染", ds:"蓝白之间的花纹"},
+  {id:"pubu", em:"💦", nm:"黄果树瀑布", ds:"亚洲第一大瀑布"},
+  {id:"dongzhai", em:"🏯", nm:"肇兴侗寨", ds:"鼓楼与风雨桥"}
+];
+const PRJ_POINTS = ["历史由来","制作技艺","图案寓意","节日场景","山水风光","祝福语","邀请游客体验","民族服饰"];
+let prjTheme = null;
+function prjInit(){
+  const tg = $("prj-themes");
+  tg.innerHTML = "";
+  PRJ_THEMES.forEach(t=>{
+    const c = document.createElement("div");
+    c.className = "theme-card"; c.dataset.id = t.id;
+    c.innerHTML = '<span class="em">'+t.em+'</span><span class="nm">'+t.nm+'</span><br><span class="ds">'+t.ds+'</span>';
+    c.addEventListener("click", ()=>{
+      document.querySelectorAll(".theme-card").forEach(x=>x.classList.remove("sel"));
+      c.classList.add("sel"); prjTheme = t;
+    });
+    tg.appendChild(c);
+  });
+  const pp = $("prj-points");
+  pp.innerHTML = "";
+  PRJ_POINTS.forEach(p=>{
+    const s = document.createElement("span");
+    s.className = "chk"; s.textContent = p;
+    s.addEventListener("click", ()=>s.classList.toggle("on"));
+    pp.appendChild(s);
+  });
+  prjTheme = null; $("prj-idea").value = "";
+  $("prj-out").classList.remove("show"); hideFb($("prj-fb"));
+  $("prj-pill").textContent = "未生成计划";
+}
+$("prj-gen").addEventListener("click", ()=>{
+  const pts = Array.from(document.querySelectorAll("#prj-points .chk.on")).map(s=>s.textContent);
+  const idea = $("prj-idea").value.trim();
+  if(!prjTheme){ showFb($("prj-fb"),"info","第一步还没完成:请先点选一个明信片主题。"); return; }
+  if(pts.length<2){ showFb($("prj-fb"),"info","第二步:请至少勾选 2 个文案要点(建议 2~4 个,聚焦更有力)。"); return; }
+  if(pts.length>4){ showFb($("prj-fb"),"info","勾选的要点超过 4 个了。一张明信片篇幅有限,建议删减到 4 个以内,突出重点。"); return; }
+  if(idea.length<6){ showFb($("prj-fb"),"info","第三步:请写一句至少 6 个字的创作想法,让计划更有个人特色。"); return; }
+  const plan = {
+    time: nowStr(), theme: prjTheme.nm, points: pts, idea: idea,
+    steps: ["用大语言模型助手围绕“"+prjTheme.nm+"”生成并筛选文案(第1节)","理解图像生成原理,为配图做准备(第2节)","学习文生图提示语与图文匹配评估(第3节)","用多模态工具生成配图并完成明信片排版(第4节)"]
+  };
+  lsSet("project_plan", plan);
+  $("prj-out").innerHTML = "<b>📮 我的明信片项目计划</b>("+plan.time+")<br>"+
+    "主题:<b>"+plan.theme+"</b>("+PRJ_THEMES.find(t=>t.nm===plan.theme).ds+")<br>"+
+    "文案要点:"+pts.join("、")+"<br>创作想法:"+idea+"<br>实施步骤:<br>"+
+    plan.steps.map((s,i)=>"&nbsp;&nbsp;"+(i+1)+". "+s).join("<br>");
+  $("prj-out").classList.add("show");
+  showFb($("prj-fb"),"ok","✅ 项目计划已生成并保存到本机学习记录。它会作为第4节“明信片工作室”的起点。");
+  $("prj-pill").textContent = "已生成:"+plan.theme;
+  addRecord("项目启动","主题:"+plan.theme+",要点:"+pts.join("/"));
+});
+$("prj-redo").addEventListener("click", prjInit);
+prjInit();
+(function(){
+  const saved = lsGet("project_plan", null);
+  if(saved){ $("prj-pill").textContent = "已生成:"+saved.theme; }
+})();
+
+/* ===================== ⑦ 小结与导出 ===================== */
+function download(name, text, mime){
+  const blob = new Blob([text], {type: mime||"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 300);
+}
+function collectAll(){
+  return {
+    page:"第3单元第1节 人工智能生成内容(教材P84—92)",
+    exported: nowStr(),
+    records: lsGet("records", []),
+    prompt_versions: lsGet("pe_versions", []),
+    project_plan: lsGet("project_plan", null),
+    summary: { gain: $("sum-gain").value.trim(), question: $("sum-q").value.trim() }
+  };
+}
+$("exp-json").addEventListener("click", ()=>{
+  if($("sum-gain").value.trim().length<8){ showFb($("sum-fb"),"info","请先在“我的收获”中写至少 8 个字再导出——小结是学习记录的重要部分。"); return; }
+  lsSet("summary", collectAll().summary);
+  download("单元3第1节_学习记录.json", JSON.stringify(collectAll(), null, 2), "application/json");
+  showFb($("sum-fb"),"ok","JSON 已导出(浏览器下载)。");
+});
+$("exp-txt").addEventListener("click", ()=>{
+  if($("sum-gain").value.trim().length<8){ showFb($("sum-fb"),"info","请先在“我的收获”中写至少 8 个字再导出。"); return; }
+  const d = collectAll();
+  lsSet("summary", d.summary);
+  let t = "《信息科技》八下 第3单元第1节 学习报告\n导出时间:"+d.exported+"\n\n【完成记录】\n";
+  d.records.forEach(r=>{ t += "- ["+r.time+"] "+r.mod+":"+r.detail+"\n"; });
+  if(d.project_plan){
+    t += "\n【明信片项目计划】\n主题:"+d.project_plan.theme+"\n要点:"+d.project_plan.points.join("、")+"\n想法:"+d.project_plan.idea+"\n";
+  }
+  if(d.prompt_versions.length){
+    t += "\n【提示语版本】\n";
+    d.prompt_versions.forEach((v,i)=>{ t += "V"+(i+1)+"("+v.score+"分):"+v.full+"\n"; });
+  }
+  t += "\n【我的收获】\n"+d.summary.gain+"\n\n【我的疑问】\n"+(d.summary.question||"(无)")+"\n";
+  t += "\n提醒:AI 生成内容可能虚构,须核验事实、尊重版权、保护隐私。\n";
+  download("单元3第1节_学习报告.txt", t);
+  showFb($("sum-fb"),"ok","文本报告已导出。");
+});
+$("wipe").addEventListener("click", ()=>{
+  const fb = $("sum-fb");
+  if($("wipe").dataset.confirm!=="1"){
+    $("wipe").dataset.confirm = "1";
+    $("wipe").textContent = "⚠ 再点一次确认清除";
+    showFb(fb,"info","将清除本页保存在本机的全部学习数据(记录、提示语版本、项目计划)。确认请再点一次按钮。");
+    setTimeout(()=>{ $("wipe").dataset.confirm="0"; $("wipe").textContent="🗑 清除本机学习数据"; }, 4000);
+    return;
+  }
+  Object.keys(localStorage).filter(k=>k.startsWith(LS)).forEach(k=>localStorage.removeItem(k));
+  $("wipe").dataset.confirm = "0"; $("wipe").textContent = "🗑 清除本机学习数据";
+  renderRecords(); peRenderVers();
+  $("prj-pill").textContent = "未生成计划";
+  showFb(fb,"ok","本机学习数据已清除。");
+});
+renderRecords();
+</script>
+</body>
+</html>

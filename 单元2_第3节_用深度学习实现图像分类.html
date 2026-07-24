@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第2单元·第3节 用深度学习实现图像分类 — 昆虫识别项目工作台</title>
+<style>
+:root{
+  --bg:#f6f3ec;
+  --paper:#fffdf8;
+  --paper2:#f4f1e8;
+  --ink:#292524;
+  --muted:#78716c;
+  --green:#15803d;
+  --green-dk:#14532d;
+  --green-soft:#dcfce7;
+  --amber:#b45309;
+  --amber-soft:#fef3c7;
+  --indigo:#4338ca;
+  --line:#e0dbd0;
+  --ok:#16a34a;
+  --bad:#dc2626;
+  --mono:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+  --radius:14px;
+  --shadow:0 6px 20px rgba(41,37,36,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-size:16px;line-height:1.7;min-height:100vh;
+}
+header.top{
+  position:sticky;top:0;z-index:60;
+  background:var(--green-dk);color:#f0fdf4;
+  padding:10px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  box-shadow:0 3px 10px rgba(20,83,45,.35);
+}
+.badge-unit{
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);
+  color:#dcfce7;padding:3px 12px;border-radius:999px;font-size:13px;white-space:nowrap;
+}
+header.top h1{font-size:19px;font-weight:700}
+header.top .pages{color:#bbf7d0;font-size:13px}
+header.top a.home{
+  margin-left:auto;color:#f0fdf4;text-decoration:none;font-size:14px;
+  border:1px solid rgba(255,255,255,.5);padding:4px 14px;border-radius:999px;transition:.2s;
+}
+header.top a.home:hover{background:#f0fdf4;color:var(--green-dk)}
+.hero{max-width:1240px;margin:22px auto 4px;padding:0 20px}
+.hero .card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:20px 26px;
+  background-image:linear-gradient(0deg, transparent 0 96%, rgba(21,128,61,.12) 96% 100%);
+}
+.hero h2{font-size:24px;color:var(--green-dk)}
+.hero p{color:var(--muted);margin-top:6px;max-width:960px}
+.stepper{
+  max-width:1240px;margin:14px auto;padding:0 20px;
+  display:flex;gap:0;flex-wrap:wrap;align-items:center;
+}
+.stepper a{
+  display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink);
+  background:var(--paper);border:1px solid var(--line);padding:6px 14px;font-size:13.5px;
+  transition:.2s;position:relative;
+}
+.stepper a:first-child{border-radius:999px 0 0 999px}
+.stepper a:last-child{border-radius:0 999px 999px 0}
+.stepper a:hover{background:var(--green-soft)}
+.stepper a .num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:50%;background:#e7e5e4;color:var(--muted);
+  font-size:12px;font-weight:700;font-family:var(--mono);
+}
+.stepper a.done .num{background:var(--green);color:#fff}
+.stepper a.done{color:var(--green-dk)}
+main{max-width:1240px;margin:0 auto;padding:6px 20px 40px}
+section.mod{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);margin:26px 0;padding:22px 24px;position:relative;
+  border-left:6px solid var(--green);
+}
+section.mod>h3{font-size:20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--green-dk)}
+.step-no{
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  width:46px;height:46px;border-radius:12px;background:var(--green);color:#fff;
+  font-weight:800;line-height:1.15;
+}
+.step-no small{font-size:10px;font-weight:400}
+.step-no b{font-size:18px;font-family:var(--mono)}
+.mod-tag{font-size:12px;color:var(--amber);border:1px dashed var(--amber);border-radius:999px;padding:1px 10px;background:var(--amber-soft)}
+.taskbox{
+  margin:12px 0;padding:10px 14px;border:1.5px dashed var(--green);
+  background:var(--green-soft);border-radius:10px;color:var(--green-dk);font-size:14.5px;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid2-13{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+@media (max-width:960px){.grid2,.grid2-13{grid-template-columns:1fr}}
+.subcard{background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.subcard h4{font-size:15.5px;color:var(--green);margin-bottom:8px}
+button{
+  font-family:inherit;font-size:14px;cursor:pointer;background:#fff;color:var(--ink);
+  border:1px solid #d6d3d1;border-radius:9px;padding:7px 15px;transition:.15s;
+  box-shadow:0 1px 3px rgba(41,37,36,.08);
+}
+button:hover{border-color:var(--green);color:var(--green)}
+button.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+button.primary:hover{filter:brightness(1.1);color:#fff}
+button.amber{background:var(--amber);border-color:var(--amber);color:#fff}
+button.ghost{background:transparent;box-shadow:none}
+button.danger{border-color:#fecaca;color:var(--bad)}
+button.on{background:var(--green);border-color:var(--green);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.feedback{min-height:26px;margin-top:10px;padding:8px 12px;border-radius:9px;font-size:14px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:#f0fdf4;border:1px solid #86efac;color:#166534}
+.feedback.bad{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b}
+.feedback.info{background:#eff6ff;border:1px solid #93c5fd;color:#1e40af}
+.hintbox{
+  margin-top:8px;padding:8px 12px;border-radius:9px;font-size:13.5px;display:none;
+  background:var(--amber-soft);border:1px dashed var(--amber);color:#92400e;
+}
+.hintbox.show{display:block}
+.mono{font-family:var(--mono)}
+.statline{font-size:14px;color:var(--muted);margin-top:6px}
+.statline b{color:var(--green);font-family:var(--mono)}
+.slider-row{display:grid;grid-template-columns:120px 1fr 70px;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+.slider-row label{color:var(--muted)}
+.slider-row output{font-family:var(--mono);color:var(--green);text-align:right;font-weight:700}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;height:6px;border-radius:3px;width:100%;
+  background:linear-gradient(90deg,var(--green),var(--amber));outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;
+  background:#fff;border:3px solid var(--green);cursor:pointer;
+}
+select,input[type=number],textarea{
+  font-family:inherit;font-size:14px;background:#fff;color:var(--ink);
+  border:1px solid #d6d3d1;border-radius:8px;padding:6px 10px;
+}
+input[type=number].knum{width:64px;text-align:center;font-family:var(--mono)}
+.photo-shelf{
+  display:flex;gap:10px;flex-wrap:wrap;padding:12px;min-height:84px;
+  background:repeating-linear-gradient(45deg,#f5f5f4 0 12px,#efeeea 12px 24px);
+  border:1.5px dashed #a8a29e;border-radius:12px;
+}
+.photo{
+  width:72px;border:2px solid #d6d3d1;border-radius:10px;background:#fff;cursor:pointer;
+  text-align:center;padding:4px 2px;transition:.15s;user-select:none;position:relative;
+}
+.photo .img{font-size:32px;line-height:1.3;display:block}
+.photo .fn{font-size:9.5px;font-family:var(--mono);color:var(--muted);display:block;overflow:hidden;white-space:nowrap}
+.photo:hover{transform:translateY(-3px);border-color:var(--green)}
+.photo.sel{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft);transform:translateY(-3px)}
+.photo.marked{border-color:var(--bad);box-shadow:0 0 0 3px #fecaca}
+.photo.marked::after{content:"✖ 问题";position:absolute;top:-9px;right:-6px;background:var(--bad);color:#fff;font-size:9px;border-radius:6px;padding:0 4px}
+.photo.hit{border-color:var(--ok);box-shadow:0 0 0 3px #bbf7d0}
+.photo.miss{border-color:var(--bad);box-shadow:0 0 0 3px #fecaca}
+.photo.blurred .img{filter:blur(2.2px)}
+.photo.dark .img{filter:brightness(.35)}
+.folders{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+.folder{
+  border:2px solid var(--line);border-radius:12px;background:#fff;padding:10px;
+  min-height:120px;cursor:pointer;transition:.15s;
+}
+.folder:hover{border-color:var(--green)}
+.folder.flash-ok{border-color:var(--ok);background:#f0fdf4}
+.folder.flash-bad{border-color:var(--bad);background:#fef2f2;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.folder h5{font-size:14px;color:var(--green-dk)}
+.folder h5 .mono{font-size:11px;color:var(--muted)}
+.folder .inbox{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;min-height:38px}
+.folder .inbox span{font-size:22px}
+.bars{margin-top:10px}
+.bars .brow{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;font-size:13.5px;margin:5px 0}
+.bars .btrack{height:16px;background:#e7e5e4;border-radius:4px;overflow:hidden}
+.bars .btrack i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#4ade80);width:0%;transition:width .4s}
+.bars output{font-family:var(--mono);color:var(--green);font-weight:700}
+.split-viz{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:10px 0}
+.split-viz i{aspect-ratio:1;border-radius:3px;display:block}
+.formula{
+  font-family:var(--mono);background:var(--green-dk);color:#bbf7d0;border-radius:8px;
+  padding:6px 12px;margin:8px 0;font-size:14px;display:inline-block;
+}
+.canvas-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.canvas-box{text-align:center;font-size:13px;color:var(--muted)}
+.canvas-box canvas{border:1px solid var(--line);border-radius:10px;background:#fff}
+.calc-panel{
+  font-family:var(--mono);font-size:12.5px;background:#1c1917;color:#a3e635;
+  border-radius:8px;padding:10px 12px;margin-top:10px;white-space:pre-wrap;line-height:1.8;min-height:56px;
+}
+table.cm{border-collapse:collapse;margin-top:10px;font-size:14px}
+table.cm th,table.cm td{border:1px solid var(--line);padding:0;text-align:center}
+table.cm th{background:var(--paper2);padding:8px 10px;font-size:13px}
+table.cm td button{
+  width:74px;height:52px;border:none;border-radius:0;box-shadow:none;background:transparent;
+  font-family:var(--mono);font-size:15px;cursor:pointer;
+}
+table.cm td button:hover{outline:2px solid var(--amber)}
+.probbars{margin-top:10px}
+.probbar{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.probbar .bar{height:18px;border-radius:4px;background:#e7e5e4;overflow:hidden}
+.probbar .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--amber));width:0%;transition:width .5s}
+.probbar output{font-family:var(--mono);color:var(--green);font-weight:700}
+.quiz-mini{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.quiz-mini .opts{display:grid;gap:8px;margin-top:6px}
+.quiz-mini .opts button{text-align:left}
+.quiz-mini .opts button.right{border-color:var(--ok);color:var(--ok)}
+.quiz-mini .opts button.wrong{border-color:var(--bad);color:var(--bad)}
+.log-list{
+  max-height:260px;overflow:auto;background:#1c1917;border-radius:10px;
+  padding:10px 14px;font-size:13px;font-family:var(--mono);color:#d6d3d1;
+}
+.log-list div{border-bottom:1px dashed #44403c;padding:4px 0}
+.progress-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--muted);background:#fff}
+.chip.done{border-color:var(--ok);color:var(--ok);background:#f0fdf4}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+footer{
+  border-top:4px solid var(--green);margin-top:30px;padding:20px;text-align:center;
+  color:var(--muted);font-size:13px;line-height:2;background:var(--paper);
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <span class="badge-unit">第2单元 洞明世事:机器能识别</span>
+  <h1>第3节 用深度学习实现图像分类</h1>
+  <span class="pages">教材 P65—P78</span>
+  <a class="home" href="./index.html">⌂ 返回目录</a>
+</header>
+
+<div class="hero">
+  <div class="card">
+    <h2>🛠 昆虫识别项目工作台</h2>
+    <p>小清的项目进入实战阶段:用深度学习训练一个昆虫识别模型,帮助家乡农民监测病虫害。按照机器学习的一般流程,我们把项目拆成 8 个步骤:整理数据 → 清洗数据 → 划分数据集 → 数据增强 → 训练模型 → 评估模型 → 应用与部署 → 归档结项。完成一个步骤,顶部对应的圆点就会亮起。</p>
+  </div>
+</div>
+
+<nav class="stepper" id="stepper">
+  <a href="#mod1" data-step="mod1"><span class="num">1</span>整理数据</a>
+  <a href="#mod2" data-step="mod2"><span class="num">2</span>清洗数据</a>
+  <a href="#mod3" data-step="mod3"><span class="num">3</span>划分数据集</a>
+  <a href="#mod4" data-step="mod4"><span class="num">4</span>数据增强</a>
+  <a href="#mod5" data-step="mod5"><span class="num">5</span>训练模型</a>
+  <a href="#mod6" data-step="mod6"><span class="num">6</span>评估模型</a>
+  <a href="#mod7" data-step="mod7"><span class="num">7</span>应用部署</a>
+  <a href="#mod8" data-step="mod8"><span class="num">8</span>项目档案</a>
+</nav>
+
+<main>
+
+<!-- ============ 步骤1 整理数据集 ============ -->
+<section class="mod" id="mod1">
+  <h3><span class="step-no"><small>步骤</small><b>1</b></span>整理图像数据集(ImageNet 格式) <span class="mod-tag">数据任务</span></h3>
+  <div class="taskbox">
+    任务:队友采集回来的昆虫“照片”都堆在待整理区(用图形示意,非真实照片)。请先点选一张照片,再点击正确的类别文件夹把它放进去。放错会有提示。全部归类正确后,数据集的类别统计会亮出“合格”标志。ImageNet 格式要求:同类图片放在以类别命名的文件夹里。
+  </div>
+  <h4 style="color:var(--muted);font-size:14px">📥 待整理区(点选照片 → 点文件夹)</h4>
+  <div class="photo-shelf" id="shelf"></div>
+  <div class="folders" id="folders"></div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="subcard">
+      <h4>类别数量统计(实时)</h4>
+      <div class="bars" id="classBars"></div>
+      <div class="statline">经验:各类数量要尽量<b>均衡</b>,数量太少的类别识别效果会差。</div>
+    </div>
+    <div class="subcard">
+      <h4>数据集文件夹结构预览</h4>
+      <div class="calc-panel" id="dsTree"></div>
+    </div>
+  </div>
+  <div class="btnrow">
+    <button id="sortHint1">提示1</button>
+    <button id="sortHint2">提示2</button>
+    <button class="ghost" id="sortReset">↺ 重新打乱</button>
+  </div>
+  <div class="feedback" id="sortFb"></div>
+  <div class="hintbox" id="sortHintBox"></div>
+</section>
+
+<!-- ============ 步骤2 数据清洗 ============ -->
+<section class="mod" id="mod2">
+  <h3><span class="step-no"><small>步骤</small><b>2</b></span>数据清洗:找出问题图片 <span class="mod-tag">即时反馈练习</span></h3>
+  <div class="taskbox">
+    任务:数据集质量直接影响模型性能!下面 12 张图片里混进了 4 张“问题图片”:<b>重复</b>的、<b>模糊</b>的、<b>过暗</b>的、<b>拍错主体</b>的。点击图片进行标记(再点一次取消),标记完 4 张后点“提交清洗结果”。
+  </div>
+  <div class="photo-shelf" id="cleanShelf" style="background:#fff"></div>
+  <div class="btnrow">
+    <button class="primary" id="cleanCheck">提交清洗结果</button>
+    <button id="cleanHint1">提示1</button>
+    <button id="cleanHint2">提示2</button>
+    <button class="ghost" id="cleanReset">↺ 重新开始</button>
+    <span class="statline">已标记 <b id="cleanCount">0</b>/4 张</span>
+  </div>
+  <div class="feedback" id="cleanFb"></div>
+  <div class="hintbox" id="cleanHintBox"></div>
+</section>
+
+<!-- ============ 步骤3 划分数据集 ============ -->
+<section class="mod" id="mod3">
+  <h3><span class="step-no"><small>步骤</small><b>3</b></span>划分训练集 / 验证集 / 测试集 <span class="mod-tag">原理可视化 · 即时练习</span></h3>
+  <div class="taskbox">
+    任务:BaseDT 划分数据集的默认比例是 训练集:测试集:验证集 = 7:1:2。拖动滑块改变训练集比例,观察 100 张图片如何被分走;想一想:训练集太少或验证集太少分别会出什么问题?最后完成小练习。
+  </div>
+  <div class="grid2">
+    <div class="subcard">
+      <h4>比例调节(共100张图)</h4>
+      <div class="slider-row"><label>训练集比例</label><input type="range" id="splitTrain" min="40" max="90" step="5" value="70"><output id="splitTrainO">70%</output></div>
+      <div class="slider-row"><label>测试集比例</label><input type="range" id="splitTest" min="5" max="30" step="5" value="10"><output id="splitTestO">10%</output></div>
+      <div class="statline">验证集比例 = 剩余 = <b id="splitValO">20%</b></div>
+      <div class="formula" id="splitFormula"></div>
+      <div class="statline" id="splitNote"></div>
+      <div class="quiz-mini">
+        <b>小练习:</b>200 张昆虫图,设 train_ratio=0.7,训练集有多少张?
+        <div class="btnrow">
+          <input type="number" id="splitQuizIn" class="knum" placeholder="?">
+          <button class="primary" id="splitQuizBtn">提交</button>
+          <button id="splitHint1">提示1</button>
+          <button id="splitHint2">提示2</button>
+        </div>
+        <div class="feedback" id="splitQuizFb"></div>
+        <div class="hintbox" id="splitHintBox"></div>
+      </div>
+    </div>
+    <div class="subcard">
+      <h4>划分可视化(■训练 ■验证 ■测试)</h4>
+      <div class="split-viz" id="splitViz"></div>
+      <div class="legend">
+        <span><i style="background:#15803d"></i>训练集:让模型学习</span>
+        <span><i style="background:#4338ca"></i>验证集:训练中检验效果</span>
+        <span><i style="background:#b45309"></i>测试集:最终考试</span>
+      </div>
+      <div class="statline">训练 <b id="cntTrain">70</b> 张 · 验证 <b id="cntVal">20</b> 张 · 测试 <b id="cntTest">10</b> 张</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 步骤4 数据增强 ============ -->
+<section class="mod" id="mod4">
+  <h3><span class="step-no"><small>步骤</small><b>4</b></span>数据增强预览 <span class="mod-tag">动态模拟 · 数据任务</span></h3>
+  <div class="taskbox">
+    任务:数据越丰富、越多样,模型表现越好。当图片不够时,可以对已有图片做翻转、旋转、裁剪、亮度变化来“变出”新样本(这些变化模拟了不同的拍摄角度和光线)。调节参数看实时预览,再点“随机生成4张增强样本”完成本步骤。
+  </div>
+  <div class="grid2-13">
+    <div class="subcard">
+      <h4>增强参数</h4>
+      <div class="btnrow"><label><input type="checkbox" id="augFlip"> 水平翻转</label></div>
+      <div class="slider-row"><label>旋转角度</label><input type="range" id="augRot" min="-45" max="45" step="5" value="0"><output id="augRotO">0°</output></div>
+      <div class="slider-row"><label>放大裁剪</label><input type="range" id="augZoom" min="100" max="160" step="5" value="100"><output id="augZoomO">1.00×</output></div>
+      <div class="slider-row"><label>亮度</label><input type="range" id="augBright" min="50" max="150" step="5" value="100"><output id="augBrightO">100%</output></div>
+      <div class="btnrow">
+        <button class="primary" id="augBatch">🎲 随机生成4张增强样本</button>
+        <button class="ghost" id="augReset">↺ 参数复位</button>
+      </div>
+      <div class="feedback" id="augFb"></div>
+      <div class="statline">思考:昆虫图片可以上下翻转吗?数字“6”的图片能翻转吗?——增强方式要符合真实场景。</div>
+    </div>
+    <div class="subcard">
+      <h4>预览(左:原图 右:增强后)</h4>
+      <div class="canvas-row">
+        <div class="canvas-box"><canvas id="augSrc" width="150" height="150"></canvas><div>原图 🐞</div></div>
+        <div class="canvas-box"><canvas id="augDst" width="150" height="150"></canvas><div>增强预览</div></div>
+      </div>
+      <div class="canvas-row" id="augBatchRow" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 步骤5 训练模型 ============ -->
+<section class="mod" id="mod5">
+  <h3><span class="step-no"><small>步骤</small><b>5</b></span>训练参数实验室(教学模拟) <span class="mod-tag">动态模拟 · 模型任务</span></h3>
+  <div class="taskbox">
+    任务:像在 EasyTrain / MMEdu 里一样设置超参数,然后“开始训练”。本页用纯网页模拟训练过程(规律真实:学习率过大会发散,轮次过多会过拟合)。观察训练/验证两条曲线,读懂末尾的诊断报告;目标:调出一组<b>验证准确率 ≥ 85%</b> 且不过拟合的参数!
+  </div>
+  <div class="grid2">
+    <div class="subcard">
+      <h4>超参数设置(model.train 之前)</h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+        <label>模型(backbone)
+          <select id="trModel" style="width:100%">
+            <option value="lenet">LeNet(轻巧入门)</option>
+            <option value="mobilenet" selected>MobileNet(移动端)</option>
+            <option value="resnet18">ResNet18(更强)</option>
+          </select>
+        </label>
+        <label>学习率 lr
+          <select id="trLr" style="width:100%">
+            <option value="0.0001">0.0001(很小)</option>
+            <option value="0.001" selected>0.001(常用)</option>
+            <option value="0.01">0.01(较大)</option>
+            <option value="0.1">0.1(过大,试试)</option>
+          </select>
+        </label>
+        <label>训练轮次 epochs
+          <select id="trEp" style="width:100%">
+            <option value="10">10</option>
+            <option value="30" selected>30</option>
+            <option value="60">60(很多)</option>
+          </select>
+        </label>
+        <label>批大小 batch_size
+          <select id="trBatch" style="width:100%">
+            <option value="8">8(曲线更抖)</option>
+            <option value="32" selected>32</option>
+          </select>
+        </label>
+      </div>
+      <div class="btnrow">
+        <button class="primary" id="trRun">▶ 开始训练</button>
+        <button id="trPause">⏸ 暂停</button>
+        <button id="trStep">⏭ 单步(1轮)</button>
+        <button class="ghost" id="trReset">↺ 重置</button>
+      </div>
+      <div class="statline">轮次 <b id="trEpNow">0</b> · 训练准确率 <b id="trAccT">—</b> · 验证准确率 <b id="trAccV">—</b> · 训练损失 <b id="trLossT">—</b></div>
+      <div class="feedback" id="trFb"></div>
+      <div class="calc-panel" id="trDiag">诊断报告将在训练结束后生成。</div>
+    </div>
+    <div class="subcard">
+      <h4>训练曲线(实线=训练集,虚线=验证集)</h4>
+      <div class="canvas-box"><canvas id="trAccCanvas" width="520" height="200"></canvas><div>准确率 Accuracy</div></div>
+      <div class="canvas-box" style="margin-top:8px"><canvas id="trLossCanvas" width="520" height="160"></canvas><div>损失 Loss</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 步骤6 评估模型 ============ -->
+<section class="mod" id="mod6">
+  <h3><span class="step-no"><small>步骤</small><b>6</b></span>评估模型:混淆矩阵侦查 <span class="mod-tag">数据/模型任务 · 即时练习</span></h3>
+  <div class="taskbox">
+    任务:混淆矩阵展示了验证集上“真实类别 × 预测类别”的数量:对角线是判对的,其他格子是判错的。<b>先完成步骤5的训练</b>,矩阵才会生成。点击任意格子查看该情况的样本分析;然后回答“侦查问题”。
+  </div>
+  <div class="grid2">
+    <div class="subcard">
+      <h4>混淆矩阵(每类验证图 20 张)</h4>
+      <div id="cmWrap"><div class="statline">(尚未训练——请先在步骤5完成一次不发散的训练)</div></div>
+      <div class="statline">行=真实类别,列=模型预测。颜色越深数量越多。</div>
+    </div>
+    <div class="subcard">
+      <h4>格子分析</h4>
+      <div class="calc-panel" id="cmDetail">点击左侧矩阵的格子查看分析。</div>
+      <div class="quiz-mini" id="cmQuizBox" style="display:none">
+        <b>侦查问题:</b>模型<b>最容易</b>把哪类认错?请直接点击矩阵中数量最大的“错误格子”(非对角线)。
+        <div class="btnrow"><button id="cmQuizStart" class="primary">开始侦查</button></div>
+        <div class="feedback" id="cmQuizFb"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 步骤7 应用与部署 ============ -->
+<section class="mod" id="mod7">
+  <h3><span class="step-no"><small>步骤</small><b>7</b></span>昆虫识别应用 &amp; 部署方案 <span class="mod-tag">动态模拟 · 即时练习</span></h3>
+  <div class="taskbox">
+    任务:模型转换成 ONNX 格式后,就能部署到实际场景(流程:摄像头拍照 → 模型推理 → 显示结果/联动硬件)。左边模拟“识别小应用”:选一张新图片看识别结果;右边完成部署方案选择练习。
+  </div>
+  <div class="grid2">
+    <div class="subcard">
+      <h4>🔍 识别小应用(模拟 Gradio 界面)</h4>
+      <div class="statline">点击选择一张“新拍的图片”:</div>
+      <div class="photo-shelf" id="appShelf" style="background:#fff"></div>
+      <div class="probbars" id="appProbs"></div>
+      <div class="feedback" id="appFb"></div>
+      <div class="statline" id="appNote">模型质量会影响识别把握:先在步骤5训练出好模型,这里的概率会更“自信”。</div>
+    </div>
+    <div class="subcard">
+      <h4>📦 部署方案选择练习</h4>
+      <div id="deployQuiz"></div>
+      <div class="statline">已完成 <b id="deployScore">0</b>/3 个场景</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 步骤8 项目档案 ============ -->
+<section class="mod" id="mod8">
+  <h3><span class="step-no"><small>步骤</small><b>8</b></span>项目实施记录与成果导出 <span class="mod-tag">成果输出</span></h3>
+  <div class="taskbox">
+    任务:参照教材表2.3.2“项目实施记录表”,把这次项目的关键信息填入档案并导出。自动记录已保存你每一步的操作;数据仅保存在本机浏览器。
+  </div>
+  <div class="progress-chips" id="progChips"></div>
+  <div class="grid2">
+    <div class="subcard">
+      <h4>自动项目日志</h4>
+      <div class="log-list" id="logList"><div>暂无记录,从步骤1开始你的项目吧!</div></div>
+    </div>
+    <div class="subcard">
+      <h4>项目实施记录表(自动+手动)</h4>
+      <div class="calc-panel" id="projSummaryAuto">尚无训练记录。完成步骤5后,这里自动填写模型与训练信息。</div>
+      <textarea id="summaryText" rows="5" style="width:100%;margin-top:8px" placeholder="补充记录:模型的实际应用场景(如校园农场监测)、模型的输入来源(摄像头)、输出效果、需要的硬件清单……"></textarea>
+      <div class="btnrow">
+        <button id="summarySave">💾 保存记录</button>
+        <button class="primary" id="exportJson">⬇ 导出JSON项目档案</button>
+        <button id="exportTxt">⬇ 导出项目报告(文本)</button>
+        <button class="danger" id="clearData">🗑 清除本机学习数据</button>
+      </div>
+      <div class="feedback" id="recFb"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div>第2单元 洞明世事:机器能识别 · 第3节 用深度学习实现图像分类(教材P65—78) · 昆虫识别项目工作台</div>
+  <div>本页面为教学模拟器,训练过程为教学模拟,结果仅用于学习;数据仅保存在本机浏览器。</div>
+</footer>
+
+<script>
+"use strict";
+/* ========================================================
+   第3节 用深度学习实现图像分类 · 昆虫识别项目工作台
+   ======================================================== */
+var PREFIX = "ai8x_u2l3_";
+function $(id){ return document.getElementById(id); }
+function fmt(x, n){ return Number(x).toFixed(n === undefined ? 2 : n); }
+function loadJSON(key, dft){
+  try{
+    var raw = localStorage.getItem(PREFIX + key);
+    return raw ? JSON.parse(raw) : dft;
+  }catch(e){ return dft; }
+}
+function saveJSON(key, val){
+  try{ localStorage.setItem(PREFIX + key, JSON.stringify(val)); }catch(e){}
+}
+var expLog = loadJSON("log", []);
+var progress = loadJSON("progress", {});
+var MODULE_NAMES = {
+  mod1:"步骤1 整理数据", mod2:"步骤2 清洗数据", mod3:"步骤3 划分数据集", mod4:"步骤4 数据增强",
+  mod5:"步骤5 训练模型", mod6:"步骤6 评估模型", mod7:"步骤7 应用部署"
+};
+function nowStr(){
+  var d = new Date();
+  function p(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+function addLog(mod, msg){
+  expLog.push({ t: nowStr(), mod: mod, msg: msg });
+  if(expLog.length > 250) expLog = expLog.slice(-250);
+  saveJSON("log", expLog);
+  renderLog();
+}
+function markDone(modId, detail){
+  progress[modId] = { done:true, detail:detail || "", t: nowStr() };
+  saveJSON("progress", progress);
+  renderChips();
+}
+function renderLog(){
+  var box = $("logList");
+  if(!expLog.length){ box.innerHTML = "<div>暂无记录,从步骤1开始你的项目吧!</div>"; return; }
+  var html = "";
+  for(var i = expLog.length - 1; i >= 0; i--){
+    var e = expLog[i];
+    html += "<div>[" + e.t + "] " + e.mod + " · " + e.msg + "</div>";
+  }
+  box.innerHTML = html;
+}
+function renderChips(){
+  var wrap = $("progChips"); wrap.innerHTML = "";
+  Object.keys(MODULE_NAMES).forEach(function(id){
+    var c = document.createElement("span");
+    var p = progress[id];
+    c.className = "chip" + (p && p.done ? " done" : "");
+    c.textContent = MODULE_NAMES[id] + (p && p.done ? " ✔" : " ・");
+    wrap.appendChild(c);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#stepper a"), function(a){
+    var sid = a.getAttribute("data-step");
+    if(progress[sid] && progress[sid].done) a.classList.add("done");
+    else a.classList.remove("done");
+  });
+}
+function showFb(id, cls, html){
+  var el = $(id);
+  el.className = "feedback show " + cls;
+  el.innerHTML = html;
+}
+function hideFb(id){ $(id).className = "feedback"; }
+function downloadFile(name, text, mime){
+  var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 300);
+}
+
+/* ========================================================
+   步骤1:整理数据集(点选归类)
+   ======================================================== */
+var CLASSES = ["butterfly", "bee", "ladybug", "ant"];
+var CLASS_CN = { butterfly:"蝴蝶", bee:"蜜蜂", ladybug:"瓢虫", ant:"蚂蚁" };
+var CLASS_EMOJI = { butterfly:"🦋", bee:"🐝", ladybug:"🐞", ant:"🐜" };
+var SORT_ITEMS = [];
+(function buildSortItems(){
+  var styles = ["", "transform:scaleX(-1)", "transform:rotate(15deg)", "transform:rotate(-12deg) scale(.9)"];
+  var n = 0;
+  CLASSES.forEach(function(cls, ci){
+    for(var i = 0; i < 3; i++){
+      SORT_ITEMS.push({
+        id: n, cls: cls,
+        fn: "IMG_" + (100 + ci * 10 + i) + ".jpg",
+        style: styles[(ci + i) % styles.length]
+      });
+      n++;
+    }
+  });
+})();
+var sortState = { placed:{}, sel:-1, wrong:0 };
+function shuffledSortIds(){
+  var ids = SORT_ITEMS.map(function(it){ return it.id; });
+  for(var i = ids.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = ids[i]; ids[i] = ids[j]; ids[j] = t;
+  }
+  return ids;
+}
+var sortOrder = shuffledSortIds();
+function renderSort(){
+  var shelf = $("shelf");
+  shelf.innerHTML = "";
+  var remain = 0;
+  sortOrder.forEach(function(id){
+    if(sortState.placed[id] !== undefined) return;
+    remain++;
+    var it = SORT_ITEMS[id];
+    var d = document.createElement("div");
+    d.className = "photo" + (sortState.sel === id ? " sel" : "");
+    d.innerHTML = "<span class='img' style='" + it.style + "'>" + CLASS_EMOJI[it.cls] + "</span><span class='fn'>" + it.fn + "</span>";
+    d.onclick = function(){
+      sortState.sel = (sortState.sel === id) ? -1 : id;
+      renderSort();
+    };
+    shelf.appendChild(d);
+  });
+  if(!remain){
+    var s = document.createElement("span");
+    s.className = "statline";
+    s.textContent = "待整理区已清空 ✔";
+    shelf.appendChild(s);
+  }
+  var foldersWrap = $("folders");
+  foldersWrap.innerHTML = "";
+  CLASSES.forEach(function(cls){
+    var f = document.createElement("div");
+    f.className = "folder";
+    var inside = "";
+    Object.keys(sortState.placed).forEach(function(pid){
+      if(sortState.placed[pid] === cls) inside += "<span>" + CLASS_EMOJI[SORT_ITEMS[pid].cls] + "</span>";
+    });
+    f.innerHTML = "<h5>📁 " + cls + " <span class='mono'>(" + CLASS_CN[cls] + ")</span></h5><div class='inbox'>" + inside + "</div>";
+    f.onclick = function(){
+      if(sortState.sel < 0){
+        showFb("sortFb", "info", "先在待整理区点选一张照片,再点击文件夹。");
+        return;
+      }
+      var it = SORT_ITEMS[sortState.sel];
+      if(it.cls === cls){
+        sortState.placed[sortState.sel] = cls;
+        sortState.sel = -1;
+        f.classList.add("flash-ok");
+        showFb("sortFb", "ok", "✔ 归类正确:" + it.fn + " 放入 " + cls + "/(" + CLASS_CN[cls] + ")文件夹。");
+        renderSort();
+        checkSortDone();
+      }else{
+        sortState.wrong++;
+        f.classList.add("flash-bad");
+        setTimeout(function(){ f.classList.remove("flash-bad"); }, 400);
+        showFb("sortFb", "bad", "✘ 放错了:这张图不是" + CLASS_CN[cls] + "。仔细看图形特征再试(放错会让模型“学坏”,这就是为什么要认真整理数据)。");
+        addLog("步骤1", "归类放错1次(" + it.fn + "→" + cls + ")");
+      }
+    };
+    foldersWrap.appendChild(f);
+  });
+  var bars = $("classBars");
+  bars.innerHTML = "";
+  CLASSES.forEach(function(cls){
+    var cnt = 0;
+    Object.keys(sortState.placed).forEach(function(pid){ if(sortState.placed[pid] === cls) cnt++; });
+    var row = document.createElement("div");
+    row.className = "brow";
+    row.innerHTML = "<span>" + CLASS_EMOJI[cls] + " " + CLASS_CN[cls] + "</span><div class='btrack'><i style='width:" + (cnt / 3 * 100) + "%'></i></div><output>" + cnt + "/3</output>";
+    bars.appendChild(row);
+  });
+  var tree = "insect_dataset/\n└─ images/\n";
+  CLASSES.forEach(function(cls, i){
+    var cnt = 0;
+    Object.keys(sortState.placed).forEach(function(pid){ if(sortState.placed[pid] === cls) cnt++; });
+    tree += (i === CLASSES.length - 1 ? "   └─ " : "   ├─ ") + cls + "/   (" + cnt + "张)\n";
+  });
+  tree += "└─ classes.txt  ← 逐行写类别名";
+  $("dsTree").textContent = tree;
+}
+function checkSortDone(){
+  if(Object.keys(sortState.placed).length === SORT_ITEMS.length){
+    showFb("sortFb", "ok", "🎉 步骤1完成!12张图片全部归类正确(误放 " + sortState.wrong + " 次)。这就是 ImageNet 格式的第一步:图片按类别放进以类别命名的文件夹,再配上 classes.txt。");
+    markDone("mod1", "12张归类完成,误放" + sortState.wrong + "次");
+    addLog("步骤1", "数据整理完成(误放" + sortState.wrong + "次)");
+  }
+}
+$("sortHint1").onclick = function(){
+  $("sortHintBox").className = "hintbox show";
+  $("sortHintBox").textContent = "提示1:先看翅膀——蝴蝶有大翅膀,蜜蜂有条纹带小翅,瓢虫是圆壳,蚂蚁细长无翅。";
+};
+$("sortHint2").onclick = function(){
+  $("sortHintBox").className = "hintbox show";
+  $("sortHintBox").textContent = "提示2:每类恰好3张。若某个文件夹已有3张,剩下的照片一定属于其他类别。";
+};
+$("sortReset").onclick = function(){
+  sortState = { placed:{}, sel:-1, wrong:0 };
+  sortOrder = shuffledSortIds();
+  hideFb("sortFb");
+  $("sortHintBox").className = "hintbox";
+  renderSort();
+};
+renderSort();
+
+/* ========================================================
+   步骤2:数据清洗
+   ======================================================== */
+var CLEAN_ITEMS = [
+  { emoji:"🦋", fn:"bf_001.jpg", cls:"正常", prob:null },
+  { emoji:"🐝", fn:"bee_014.jpg", cls:"过暗", prob:"dark", extra:"dark" },
+  { emoji:"🐞", fn:"lb_003.jpg", cls:"正常", prob:null },
+  { emoji:"🦋", fn:"IMG_0042.jpg", cls:"重复", prob:"dup", extra:"" },
+  { emoji:"🐜", fn:"ant_007.jpg", cls:"正常", prob:null },
+  { emoji:"🐝", fn:"bee_020.jpg", cls:"模糊", prob:"blur", extra:"blurred" },
+  { emoji:"🐞", fn:"lb_011.jpg", cls:"正常", prob:null },
+  { emoji:"🌸", fn:"flower_2.jpg", cls:"拍错主体", prob:"subject", extra:"" },
+  { emoji:"🦋", fn:"IMG_0042.jpg", cls:"重复", prob:"dup2", extra:"" },
+  { emoji:"🐜", fn:"ant_015.jpg", cls:"正常", prob:null },
+  { emoji:"🦋", fn:"bf_022.jpg", cls:"正常", prob:null },
+  { emoji:"🐞", fn:"lb_018.jpg", cls:"正常", prob:null }
+];
+var cleanState = { marked:{}, judged:false };
+function renderClean(){
+  var shelf = $("cleanShelf");
+  shelf.innerHTML = "";
+  CLEAN_ITEMS.forEach(function(it, i){
+    var d = document.createElement("div");
+    d.className = "photo " + (it.extra || "") + (cleanState.marked[i] ? " marked" : "");
+    d.innerHTML = "<span class='img'>" + it.emoji + "</span><span class='fn'>" + it.fn + "</span>";
+    d.onclick = function(){
+      if(cleanState.judged) return;
+      if(cleanState.marked[i]) delete cleanState.marked[i];
+      else cleanState.marked[i] = true;
+      $("cleanCount").textContent = Object.keys(cleanState.marked).length;
+      renderClean();
+    };
+    shelf.appendChild(d);
+  });
+}
+$("cleanCheck").onclick = function(){
+  var marked = Object.keys(cleanState.marked).map(Number);
+  if(marked.length !== 4){
+    showFb("cleanFb", "info", "问题图片一共有 4 张,你目前标记了 " + marked.length + " 张。数一数:重复算1张(两张同名图里标任意一张)、模糊1张、过暗1张、拍错主体1张。");
+    return;
+  }
+  // 正确集合:模糊(5)、过暗(1)、主体(7)、重复(3或8任一)
+  var right = 0, wrongPicks = [];
+  var pickedDup = false;
+  marked.forEach(function(i){
+    var p = CLEAN_ITEMS[i].prob;
+    if(p === "blur" || p === "dark" || p === "subject") right++;
+    else if(p === "dup" || p === "dup2"){
+      if(!pickedDup){ pickedDup = true; right++; }
+      else wrongPicks.push(i);
+    }
+    else wrongPicks.push(i);
+  });
+  var shelf = $("cleanShelf").children;
+  var dupSeen = false;
+  marked.forEach(function(i){
+    var p = CLEAN_ITEMS[i].prob;
+    var good = false;
+    if(p === "blur" || p === "dark" || p === "subject") good = true;
+    else if(p === "dup" || p === "dup2"){ if(!dupSeen){ dupSeen = true; good = true; } }
+    shelf[i].classList.add(good ? "hit" : "miss");
+  });
+  if(right === 4 && wrongPicks.length === 0){
+    cleanState.judged = true;
+    showFb("cleanFb", "ok", "🧹 清洗完成!4张问题图片全部找对:<br>· <b>bee_020.jpg</b> 模糊(拍摄抖动)→ 删除或重拍<br>· <b>bee_014.jpg</b> 过暗(逆光)→ 删除或调亮后保留<br>· <b>flower_2.jpg</b> 拍错主体(是花不是昆虫)→ 移出数据集<br>· <b>IMG_0042.jpg</b> 出现两次(重复)→ 删除其中一张,避免模型“背题”。");
+    markDone("mod2", "清洗4/4张问题图片");
+    addLog("步骤2", "数据清洗完成:找出全部4张问题图片");
+  }else{
+    showFb("cleanFb", "bad", "找对了 " + right + "/4 张,还有误标或漏标(绿框=标对,红框=标错)。可点击已标记的图取消,重新检查后再提交。");
+    addLog("步骤2", "清洗判分:" + right + "/4");
+  }
+};
+$("cleanHint1").onclick = function(){
+  $("cleanHintBox").className = "hintbox show";
+  $("cleanHintBox").textContent = "提示1:逐张检查四个问题:①有没有两张一模一样(连文件名都相同)?②哪张糊了?③哪张黑乎乎?④哪张根本不是昆虫?";
+};
+$("cleanHint2").onclick = function(){
+  $("cleanHintBox").className = "hintbox show";
+  $("cleanHintBox").textContent = "提示2:注意文件名 IMG_0042.jpg 出现了两次;还有一张“图片”的主体是花朵🌸。";
+};
+$("cleanReset").onclick = function(){
+  cleanState = { marked:{}, judged:false };
+  $("cleanCount").textContent = "0";
+  hideFb("cleanFb");
+  $("cleanHintBox").className = "hintbox";
+  renderClean();
+};
+renderClean();
+
+/* ========================================================
+   步骤3:划分数据集
+   ======================================================== */
+function splitUpdate(){
+  var tr = +$("splitTrain").value;
+  var te = +$("splitTest").value;
+  if(tr + te > 95){ te = 95 - tr; $("splitTest").value = te; }
+  var va = 100 - tr - te;
+  $("splitTrainO").textContent = tr + "%";
+  $("splitTestO").textContent = te + "%";
+  $("splitValO").textContent = va + "%";
+  $("splitFormula").textContent = "make_dataset(..., train_ratio=" + (tr / 100) + ", test_ratio=" + (te / 100) + ", val_ratio=" + (va / 100) + ")";
+  var viz = $("splitViz");
+  viz.innerHTML = "";
+  for(var i = 0; i < 100; i++){
+    var el = document.createElement("i");
+    if(i < tr) el.style.background = "#15803d";
+    else if(i < tr + va) el.style.background = "#4338ca";
+    else el.style.background = "#b45309";
+    viz.appendChild(el);
+  }
+  $("cntTrain").textContent = tr;
+  $("cntVal").textContent = va;
+  $("cntTest").textContent = te;
+  var note = "";
+  if(tr < 55) note = "⚠ 训练集太少:模型“见识”不足,容易欠拟合。";
+  else if(va < 10) note = "⚠ 验证集太少:训练时看不准模型的真实水平。";
+  else if(tr >= 65 && tr <= 85) note = "👍 这是常见的合理比例(教材默认 7:1:2)。";
+  else note = "可以试试,注意观察各集合的作用是否还能保证。";
+  $("splitNote").textContent = note;
+}
+["splitTrain","splitTest"].forEach(function(id){ $(id).addEventListener("input", splitUpdate); });
+$("splitQuizBtn").onclick = function(){
+  var v = parseInt($("splitQuizIn").value, 10);
+  if(isNaN(v)){ showFb("splitQuizFb", "info", "先填一个数字。"); return; }
+  if(v === 140){
+    showFb("splitQuizFb", "ok", "✔ 正确!200 × 0.7 = 140 张进训练集。剩下的按 test_ratio 和 val_ratio 分给测试集与验证集。");
+    markDone("mod3", "划分练习通过(140)");
+    addLog("步骤3", "划分小练习答对(140张)");
+  }else{
+    showFb("splitQuizFb", "bad", "✘ 你答的是 " + v + "。训练集张数 = 总张数 × train_ratio,再算一次。");
+    addLog("步骤3", "划分小练习答错:" + v);
+  }
+};
+$("splitHint1").onclick = function(){
+  $("splitHintBox").className = "hintbox show";
+  $("splitHintBox").textContent = "提示1:train_ratio=0.7 表示 70% 的图片作为训练集。";
+};
+$("splitHint2").onclick = function(){
+  $("splitHintBox").className = "hintbox show";
+  $("splitHintBox").textContent = "提示2:200 × 0.7 = ?";
+};
+splitUpdate();
+
+/* ========================================================
+   步骤4:数据增强
+   ======================================================== */
+function drawLadybug(ctx, size){
+  var c = size / 2;
+  ctx.clearRect(0, 0, size, size);
+  ctx.fillStyle = "#f0fdf4";
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "#4ade80";
+  ctx.beginPath();
+  ctx.ellipse(c, size * 0.86, size * 0.44, size * 0.13, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#dc2626";
+  ctx.beginPath();
+  ctx.ellipse(c, c + size * 0.04, size * 0.3, size * 0.34, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#1c1917";
+  ctx.beginPath();
+  ctx.arc(c, c - size * 0.3, size * 0.13, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#1c1917"; ctx.lineWidth = Math.max(1.5, size * 0.02);
+  ctx.beginPath();
+  ctx.moveTo(c, c - size * 0.28); ctx.lineTo(c, c + size * 0.38);
+  ctx.stroke();
+  var spots = [[-0.14, -0.1], [0.14, -0.1], [-0.17, 0.12], [0.17, 0.12], [-0.08, 0.26], [0.08, 0.26]];
+  spots.forEach(function(s){
+    ctx.beginPath();
+    ctx.arc(c + s[0] * size, c + size * 0.04 + s[1] * size, size * 0.045, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.beginPath();
+  ctx.moveTo(c - size * 0.06, c - size * 0.4); ctx.lineTo(c - size * 0.12, c - size * 0.48);
+  ctx.moveTo(c + size * 0.06, c - size * 0.4); ctx.lineTo(c + size * 0.12, c - size * 0.48);
+  ctx.stroke();
+}
+function renderAug(dstCanvas, flip, rotDeg, zoomPct, brightPct){
+  var ctx = dstCanvas.getContext("2d");
+  var S = dstCanvas.width;
+  ctx.save();
+  ctx.clearRect(0, 0, S, S);
+  ctx.filter = "brightness(" + brightPct + "%)";
+  ctx.translate(S / 2, S / 2);
+  if(flip) ctx.scale(-1, 1);
+  ctx.rotate(rotDeg * Math.PI / 180);
+  var z = zoomPct / 100;
+  ctx.scale(z, z);
+  ctx.drawImage($("augSrc"), -S / 2, -S / 2, S, S);
+  ctx.restore();
+}
+function augUpdate(){
+  var flip = $("augFlip").checked;
+  var rot = +$("augRot").value;
+  var zoom = +$("augZoom").value;
+  var bright = +$("augBright").value;
+  $("augRotO").textContent = rot + "°";
+  $("augZoomO").textContent = fmt(zoom / 100, 2) + "×";
+  $("augBrightO").textContent = bright + "%";
+  renderAug($("augDst"), flip, rot, zoom, bright);
+}
+["augRot","augZoom","augBright"].forEach(function(id){ $(id).addEventListener("input", augUpdate); });
+$("augFlip").addEventListener("change", augUpdate);
+$("augBatch").onclick = function(){
+  var row = $("augBatchRow");
+  row.innerHTML = "";
+  var descs = [];
+  for(var i = 0; i < 4; i++){
+    var box = document.createElement("div");
+    box.className = "canvas-box";
+    var cv = document.createElement("canvas");
+    cv.width = 100; cv.height = 100;
+    var flip = Math.random() < 0.5;
+    var rot = Math.round((Math.random() * 60 - 30) / 5) * 5;
+    var zoom = 100 + Math.round(Math.random() * 10) * 5;
+    var bright = 70 + Math.round(Math.random() * 12) * 5;
+    box.appendChild(cv);
+    var cap = document.createElement("div");
+    cap.textContent = (flip ? "翻转 " : "") + rot + "° " + fmt(zoom / 100, 1) + "× " + bright + "%";
+    cap.style.fontSize = "11px";
+    box.appendChild(cap);
+    row.appendChild(box);
+    renderAug(cv, flip, rot, zoom, bright);
+    descs.push(cap.textContent);
+  }
+  showFb("augFb", "ok", "🎲 已生成4张增强样本(参数见每张下方)。1张原图“变”出了多张不同角度、光线的训练图——这就是数据增强让数据更丰富、多样的原理。");
+  markDone("mod4", "生成4张增强样本");
+  addLog("步骤4", "生成增强样本:" + descs.join(" | "));
+};
+$("augReset").onclick = function(){
+  $("augFlip").checked = false;
+  $("augRot").value = 0; $("augZoom").value = 100; $("augBright").value = 100;
+  augUpdate();
+  hideFb("augFb");
+};
+drawLadybug($("augSrc").getContext("2d"), 150);
+augUpdate();
+
+/* ========================================================
+   步骤5:训练参数实验室(教学模拟)
+   ======================================================== */
+var MODEL_INFO = {
+  lenet:    { name:"LeNet",     cap:0.84 },
+  mobilenet:{ name:"MobileNet", cap:0.90 },
+  resnet18: { name:"ResNet18",  cap:0.94 }
+};
+var tr = {
+  epoch:0, maxEp:30, timer:null,
+  accT:[], accV:[], lossT:[], lossV:[],
+  diverged:false, finished:false
+};
+var trainResult = null;   // 供步骤6、7使用
+function trParams(){
+  return {
+    model: $("trModel").value,
+    lr: parseFloat($("trLr").value),
+    epochs: parseInt($("trEp").value, 10),
+    batch: parseInt($("trBatch").value, 10)
+  };
+}
+function trReset(){
+  if(tr.timer){ clearInterval(tr.timer); tr.timer = null; }
+  var q = trParams();
+  tr.epoch = 0; tr.maxEp = q.epochs;
+  tr.accT = []; tr.accV = []; tr.lossT = []; tr.lossV = [];
+  tr.diverged = false; tr.finished = false;
+  $("trEpNow").textContent = "0";
+  $("trAccT").textContent = "—"; $("trAccV").textContent = "—"; $("trLossT").textContent = "—";
+  $("trDiag").textContent = "诊断报告将在训练结束后生成。";
+  hideFb("trFb");
+  drawTrCharts();
+}
+function trEpochSim(){
+  var q = trParams();
+  var e = tr.epoch + 1;
+  var info = MODEL_INFO[q.model];
+  var noise = (q.batch === 8 ? 0.04 : 0.015);
+  function nz(k){ return (Math.random() * 2 - 1) * noise * (k || 1); }
+  var aT, aV, lT, lV;
+  if(q.lr >= 0.1){
+    // 学习率过大:发散
+    aT = 0.25 + Math.random() * 0.15;
+    aV = 0.25 + Math.random() * 0.12;
+    lT = 1.4 * Math.exp(e * 0.18) * (0.8 + Math.random() * 0.5);
+    lV = lT * (1 + Math.random() * 0.3);
+    if(lT > 30) tr.diverged = true;
+  }else{
+    var tau, capAdj = info.cap, oT = 18;
+    if(q.lr <= 0.0001){ tau = 48; oT = 999; }
+    else if(q.lr <= 0.001){ tau = 8; oT = 20; }
+    else { tau = 4.5; capAdj = info.cap - 0.03; oT = 14; }
+    var base = capAdj * (1 - Math.exp(-e / tau)) + 0.25 * Math.exp(-e / tau);
+    aT = Math.min(0.99, base + (e > oT ? (e - oT) * 0.003 : 0) + nz());
+    var gap = 0.02 + Math.max(0, (e - oT) * 0.005);
+    aV = Math.max(0.2, Math.min(0.98, base - gap + nz(1.4)));
+    lT = Math.max(0.05, 1.5 * Math.exp(-e / tau) + 0.08 + nz(2));
+    lV = Math.max(0.08, lT + gap * 1.6 + nz(2));
+  }
+  tr.accT.push(aT); tr.accV.push(aV);
+  tr.lossT.push(lT); tr.lossV.push(lV);
+  tr.epoch = e;
+}
+function drawSeries(cvId, seriesList, yMax, yIsAcc){
+  var cv = $(cvId), ctx = cv.getContext("2d");
+  var W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#fffdf8"; ctx.fillRect(0, 0, W, H);
+  var padL = 38, padR = 10, padT = 10, padB = 22;
+  ctx.strokeStyle = "#e0dbd0";
+  ctx.strokeRect(padL, padT, W - padL - padR, H - padT - padB);
+  ctx.fillStyle = "#78716c"; ctx.font = "10px monospace";
+  for(var g = 0; g <= 2; g++){
+    var yy = padT + g / 2 * (H - padT - padB);
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+    ctx.fillText(fmt(yMax * (1 - g / 2), 1), 6, yy + 4);
+  }
+  ctx.fillText("轮次→", W - 48, H - 6);
+  function px(i){ return padL + i / Math.max(1, tr.maxEp - 1) * (W - padL - padR); }
+  function py(v){ return padT + (1 - Math.min(v, yMax) / yMax) * (H - padT - padB); }
+  seriesList.forEach(function(sp){
+    if(!sp.data.length) return;
+    ctx.strokeStyle = sp.color;
+    ctx.lineWidth = 2;
+    ctx.setLineDash(sp.dash ? [6, 4] : []);
+    ctx.beginPath();
+    for(var i = 0; i < sp.data.length; i++){
+      if(i === 0) ctx.moveTo(px(i), py(sp.data[i]));
+      else ctx.lineTo(px(i), py(sp.data[i]));
+    }
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  if(yIsAcc){
+    ctx.strokeStyle = "rgba(220,38,38,.5)";
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, py(0.85)); ctx.lineTo(W - padR, py(0.85)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(220,38,38,.8)";
+    ctx.fillText("目标0.85", W - 68, py(0.85) - 4);
+  }
+}
+function drawTrCharts(){
+  drawSeries("trAccCanvas", [
+    { data: tr.accT, color:"#15803d" },
+    { data: tr.accV, color:"#4338ca", dash:true }
+  ], 1.0, true);
+  var lmax = 2;
+  if(tr.lossT.length) lmax = Math.max(2, Math.min(30, Math.max.apply(null, tr.lossT)));
+  drawSeries("trLossCanvas", [
+    { data: tr.lossT, color:"#b45309" },
+    { data: tr.lossV, color:"#dc2626", dash:true }
+  ], lmax, false);
+}
+function trUpdateStat(){
+  $("trEpNow").textContent = tr.epoch + "/" + tr.maxEp;
+  if(tr.accT.length){
+    $("trAccT").textContent = fmt(tr.accT[tr.accT.length - 1] * 100, 1) + "%";
+    $("trAccV").textContent = fmt(tr.accV[tr.accV.length - 1] * 100, 1) + "%";
+    $("trLossT").textContent = fmt(tr.lossT[tr.lossT.length - 1], 3);
+  }
+}
+function trFinish(){
+  if(tr.timer){ clearInterval(tr.timer); tr.timer = null; }
+  tr.finished = true;
+  var q = trParams();
+  var info = MODEL_INFO[q.model];
+  var lastT = tr.accT[tr.accT.length - 1] || 0;
+  var lastV = tr.accV[tr.accV.length - 1] || 0;
+  var gap = lastT - lastV;
+  var diag, cls;
+  if(tr.diverged){
+    diag = "诊断:训练发散 ✘\n损失越来越大,准确率在低位乱跳。\n原因:学习率 " + q.lr + " 过大,每步更新“跨”得太远。\n对策:把学习率调小(如0.001)再训练。";
+    cls = "bad";
+  }else if(lastT < 0.6){
+    diag = "诊断:欠拟合 ⚠\n训练准确率只有 " + fmt(lastT * 100, 1) + "%,模型还没学会。\n原因:学习率过小(" + q.lr + ")或轮次太少(" + q.epochs + ")。\n对策:增大学习率或增加训练轮次。";
+    cls = "bad";
+  }else if(gap > 0.12){
+    diag = "诊断:过拟合 ⚠\n训练准确率 " + fmt(lastT * 100, 1) + "% 很高,但验证准确率只有 " + fmt(lastV * 100, 1) + "%(差距 " + fmt(gap * 100, 1) + "%)。\n模型把训练题“背”下来了,遇到新图就不行。\n对策:减少轮次、增加数据量或数据增强。";
+    cls = "bad";
+  }else if(lastV >= 0.85){
+    diag = "诊断:拟合良好 ✔ 且达标!\n" + info.name + " 验证准确率 " + fmt(lastV * 100, 1) + "% ≥ 85%,训练/验证差距 " + fmt(gap * 100, 1) + "% 在正常范围。\n这组超参数可以写进项目报告了!";
+    cls = "ok";
+  }else{
+    diag = "诊断:基本正常,但验证准确率 " + fmt(lastV * 100, 1) + "% 还没达到 85%。\n对策:换更强的模型(如ResNet18)、适当增加轮次,或改善数据质量。";
+    cls = "info";
+  }
+  $("trDiag").textContent = diag;
+  if(!tr.diverged){
+    trainResult = {
+      model: info.name, lr: q.lr, epochs: q.epochs, batch: q.batch,
+      accT: lastT, accV: lastV, gap: gap
+    };
+    genConfusion();
+    renderProjAuto();
+  }
+  var passed = (!tr.diverged && lastV >= 0.85 && gap <= 0.12);
+  showFb("trFb", cls, passed ?
+    "🎉 达成目标!验证准确率 " + fmt(lastV * 100, 1) + "%。请到步骤6查看混淆矩阵。" :
+    (tr.diverged ? "训练失败(发散)。调整参数后点“重置”→“开始训练”重试。" : "本次训练结束(验证准确率 " + fmt(lastV * 100, 1) + "%)。看诊断报告,调参后可重试;也可以先去步骤6看看混淆矩阵。"));
+  if(passed) markDone("mod5", info.name + " valAcc=" + fmt(lastV * 100, 1) + "%");
+  addLog("步骤5", "训练结束:" + info.name + " lr=" + q.lr + " epochs=" + q.epochs + " batch=" + q.batch +
+    (tr.diverged ? " → 发散" : " → 训练" + fmt(lastT * 100, 1) + "% / 验证" + fmt(lastV * 100, 1) + "%"));
+}
+function trTick(){
+  if(tr.epoch >= tr.maxEp || tr.diverged){ trFinish(); return; }
+  trEpochSim();
+  trUpdateStat();
+  drawTrCharts();
+  if(tr.epoch >= tr.maxEp || tr.diverged) trFinish();
+}
+$("trRun").onclick = function(){
+  if(tr.timer) return;
+  if(tr.finished || tr.epoch >= tr.maxEp) trReset();
+  var q = trParams();
+  tr.maxEp = q.epochs;
+  addLog("步骤5", "开始训练:" + MODEL_INFO[q.model].name + " lr=" + q.lr + " epochs=" + q.epochs + " batch=" + q.batch);
+  tr.timer = setInterval(trTick, 130);
+};
+$("trPause").onclick = function(){
+  if(tr.timer){ clearInterval(tr.timer); tr.timer = null; addLog("步骤5", "暂停于第" + tr.epoch + "轮"); }
+};
+$("trStep").onclick = function(){
+  if(!tr.finished && !tr.diverged) trTick();
+};
+$("trReset").onclick = trReset;
+["trModel","trLr","trEp","trBatch"].forEach(function(id){
+  $(id).addEventListener("change", trReset);
+});
+trReset();
+
+/* ========================================================
+   步骤6:混淆矩阵
+   ======================================================== */
+var APP_CLASSES = ["蝴蝶", "蜜蜂", "瓢虫", "蚂蚁"];
+var APP_EMOJI = ["🦋", "🐝", "🐞", "🐜"];
+var CONF_REASON = {
+  "0-1":"蝴蝶被认成蜜蜂:两者都有翅膀,黄褐色蝴蝶在光线差时纹理像蜜蜂条纹。",
+  "1-0":"蜜蜂被认成蝴蝶:蜜蜂展翅悬停的照片轮廓与小型蝴蝶相似。",
+  "2-3":"瓢虫被认成蚂蚁:远景小圆点,斑点看不清时和黑色蚂蚁难区分。",
+  "3-2":"蚂蚁被认成瓢虫:蚂蚁蜷缩成团时轮廓接近圆形。",
+  "0-2":"蝴蝶被认成瓢虫:收拢翅膀停在叶面的红褐色蝴蝶像大瓢虫。",
+  "1-3":"蜜蜂被认成蚂蚁:逆光剪影里蜜蜂的分节身体像蚂蚁。"
+};
+var cm = null;           // 4×4 数量
+var cmQuizOn = false;
+function genConfusion(){
+  if(!trainResult) return;
+  var acc = trainResult.accV;
+  cm = [];
+  for(var i = 0; i < 4; i++){
+    var rowAcc = Math.max(0.3, Math.min(0.99, acc + (Math.sin(i * 2.7) * 0.05)));
+    var right = Math.round(20 * rowAcc);
+    var wrong = 20 - right;
+    var row = [0, 0, 0, 0];
+    row[i] = right;
+    // 按“易混对”分配错误
+    var prefs = [[1, 2, 3], [0, 3, 2], [3, 0, 1], [2, 1, 0]][i];
+    row[prefs[0]] += Math.ceil(wrong * 0.6);
+    row[prefs[1]] += Math.floor(wrong * 0.3);
+    row[prefs[2]] += wrong - Math.ceil(wrong * 0.6) - Math.floor(wrong * 0.3);
+    cm.push(row);
+  }
+  renderCM();
+  $("cmQuizBox").style.display = "block";
+}
+function renderCM(){
+  var wrap = $("cmWrap");
+  var html = "<table class='cm'><tr><th>真实＼预测</th>";
+  for(var j = 0; j < 4; j++) html += "<th>" + APP_EMOJI[j] + APP_CLASSES[j] + "</th>";
+  html += "</tr>";
+  for(var i = 0; i < 4; i++){
+    html += "<tr><th>" + APP_EMOJI[i] + APP_CLASSES[i] + "</th>";
+    for(var j2 = 0; j2 < 4; j2++){
+      var v = cm[i][j2];
+      var bg;
+      if(i === j2){
+        var t = v / 20;
+        bg = "rgba(22,163,74," + (0.15 + t * 0.55) + ")";
+      }else{
+        bg = v === 0 ? "#fff" : "rgba(220,38,38," + (0.12 + Math.min(1, v / 8) * 0.5) + ")";
+      }
+      html += "<td><button data-r='" + i + "' data-c='" + j2 + "' style='background:" + bg + "'>" + v + "</button></td>";
+    }
+    html += "</tr>";
+  }
+  html += "</table>";
+  wrap.innerHTML = html;
+  Array.prototype.forEach.call(wrap.querySelectorAll("button"), function(btn){
+    btn.onclick = function(){
+      var r = +btn.getAttribute("data-r"), c = +btn.getAttribute("data-c");
+      cmCellClick(r, c);
+    };
+  });
+}
+function cmCellClick(r, c){
+  var v = cm[r][c];
+  if(cmQuizOn){
+    var best = -1, br = 0, bc = 0;
+    for(var i = 0; i < 4; i++){
+      for(var j = 0; j < 4; j++){
+        if(i !== j && cm[i][j] > best){ best = cm[i][j]; br = i; bc = j; }
+      }
+    }
+    if(r !== c && cm[r][c] === best){
+      cmQuizOn = false;
+      showFb("cmQuizFb", "ok", "🕵 侦查成功!最大的错误是把「" + APP_CLASSES[br] + "」认成「" + APP_CLASSES[bc] + "」,共 " + best + " 张。" + (CONF_REASON[br + "-" + bc] || "两类外形在某些角度确实相似。") + " 改进方向:多采集这两类易混角度的图片。");
+      markDone("mod6", "混淆矩阵侦查成功:" + APP_CLASSES[br] + "→" + APP_CLASSES[bc]);
+      addLog("步骤6", "找出最大混淆:" + APP_CLASSES[br] + "→" + APP_CLASSES[bc] + "(" + best + "张)");
+    }else{
+      showFb("cmQuizFb", "bad", "这个格子是 " + (r === c ? "对角线(判对的格子),要找的是判错的格子。" : "错误格子,但数量 " + v + " 还不是最大的。") + " 提示:红色越深数量越多。");
+      addLog("步骤6", "侦查点错格子[" + APP_CLASSES[r] + "," + APP_CLASSES[c] + "]");
+    }
+    return;
+  }
+  var txt;
+  if(r === c){
+    txt = "✔ 判对样本\n真实=" + APP_CLASSES[r] + ",预测=" + APP_CLASSES[c] + ",共 " + v + " 张。\n对角线数字越大,该类识别越好。\n本类准确率 = " + v + "/20 = " + fmt(v / 20 * 100, 0) + "%";
+  }else{
+    var reason = CONF_REASON[r + "-" + c] || (APP_CLASSES[r] + "与" + APP_CLASSES[c] + "在某些拍摄角度、光线下外形相似。");
+    txt = "✘ 判错样本\n把「" + APP_CLASSES[r] + "」" + APP_EMOJI[r] + " 认成了「" + APP_CLASSES[c] + "」" + APP_EMOJI[c] + ",共 " + v + " 张。\n" + (v > 0 ? "原因分析:" + reason + "\n改进:补充这类易混场景的训练图片,或做针对性数据增强。" : "没有出现这种错误,很好!");
+  }
+  $("cmDetail").textContent = txt;
+}
+$("cmQuizStart").onclick = function(){
+  cmQuizOn = true;
+  hideFb("cmQuizFb");
+  $("cmDetail").textContent = "侦查模式:请点击矩阵中数量最大的“错误格子”(非对角线)。";
+};
+
+/* ========================================================
+   步骤7:识别应用 + 部署方案
+   ======================================================== */
+var TEST_IMAGES = [
+  { emoji:"🦋", fn:"new_01.jpg", desc:"清晰蝴蝶", base:[0.88, 0.05, 0.04, 0.03] },
+  { emoji:"🐝", fn:"new_02.jpg", desc:"逆光蜜蜂", base:[0.10, 0.72, 0.06, 0.12] },
+  { emoji:"🐞", fn:"new_03.jpg", desc:"叶上瓢虫", base:[0.04, 0.05, 0.86, 0.05] },
+  { emoji:"🐜", fn:"new_04.jpg", desc:"搬家蚂蚁", base:[0.03, 0.07, 0.06, 0.84] },
+  { emoji:"🦋", fn:"new_05.jpg", desc:"夜间飞蛾?", base:[0.46, 0.30, 0.10, 0.14] },
+  { emoji:"🐞", fn:"new_06.jpg", desc:"远景小虫", base:[0.08, 0.10, 0.47, 0.35] }
+];
+var appTried = false;
+function renderAppShelf(){
+  var shelf = $("appShelf");
+  shelf.innerHTML = "";
+  TEST_IMAGES.forEach(function(img, i){
+    var d = document.createElement("div");
+    d.className = "photo";
+    d.innerHTML = "<span class='img'>" + img.emoji + "</span><span class='fn'>" + img.desc + "</span>";
+    d.onclick = function(){
+      Array.prototype.forEach.call(shelf.children, function(c){ c.classList.remove("sel"); });
+      d.classList.add("sel");
+      appInfer(i);
+    };
+    shelf.appendChild(d);
+  });
+}
+function appInfer(i){
+  var img = TEST_IMAGES[i];
+  var q = trainResult ? Math.max(0.3, Math.min(1, (trainResult.accV - 0.25) / 0.7)) : 0.15;
+  var probs = img.base.map(function(b){ return b * q + 0.25 * (1 - q); });
+  var s = probs.reduce(function(a, b){ return a + b; }, 0);
+  probs = probs.map(function(p){ return p / s; });
+  var wrap = $("appProbs");
+  wrap.innerHTML = "";
+  APP_CLASSES.forEach(function(name, k){
+    var row = document.createElement("div");
+    row.className = "probbar";
+    row.innerHTML = "<span>" + APP_EMOJI[k] + " " + name + "</span><div class='bar'><i style='width:" + (probs[k] * 100) + "%'></i></div><output>" + fmt(probs[k] * 100, 1) + "%</output>";
+    wrap.appendChild(row);
+  });
+  var best = probs.indexOf(Math.max.apply(null, probs));
+  var conf = probs[best];
+  var msg = "识别结果:<b>" + APP_EMOJI[best] + " " + APP_CLASSES[best] + "</b>(" + fmt(conf * 100, 1) + "%)。";
+  if(!trainResult) msg += " ⚠ 当前没有训练好的模型,概率接近“瞎猜”——先完成步骤5!";
+  else if(conf < 0.5) msg += " 概率不高,模型也“拿不准”——这种易混图片(如飞蛾像蝴蝶)要靠更多数据解决。";
+  showFb("appFb", trainResult ? (conf >= 0.5 ? "ok" : "info") : "info", msg);
+  appTried = true;
+  addLog("步骤7", "推理:" + img.desc + " → " + APP_CLASSES[best] + "(" + fmt(conf * 100, 1) + "%)");
+  checkMod7Done();
+}
+var DEPLOY_Q = [
+  {
+    scene:"场景1:把昆虫识别模型装到校园农场的行空板(算力弱的边缘设备,常离线)上,应选哪套方案?",
+    opts:["联网调用云端超大模型", "MobileNet 模型 + 转换成 ONNX 后本地推理", "直接在行空板上训练 ResNet152"],
+    ans:1,
+    why:"MobileNet 就是为移动/边缘设备设计的轻量模型;转成 ONNX 后可用 ONNX Runtime/XEduHub 在本地推理,不依赖网络。"
+  },
+  {
+    scene:"场景2:想快速做一个“上传图片→显示识别结果”的网页演示给全班看,最合适的工具是?",
+    opts:["Gradio 搭建交互界面", "重新编写一个操作系统", "只用打印语句输出结果"],
+    ans:0,
+    why:"Gradio 是快速设计和部署机器学习模型交互界面的开源库,几行代码就能做出上传图片、显示结果的网页应用。"
+  },
+  {
+    scene:"场景3:参加比赛追求最高识别准确率,机房里有带 GPU 的服务器,应优先选哪种骨干网络?",
+    opts:["LeNet", "MobileNet", "ResNet50"],
+    ans:2,
+    why:"ResNet 系列层数更深、能力更强,在算力充足时通常准确率更高;LeNet 适合简单灰度图,MobileNet 主打轻量。"
+  }
+];
+var deployDone = {};
+function renderDeploy(){
+  var wrap = $("deployQuiz");
+  DEPLOY_Q.forEach(function(item, qi){
+    var box = document.createElement("div");
+    box.className = "quiz-mini";
+    var opts = item.opts.map(function(o, oi){
+      return "<button data-q='" + qi + "' data-o='" + oi + "'>" + "ABC"[oi] + ". " + o + "</button>";
+    }).join("");
+    box.innerHTML = "<b>" + item.scene + "</b><div class='opts'>" + opts + "</div><div class='feedback' id='dq_" + qi + "'></div>";
+    wrap.appendChild(box);
+  });
+  wrap.addEventListener("click", function(ev){
+    var t = ev.target;
+    if(t.tagName !== "BUTTON") return;
+    var qi = +t.getAttribute("data-q"), oi = +t.getAttribute("data-o");
+    var item = DEPLOY_Q[qi];
+    if(oi === item.ans){
+      Array.prototype.forEach.call(t.parentElement.children, function(b){ b.classList.remove("wrong"); });
+      t.classList.add("right");
+      showFb("dq_" + qi, "ok", "✔ 正确!" + item.why);
+      if(!deployDone[qi]){
+        deployDone[qi] = true;
+        $("deployScore").textContent = Object.keys(deployDone).length;
+        addLog("步骤7", "部署场景" + (qi + 1) + "选择正确");
+        checkMod7Done();
+      }
+    }else{
+      t.classList.add("wrong");
+      showFb("dq_" + qi, "bad", "✘ 再想想。关键词:边缘设备要“轻”,快速演示要“简单”,追求精度要“深”。可换选项重试。");
+    }
+  });
+}
+function checkMod7Done(){
+  if(appTried && Object.keys(deployDone).length === DEPLOY_Q.length){
+    if(!(progress.mod7 && progress.mod7.done)){
+      markDone("mod7", "完成识别体验+3个部署场景");
+      addLog("步骤7", "应用与部署全部完成");
+    }
+  }
+}
+renderAppShelf();
+renderDeploy();
+
+/* ========================================================
+   步骤8:项目档案
+   ======================================================== */
+function renderProjAuto(){
+  if(!trainResult){
+    $("projSummaryAuto").textContent = "尚无训练记录。完成步骤5后,这里自动填写模型与训练信息。";
+    return;
+  }
+  $("projSummaryAuto").textContent =
+    "—— 项目实施记录(自动) ——\n" +
+    "使用的模型:" + trainResult.model + "\n" +
+    "训练轮次:" + trainResult.epochs + " · 学习率:" + trainResult.lr + " · 批大小:" + trainResult.batch + "\n" +
+    "训练准确率:" + fmt(trainResult.accT * 100, 1) + "% · 验证准确率:" + fmt(trainResult.accV * 100, 1) + "%\n" +
+    "模型格式流转:PTH →(convert)→ ONNX →(XEduHub/ONNX Runtime)→ 部署";
+}
+$("summaryText").value = loadJSON("summary", "");
+$("summarySave").onclick = function(){
+  saveJSON("summary", $("summaryText").value);
+  showFb("recFb", "ok", "项目记录已保存到本机浏览器(localStorage)。");
+  addLog("档案", "保存项目补充记录(" + $("summaryText").value.length + "字)");
+};
+function buildReport(){
+  return {
+    unit:"第2单元 洞明世事:机器能识别",
+    lesson:"第3节 用深度学习实现图像分类(教材P65—78)",
+    exportTime: nowStr(),
+    trainResult: trainResult,
+    moduleProgress: progress,
+    projectLog: expLog,
+    extraNotes: $("summaryText").value
+  };
+}
+$("exportJson").onclick = function(){
+  downloadFile("第3节_昆虫识别项目档案.json", JSON.stringify(buildReport(), null, 2), "application/json");
+  showFb("recFb", "ok", "JSON 项目档案已导出(浏览器下载)。");
+  addLog("档案", "导出JSON项目档案");
+};
+$("exportTxt").onclick = function(){
+  var r = buildReport();
+  var lines = ["===== " + r.unit + " =====", r.lesson, "导出时间:" + r.exportTime, "", "--- 项目实施记录表 ---"];
+  if(trainResult){
+    lines.push("使用的模型:" + trainResult.model,
+      "训练轮次:" + trainResult.epochs + " 学习率:" + trainResult.lr + " 批大小:" + trainResult.batch,
+      "验证准确率:" + fmt(trainResult.accV * 100, 1) + "%");
+  }else{
+    lines.push("(未完成训练)");
+  }
+  lines.push("", "--- 步骤完成情况 ---");
+  Object.keys(MODULE_NAMES).forEach(function(id){
+    var p = progress[id];
+    lines.push(MODULE_NAMES[id] + ":" + (p && p.done ? "已完成(" + p.detail + ")" : "未完成"));
+  });
+  lines.push("", "--- 项目日志 ---");
+  expLog.forEach(function(e){ lines.push("[" + e.t + "] " + e.mod + " · " + e.msg); });
+  lines.push("", "--- 补充记录 ---", $("summaryText").value || "(未填写)");
+  downloadFile("第3节_昆虫识别项目报告.txt", lines.join("\n"), "text/plain;charset=utf-8");
+  showFb("recFb", "ok", "文本项目报告已导出。");
+  addLog("档案", "导出文本项目报告");
+};
+$("clearData").onclick = function(){
+  var keys = [];
+  for(var i = 0; i < localStorage.length; i++){
+    var k = localStorage.key(i);
+    if(k && k.indexOf(PREFIX) === 0) keys.push(k);
+  }
+  keys.forEach(function(k){ localStorage.removeItem(k); });
+  expLog = []; progress = {};
+  $("summaryText").value = "";
+  renderLog(); renderChips();
+  showFb("recFb", "info", "已清除本机保存的本节全部学习数据(共 " + keys.length + " 项)。");
+};
+renderLog();
+renderChips();
+renderProjAuto();
+</script>
+</body>
+</html>

@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第3单元·第2节 图像生成模型 | 噪声实验室</title>
+<style>
+:root{
+  --bg:#0d1220;
+  --bg-2:#141b2e;
+  --panel:#1a2338;
+  --panel-2:#212c46;
+  --line:#2e3b5e;
+  --ink:#dce6f7;
+  --ink-soft:#8fa0c2;
+  --cyan:#37c8dd;
+  --cyan-deep:#1793a8;
+  --violet:#8f7bf0;
+  --amber:#f0b03e;
+  --green:#4ecb8d;
+  --red:#f0616d;
+  --radius:14px;
+  --shadow:0 6px 20px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(143,123,240,.14) 0, transparent 40%),
+    radial-gradient(circle at 10% 85%, rgba(55,200,221,.10) 0, transparent 40%),
+    var(--bg);
+  color:var(--ink);
+  line-height:1.7;
+  padding-bottom:50px;
+}
+header.top{
+  background:linear-gradient(105deg,#101a33,#1b2a52 60%,#233a6b);
+  border-bottom:2px solid var(--cyan-deep);
+  padding:20px 28px 16px;
+  position:relative;overflow:hidden;
+}
+header.top::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.10) 1px, transparent 1px);
+  background-size:14px 14px;opacity:.35;
+}
+.crumbs{font-size:14px;color:#aebde0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;position:relative}
+.crumbs a{color:var(--cyan);font-weight:700;text-decoration:none;border:1px solid var(--cyan-deep);padding:3px 12px;border-radius:99px}
+.crumbs a:hover{background:rgba(55,200,221,.15)}
+header.top h1{font-size:29px;margin-top:8px;letter-spacing:2px;color:#fff;position:relative}
+header.top h1 .lab{color:var(--cyan)}
+header.top .sub{font-size:14.5px;color:#aebde0;margin-top:4px;position:relative}
+.notice{
+  max-width:1240px;margin:16px auto 0;padding:12px 20px;
+  background:rgba(240,176,62,.10);border:1.5px dashed var(--amber);border-radius:var(--radius);
+  color:#f5cd85;font-weight:600;font-size:14.5px;display:flex;gap:10px;align-items:center;
+}
+main{max-width:1240px;margin:0 auto;padding:8px 20px}
+nav.modnav{
+  display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;
+  position:sticky;top:0;z-index:30;background:rgba(13,18,32,.94);
+  padding:10px 4px;border-bottom:1px solid var(--line);backdrop-filter:blur(5px);
+}
+nav.modnav a{
+  text-decoration:none;color:var(--cyan);background:var(--panel);
+  border:1px solid var(--line);border-radius:8px;padding:5px 13px;
+  font-size:13.5px;font-weight:600;transition:.15s;
+}
+nav.modnav a:hover{border-color:var(--cyan);background:var(--panel-2)}
+section.mod{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);margin:22px 0;padding:22px 24px;position:relative;
+}
+section.mod::before{
+  content:attr(data-lab);position:absolute;top:-11px;left:18px;
+  background:var(--bg);border:1px solid var(--cyan-deep);color:var(--cyan);
+  font-size:12px;font-weight:800;padding:1px 12px;border-radius:99px;letter-spacing:2px;
+}
+section.mod h2{font-size:20px;color:#fff;display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+section.mod h2 .no{
+  background:linear-gradient(135deg,var(--cyan-deep),var(--violet));color:#fff;
+  border-radius:9px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:none;
+}
+.taskbar{
+  background:var(--bg-2);border:1px solid var(--line);border-left:4px solid var(--cyan);
+  border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink-soft);margin:10px 0 14px;
+}
+.taskbar b{color:var(--cyan)}
+.btn{
+  display:inline-block;border:none;cursor:pointer;font-size:14px;font-weight:700;
+  padding:8px 17px;border-radius:9px;background:var(--cyan-deep);color:#fff;
+  transition:.15s;margin:3px 4px 3px 0;font-family:inherit;
+}
+.btn:hover{background:var(--cyan);color:#06222a}
+.btn.ghost{background:transparent;color:var(--cyan);border:1.5px solid var(--cyan-deep)}
+.btn.ghost:hover{background:rgba(55,200,221,.12);color:var(--cyan)}
+.btn.violet{background:#6a55d4}
+.btn.violet:hover{background:var(--violet);color:#fff}
+.btn.green{background:#2f9e69}
+.btn.green:hover{background:var(--green);color:#03301c}
+.btn.gray{background:#3a4562}
+.btn.gray:hover{background:#4a577a;color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{padding:4px 12px;font-size:12.5px}
+.feedback{border-radius:10px;padding:10px 14px;margin-top:12px;font-size:14px;display:none}
+.feedback.show{display:block;animation:pop .25s}
+.feedback.ok{background:rgba(78,203,141,.12);color:var(--green);border:1px solid rgba(78,203,141,.5)}
+.feedback.bad{background:rgba(240,97,109,.12);color:var(--red);border:1px solid rgba(240,97,109,.5)}
+.feedback.info{background:rgba(55,200,221,.10);color:var(--cyan);border:1px solid rgba(55,200,221,.45)}
+@keyframes pop{from{transform:scale(.98);opacity:.4}to{transform:scale(1);opacity:1}}
+.hintbox{margin-top:10px;font-size:13.5px}
+.hintbox .hint-item{
+  background:rgba(240,176,62,.10);border:1px solid rgba(240,176,62,.5);border-radius:10px;
+  padding:8px 12px;margin-top:6px;color:#f5cd85;display:none;
+}
+.hintbox .hint-item.show{display:block}
+.pill{display:inline-block;border-radius:99px;padding:2px 11px;font-size:12px;font-weight:800}
+.pill.score{background:rgba(143,123,240,.2);color:var(--violet);border:1px solid rgba(143,123,240,.5)}
+canvas.exp{background:#0a0f1c;border:1px solid var(--line);border-radius:10px;display:block;max-width:100%}
+.ctrl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:14px}
+.ctrl-row label{color:var(--ink-soft)}
+input[type=range]{accent-color:var(--cyan);width:220px;vertical-align:middle}
+select.sel{
+  padding:6px 10px;border-radius:8px;border:1px solid var(--line);font-family:inherit;
+  font-size:13.5px;background:var(--bg-2);color:var(--ink);
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.readout{
+  font-family:Consolas,Menlo,monospace;font-size:13px;color:var(--cyan);
+  background:var(--bg-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:8px;
+}
+/* 判别vs生成 */
+.vs-head{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:760px){.vs-head{grid-template-columns:1fr}}
+.vs-card{border-radius:12px;padding:12px 14px;font-size:13.5px;border:1px solid var(--line)}
+.vs-card.d{background:rgba(55,200,221,.07)}
+.vs-card.g{background:rgba(143,123,240,.09)}
+.vs-card b{font-size:15px}
+.vs-card.d b{color:var(--cyan)}
+.vs-card.g b{color:var(--violet)}
+.vs-pool{display:flex;flex-wrap:wrap;gap:8px;min-height:46px;padding:10px;border:2px dashed var(--line);border-radius:12px;background:var(--bg-2)}
+.vs-chip{
+  background:var(--panel-2);border:1.5px solid var(--line);color:var(--ink);
+  border-radius:99px;padding:5px 14px;font-size:13.5px;cursor:pointer;user-select:none;font-weight:600;
+}
+.vs-chip.sel{border-color:var(--amber);color:var(--amber)}
+.vs-bins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:760px){.vs-bins{grid-template-columns:1fr}}
+.vs-bin{border-radius:12px;min-height:110px;padding:10px;border:2px solid var(--line)}
+.vs-bin h4{text-align:center;margin-bottom:8px;font-size:14.5px}
+.vs-bin[data-bin=discri]{background:rgba(55,200,221,.06)}
+.vs-bin[data-bin=discri] h4{color:var(--cyan)}
+.vs-bin[data-bin=gen]{background:rgba(143,123,240,.07)}
+.vs-bin[data-bin=gen] h4{color:var(--violet)}
+.vs-bin .drop{display:flex;flex-direction:column;gap:6px;min-height:60px}
+.vs-chip.right{border-color:var(--green);color:var(--green)}
+.vs-chip.wrong{border-color:var(--red);color:var(--red)}
+/* GAN */
+.gan-panel{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start}
+@media(max-width:820px){.gan-panel{grid-template-columns:1fr}}
+.gan-stats{display:flex;flex-direction:column;gap:10px}
+.stat-box{background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.stat-box .nm{color:var(--ink-soft);font-size:12.5px}
+.stat-box .val{font-size:22px;font-weight:800}
+.stat-box.g .val{color:var(--violet)}
+.stat-box.d .val{color:var(--cyan)}
+.stat-box.a .val{color:var(--amber)}
+.meter{height:10px;background:#0a0f1c;border-radius:99px;overflow:hidden;margin-top:6px;border:1px solid var(--line)}
+.meter i{display:block;height:100%;border-radius:99px}
+/* 评价 */
+.eva-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.eva-grid{grid-template-columns:1fr}}
+.eva-card{background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.eva-card h4{font-size:14.5px;color:#fff;margin-bottom:8px}
+.eva-card canvas{border-radius:8px;border:1px solid var(--line);background:#0a0f1c;width:100%}
+.eva-row{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--ink-soft)}
+.eva-row .stars{display:flex;gap:3px}
+.eva-row .star{cursor:pointer;font-size:18px;color:#3a4562;user-select:none}
+.eva-row .star.on{color:var(--amber)}
+.rec-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.rec-table th,.rec-table td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.rec-table th{background:var(--bg-2);color:var(--cyan)}
+textarea.big{
+  width:100%;min-height:88px;border:1px solid var(--line);border-radius:10px;padding:10px;
+  font-family:inherit;font-size:14px;background:var(--bg-2);color:var(--ink);
+}
+textarea.big:focus{outline:1.5px solid var(--cyan-deep)}
+.q-card{background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-top:10px}
+.q-card p.qtext{font-size:14.5px;font-weight:600;margin-bottom:8px;color:#fff}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{
+  border:1.5px solid var(--line);background:var(--panel-2);border-radius:10px;padding:8px 12px;
+  cursor:pointer;font-size:13.5px;transition:.12s;text-align:left;color:var(--ink);font-family:inherit;
+}
+.opt:hover{border-color:var(--cyan)}
+.opt.right{border-color:var(--green);color:var(--green)}
+.opt.wrong{border-color:var(--red);color:var(--red)}
+.opt:disabled{cursor:default}
+.expl{display:none;margin-top:9px;background:rgba(55,200,221,.08);border:1px solid rgba(55,200,221,.4);border-radius:10px;padding:9px 12px;font-size:13.5px;color:var(--cyan)}
+.expl.show{display:block}
+footer.foot{
+  max-width:1240px;margin:34px auto 0;padding:18px 24px;font-size:12.5px;color:var(--ink-soft);
+  border-top:1px solid var(--line);text-align:center;
+}
+.mini-note{font-size:12.5px;color:var(--ink-soft)}
+.step-tag{
+  display:inline-block;background:var(--bg-2);border:1px solid var(--line);border-radius:8px;
+  padding:2px 10px;font-family:Consolas,monospace;font-size:13px;color:var(--amber);
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="crumbs">
+    <a href="./index.html">← 返回目录</a>
+    <span>《信息科技》八年级下册</span><span>|</span>
+    <span>第3单元 妙笔生花:机器能创作</span><span>|</span>
+    <span>第2节 图像生成模型</span><span>|</span>
+    <span>教材 P93—100</span>
+  </div>
+  <h1>🧪 <span class="lab">噪声实验室</span>:机器怎样“画”出图像</h1>
+  <div class="sub">先破坏,再重建——在加噪与去噪之间,理解扩散模型;在博弈对抗之中,认识生成对抗网络(GAN)</div>
+</header>
+
+<div class="notice">
+  <span style="font-size:20px">⚠️</span>
+  <span>本页全部实验为<b>教学模拟</b>(内置图案 + 数学插值),并非真实扩散模型训练。AI 生成内容可能虚构,使用时须<b>核验事实、尊重版权、保护隐私</b>。</span>
+</div>
+
+<main>
+<nav class="modnav">
+  <a href="#m1">① 判别 vs 生成</a>
+  <a href="#m2">② 墨水扩散台</a>
+  <a href="#m3">③ 正向加噪仪</a>
+  <a href="#m4">④ 反向去噪机</a>
+  <a href="#m5">⑤ 参数观测站</a>
+  <a href="#m6">⑥ GAN 博弈场</a>
+  <a href="#m7">⑦ 结果评价室</a>
+  <a href="#m8">⑧ 实验记录导出</a>
+</nav>
+
+<!-- ① 判别 vs 生成 -->
+<section class="mod" id="m1" data-lab="LAB·01 概念区">
+  <h2><span class="no">①</span>判别模型 vs 生成模型 <span class="pill score" id="vs-pill">未完成</span></h2>
+  <div class="taskbar"><b>任务:</b>分类模型(判别)回答“这张图<b>是什么</b>”,方向是 图像→标签;生成模型回答“<b>画一张</b>这样的图”,方向是 规律→新图像,两者方向相反。把下面 6 个任务卡片分到正确的一边(点选卡片→点目标区),然后“批改”。</div>
+  <div class="vs-head">
+    <div class="vs-card d"><b>🔍 判别(分类)模型</b><br>输入图像 → 输出类别标签。例:看一张图,判断是不是猫。学习的是“分类边界”。</div>
+    <div class="vs-card g"><b>🎨 生成模型</b><br>学习数据分布规律 → 从分布中抽取样本,生成新图像。例:画一张世界上不存在的猫。</div>
+  </div>
+  <div class="vs-pool" id="vs-pool"></div>
+  <div class="vs-bins">
+    <div class="vs-bin" data-bin="discri"><h4>🔍 属于判别模型的任务</h4><div class="drop"></div></div>
+    <div class="vs-bin" data-bin="gen"><h4>🎨 属于生成模型的任务</h4><div class="drop"></div></div>
+  </div>
+  <div style="margin-top:12px">
+    <button class="btn" id="vs-check">批改</button>
+    <button class="btn ghost" id="vs-hint">需要提示</button>
+    <button class="btn gray" id="vs-reset">重做</button>
+  </div>
+  <div class="feedback" id="vs-fb"></div>
+  <div class="hintbox" id="vs-hints">
+    <div class="hint-item">提示1:问自己——这个任务的<b>输出</b>是“一个判断/标签”,还是“一张新的图像”?</div>
+    <div class="hint-item">提示2:“判断真假”“识别数字”“区分种类”都是判别;“画出”“生成”“创作”都是生成。GAN 里的判别器做判别,生成器做生成。</div>
+  </div>
+</section>
+
+<!-- ② 墨水扩散 -->
+<section class="mod" id="m2" data-lab="LAB·02 类比区">
+  <h2><span class="no">②</span>墨水扩散类比台 <span class="pill score" id="ink-pill">未运行</span></h2>
+  <div class="taskbar"><b>任务:</b>扩散模型的名字来自热力学:蓝墨水滴入水中,分子从高浓度向低浓度移动,最终<b>均匀分布</b>——终态简单易描述,初态千姿百态。运行动画观察这一过程;想一想:如果每一步都可逆、步子足够小,能否从均匀状态<b>倒推</b>出墨水最初的样子?观察后回答下方问题。</div>
+  <canvas class="exp" id="ink-cv" width="880" height="300"></canvas>
+  <div class="ctrl-row">
+    <button class="btn green" id="ink-run">▶ 运行</button>
+    <button class="btn gray" id="ink-pause" disabled>⏸ 暂停</button>
+    <button class="btn ghost" id="ink-step">⏭ 单步</button>
+    <button class="btn gray" id="ink-reset">⟲ 重置</button>
+    <span class="step-tag" id="ink-t">t = 0</span>
+    <span class="mini-note" id="ink-state">状态:墨水刚滴入(初态复杂)</span>
+  </div>
+  <div class="q-card">
+    <p class="qtext">观察后判断:为什么扩散模型选择“把图像变成纯噪声”作为桥梁?</p>
+    <div class="opts">
+      <button type="button" class="opt" data-ink="0">因为噪声图像更好看</button>
+      <button type="button" class="opt" data-ink="1">因为“均匀的随机状态”像扩散终态一样简单、易于描述,而清晰图像像墨水初态一样复杂;从简单状态一步步逆推,就能得到复杂的图像</button>
+      <button type="button" class="opt" data-ink="2">因为加噪声可以让文件变小,节省存储空间</button>
+    </div>
+    <div class="expl" id="ink-expl">💡 正确!墨水的均匀分布状态简单易描述,入水初态复杂难刻画。扩散模型正是受此启发:纯噪声(简单)↔ 清晰图像(复杂),只要每一步足够小且可学习,就能从噪声逆向重建图像。</div>
+  </div>
+  <div class="feedback" id="ink-fb"></div>
+</section>
+
+<!-- ③ 正向加噪 -->
+<section class="mod" id="m3" data-lab="LAB·03 正向过程">
+  <h2><span class="no">③</span>正向加噪实验仪 <span class="pill score" id="fwd-pill">未实验</span></h2>
+  <div class="taskbar"><b>任务:</b>正向过程:真实图像 x<sub>0</sub> 逐步混入噪声,得到 x<sub>1</sub>,x<sub>2</sub>,…,直到第 T 步变成纯噪声 x<sub>T</sub>(教材图3.2.4)。选择一个内置图案,<b>拖动滑块</b>改变加噪步数 t,观察图像变化和每步噪声强度;注意:越往后,加的噪声越多。完成观察后点“记录本次实验”。</div>
+  <div class="grid2">
+    <div>
+      <div class="ctrl-row" style="margin-top:0">
+        <label>内置图案:</label>
+        <select class="sel" id="fwd-src">
+          <option value="digit">手写数字“3”(28×28)</option>
+          <option value="batik">蜡染纹样(旋涡花)</option>
+          <option value="wave">苗绣几何纹</option>
+        </select>
+      </div>
+      <canvas class="exp" id="fwd-cv" width="420" height="420" style="margin-top:10px"></canvas>
+    </div>
+    <div>
+      <div class="ctrl-row" style="margin-top:0">
+        <label>加噪步数 t:</label>
+        <input type="range" id="fwd-t" min="0" max="500" value="0" step="1">
+        <span class="step-tag" id="fwd-tlab">t = 0 / 500</span>
+      </div>
+      <div class="readout" id="fwd-read">当前噪声混合比例 α(t):0% | 本步新增噪声强度 β(t):0.000</div>
+      <canvas class="exp" id="fwd-curve" width="440" height="180" style="margin-top:10px"></canvas>
+      <p class="mini-note" style="margin-top:6px">曲线:横轴为步数 t,纵轴为每一步加入的噪声强度 β(t)。前期加得少,后期为了让图像有显著变化,噪声越加越多(教材 P96)。</p>
+      <div class="ctrl-row">
+        <button class="btn green" id="fwd-run">▶ 自动播放</button>
+        <button class="btn gray" id="fwd-pause" disabled>⏸ 暂停</button>
+        <button class="btn ghost" id="fwd-step">⏭ 单步 +25</button>
+        <button class="btn gray" id="fwd-reset">⟲ 回到 x₀</button>
+        <button class="btn violet" id="fwd-rec">📌 记录本次实验</button>
+      </div>
+      <div class="feedback" id="fwd-fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ④ 反向去噪 -->
+<section class="mod" id="m4" data-lab="LAB·04 反向过程">
+  <h2><span class="no">④</span>反向去噪生成机 <span class="pill score" id="rev-pill">未生成</span></h2>
+  <div class="taskbar"><b>任务:</b>训练好的神经网络能预测“第 t 步加入的噪声”,于是可以从纯噪声 x<sub>T</sub> 出发,一步步<b>去除噪声</b>,最终“长”出一张新图像(教材图3.2.7)。点“抽取新噪声”换一张起始噪声,再运行观察生成过程。<br><span class="mini-note">※ 教学模拟:页面用“按时间步插值 + 逐步衰减噪声”演示去噪的视觉过程,真实模型是由神经网络逐步预测并减去噪声。</span></div>
+  <div class="grid2">
+    <div>
+      <canvas class="exp" id="rev-cv" width="420" height="420"></canvas>
+      <div class="ctrl-row">
+        <button class="btn violet" id="rev-seed">🎲 抽取新噪声 x_T</button>
+        <label>目标图案:</label>
+        <select class="sel" id="rev-target">
+          <option value="digit">手写数字“3”</option>
+          <option value="batik">蜡染纹样</option>
+          <option value="wave">苗绣几何纹</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <div class="ctrl-row" style="margin-top:0">
+        <button class="btn green" id="rev-run">▶ 运行(去噪)</button>
+        <button class="btn gray" id="rev-pause" disabled>⏸ 暂停</button>
+        <button class="btn ghost" id="rev-step">⏭ 单步 −25</button>
+        <button class="btn gray" id="rev-reset">⟲ 重置为纯噪声</button>
+      </div>
+      <div class="readout" id="rev-read">当前时间步:t = 500(纯噪声)</div>
+      <div class="q-card">
+        <p class="qtext">思考题:生成的图像是把训练集里的图“复制”出来吗?</p>
+        <div class="opts">
+          <button type="button" class="opt" data-rev="0">是,模型把训练图像存起来,原样输出</button>
+          <button type="button" class="opt" data-rev="1">不是,模型学到的是数据集的特征分布规律,从不同起始噪声出发会生成特征相似但全新的图像</button>
+        </div>
+        <div class="expl" id="rev-expl">💡 正确!教材 P97:训练后的扩散模型学到的是<b>特征分布规律</b>,不是记住图像再复制,因此能生成与数据集特征相似的全新图像。你可多次“抽取新噪声”,观察每次生成细节的差异。</div>
+      </div>
+      <div class="feedback" id="rev-fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑤ 参数观测站 -->
+<section class="mod" id="m5" data-lab="LAB·05 参数区">
+  <h2><span class="no">⑤</span>步数与噪声参数观测站 <span class="pill score" id="par-pill">未完成</span></h2>
+  <div class="taskbar"><b>任务:</b>总步数 T 是预先定义的(可设 100、500、1000 等,教材 P95)。切换不同的 T 和噪声计划,对比“同样走到 40% 进度”时图像的状态与算力开销,再完成两道检测题。</div>
+  <div class="grid2">
+    <div>
+      <div class="ctrl-row" style="margin-top:0">
+        <label>总步数 T:</label>
+        <select class="sel" id="par-T">
+          <option value="100">T = 100(粗糙)</option>
+          <option value="500" selected>T = 500(常用)</option>
+          <option value="1000">T = 1000(精细)</option>
+        </select>
+        <label>噪声计划:</label>
+        <select class="sel" id="par-sch">
+          <option value="linear">线性(匀速加噪)</option>
+          <option value="quad" selected>渐强(先少后多)</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <label>过程进度:</label>
+        <input type="range" id="par-p" min="0" max="100" value="40">
+        <span class="step-tag" id="par-plab">40%</span>
+      </div>
+      <canvas class="exp" id="par-cv" width="440" height="230" style="margin-top:10px"></canvas>
+      <div class="readout" id="par-read"></div>
+    </div>
+    <div>
+      <div class="q-card" style="margin-top:0">
+        <p class="qtext">1. 把 T 从 500 提高到 1000,最主要的代价是?</p>
+        <div class="opts">
+          <button type="button" class="opt" data-par="q1-0">图像会变成彩色</button>
+          <button type="button" class="opt" data-par="q1-1">每次生成要走更多步,消耗的算力更多</button>
+          <button type="button" class="opt" data-par="q1-2">模型会忘记学过的规律</button>
+        </div>
+        <div class="expl" id="par-expl1">💡 正确!T 值越大,正向/反向要走的步数越多,消耗算力越多;好处是每步变化更平滑。教材 P95:“T 值越大,消耗的算力越多。”</div>
+      </div>
+      <div class="q-card">
+        <p class="qtext">2. 正向加噪时,为什么后期每步加的噪声要越来越多?</p>
+        <div class="opts">
+          <button type="button" class="opt" data-par="q2-0">因为后期图像已经很模糊,只加一点点噪声几乎看不出变化,要让每步都有显著变化就得多加</button>
+          <button type="button" class="opt" data-par="q2-1">因为计算机后期运算速度更快</button>
+          <button type="button" class="opt" data-par="q2-2">随便定的,加多少都一样</button>
+        </div>
+        <div class="expl" id="par-expl2">💡 正确!开始时清晰的原图稍加噪声就明显;越往后图像越模糊,需要更强的噪声才能产生显著变化(教材 P96)。</div>
+      </div>
+      <div class="feedback" id="par-fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑥ GAN 博弈场 -->
+<section class="mod" id="m6" data-lab="LAB·06 对抗区">
+  <h2><span class="no">⑥</span>生成对抗网络(GAN)博弈场 <span class="pill score" id="gan-pill">未开局</span></h2>
+  <div class="taskbar"><b>任务:</b>GAN 由<b>生成器 G</b>(尽量以假乱真)和<b>判别器 D</b>(尽量分清真假)组成,两者相互对抗、共同进步(教材 P97 拓展阅读)。你来当训练师:每一回合选择训练哪一方,目标是让 <b>G 的能力 ≥ 85</b> 且 <b>D 的判断准确率接近 50%</b>(说明 D 已无法分辨真假)。注意:两边能力差距太大,训练会“失衡”!</div>
+  <div class="gan-panel">
+    <div class="gan-stats">
+      <div class="stat-box g"><span class="nm">🎨 生成器 G 能力</span><div class="val" id="gan-g">20</div><div class="meter"><i id="gan-gbar" style="background:linear-gradient(90deg,#6a55d4,#8f7bf0);width:20%"></i></div></div>
+      <div class="stat-box d"><span class="nm">🔍 判别器 D 能力</span><div class="val" id="gan-d">30</div><div class="meter"><i id="gan-dbar" style="background:linear-gradient(90deg,#1793a8,#37c8dd);width:30%"></i></div></div>
+      <div class="stat-box a"><span class="nm">⚖️ D 的判断准确率(50% = 无法分辨)</span><div class="val" id="gan-acc">—</div></div>
+      <div class="stat-box"><span class="nm">回合</span><div class="val" id="gan-round" style="color:#fff">0</div></div>
+      <div>
+        <button class="btn violet" id="gan-trainG">🎨 本回合训练生成器</button>
+        <button class="btn" id="gan-trainD">🔍 本回合训练判别器</button>
+        <button class="btn gray" id="gan-restart">⟲ 重新开局</button>
+      </div>
+    </div>
+    <div>
+      <canvas class="exp" id="gan-cv" width="640" height="300"></canvas>
+      <p class="mini-note" style="margin-top:6px">曲线:紫色 = 生成器能力,青色 = 判别器能力,金色虚线 = D 的判断准确率(右轴,50% 为“真假难辨”线)。</p>
+      <div class="feedback" id="gan-fb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑦ 结果评价室 -->
+<section class="mod" id="m7" data-lab="LAB·07 评价区">
+  <h2><span class="no">⑦</span>生成结果评价室 <span class="pill score" id="eva-pill">未评价</span></h2>
+  <div class="taskbar"><b>任务:</b>教材实验活动要求从<b>特征一致性、清晰度、多样性</b>等角度评价生成图像(P100)。下面是同一个“数字扩散模型”三次模拟生成的成组结果,请为每组在三个维度打 1~5 星,然后与参考评价对比,看你的“鉴赏眼光”准不准。</div>
+  <div class="eva-grid" id="eva-grid"></div>
+  <div style="margin-top:12px">
+    <button class="btn" id="eva-check">与参考评价对比</button>
+    <button class="btn gray" id="eva-reset">重新打分</button>
+  </div>
+  <div class="feedback" id="eva-fb"></div>
+</section>
+
+<!-- ⑧ 实验记录导出 -->
+<section class="mod" id="m8" data-lab="LAB·08 档案区">
+  <h2><span class="no">⑧</span>实验记录与学习小结</h2>
+  <div class="taskbar"><b>任务:</b>整理你的实验档案:回顾各实验完成情况,写下实验结论(必填),导出 JSON 或文本报告。数据仅保存在<b>本机浏览器</b>。</div>
+  <table class="rec-table" id="rec-table">
+    <thead><tr><th style="width:150px">实验模块</th><th>完成情况</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p style="margin-top:12px;font-weight:700;color:var(--cyan)">实验结论(用自己的话说明“扩散模型如何生成图像”,必填):</p>
+  <textarea class="big" id="sum-gain" placeholder="例:扩散模型先把图像一步步加噪变成纯噪声(正向),再训练神经网络预测每步的噪声,生成时从纯噪声一步步去噪(反向),就能得到全新的图像……"></textarea>
+  <p style="margin-top:10px;font-weight:700;color:var(--cyan)">我的疑问:</p>
+  <textarea class="big" id="sum-q" style="min-height:56px" placeholder="例:怎样才能让扩散模型生成“指定的数字”而不是随机数字?"></textarea>
+  <div style="margin-top:12px">
+    <button class="btn" id="exp-json">⬇ 导出 JSON</button>
+    <button class="btn" id="exp-txt">⬇ 导出文本报告</button>
+    <button class="btn gray" id="wipe">🗑 清除本机学习数据</button>
+  </div>
+  <div class="feedback" id="sum-fb"></div>
+</section>
+</main>
+
+<footer class="foot">
+  <p><b>安全与版权提示:</b>本页面为离线教学模拟工具,所有图案由程序绘制,加噪/去噪为数学插值演示,不代表真实模型输出。
+  使用真实图像生成工具时,请核验内容真实性、尊重他人著作权与肖像权、不上传隐私图片,并遵守《生成式人工智能服务管理暂行办法》。</p>
+  <p style="margin-top:6px">《信息科技》八年级下册 · 第3单元 第2节(教材 P93—100)· 教学演示页面 · 学习数据仅存于本机浏览器</p>
+</footer>
+
+<script>
+"use strict";
+/* ===================== 通用 ===================== */
+const LS = "ai8x_u3l2_";
+function lsGet(k,d){ try{ const v=localStorage.getItem(LS+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function lsSet(k,v){ try{ localStorage.setItem(LS+k, JSON.stringify(v)); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+function showFb(el,cls,html){ el.className="feedback show "+cls; el.innerHTML=html; }
+function hideFb(el){ el.className="feedback"; el.innerHTML=""; }
+function nowStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+function shuffle(a){ const r=a.slice(); for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]];} return r; }
+function addRecord(mod, detail){
+  const recs = lsGet("records", []);
+  recs.push({time: nowStr(), mod: mod, detail: detail});
+  lsSet("records", recs); renderRecords();
+}
+function renderRecords(){
+  const tb = document.querySelector("#rec-table tbody");
+  const recs = lsGet("records", []);
+  const byMod = {}; recs.forEach(r=>{ byMod[r.mod]=r; });
+  const mods = ["判别vs生成","墨水扩散","正向加噪","反向去噪","参数观测","GAN博弈","结果评价"];
+  tb.innerHTML = "";
+  mods.forEach(m=>{
+    const tr=document.createElement("tr");
+    const r=byMod[m];
+    tr.innerHTML = "<td>"+m+"</td><td>"+(r?("✅ "+r.detail+"(最近:"+r.time+")"):"⬜ 尚未完成")+"</td>";
+    tb.appendChild(tr);
+  });
+}
+function setupHints(btnId, boxId){
+  let lv=0;
+  $(btnId).addEventListener("click", ()=>{
+    const items=document.querySelectorAll("#"+boxId+" .hint-item");
+    if(lv<items.length){ items[lv].classList.add("show"); lv++; }
+  });
+  return ()=>{ lv=0; document.querySelectorAll("#"+boxId+" .hint-item").forEach(i=>i.classList.remove("show")); };
+}
+/* 可复现随机数 */
+function mulberry32(seed){
+  return function(){
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+/* ===================== 内置图案(28×28 灰度) ===================== */
+const PSIZE = 28;
+function makeDigitPattern(){
+  const oc = document.createElement("canvas");
+  oc.width = PSIZE; oc.height = PSIZE;
+  const c = oc.getContext("2d");
+  c.fillStyle = "#000"; c.fillRect(0,0,PSIZE,PSIZE);
+  c.fillStyle = "#fff";
+  c.font = "bold 24px sans-serif";
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText("3", 14, 16);
+  const d = c.getImageData(0,0,PSIZE,PSIZE).data;
+  const arr = new Float32Array(PSIZE*PSIZE);
+  for(let i=0;i<PSIZE*PSIZE;i++) arr[i] = d[i*4]/255;
+  return arr;
+}
+function makeBatikPattern(){
+  const arr = new Float32Array(PSIZE*PSIZE);
+  for(let y=0;y<PSIZE;y++)for(let x=0;x<PSIZE;x++){
+    const dx=x-13.5, dy=y-13.5;
+    const r=Math.sqrt(dx*dx+dy*dy), th=Math.atan2(dy,dx);
+    let v = Math.sin(r*0.9 - th*2)*0.5+0.5;
+    if(r>13) v*=0.2;
+    arr[y*PSIZE+x] = v;
+  }
+  return arr;
+}
+function makeWavePattern(){
+  const arr = new Float32Array(PSIZE*PSIZE);
+  for(let y=0;y<PSIZE;y++)for(let x=0;x<PSIZE;x++){
+    const zig = Math.abs(((x + (y%14<7? y%7 : 6-(y%7))) % 8) - 4);
+    let v = zig<2 ? 1 : 0.08;
+    if(y%14===0||y%14===13) v=0.9;
+    arr[y*PSIZE+x]=v;
+  }
+  return arr;
+}
+const PATTERNS = { digit: makeDigitPattern(), batik: makeBatikPattern(), wave: makeWavePattern() };
+/* 噪声表(固定种子,可复现) */
+function makeNoise(seed){
+  const rnd = mulberry32(seed);
+  const arr = new Float32Array(PSIZE*PSIZE);
+  for(let i=0;i<arr.length;i++) arr[i]=rnd();
+  return arr;
+}
+/* 加噪混合比例 α(t):0→1(渐强计划) */
+function alphaOf(t, T, sch){
+  const p = Math.min(Math.max(t/T,0),1);
+  return sch==="linear" ? p : p*p*(3-2*p)*0.15 + Math.pow(p,1.8)*0.85;
+}
+/* 每步新增噪声强度 β(t) */
+function betaOf(t, T, sch){
+  const h = 1/T;
+  return alphaOf(t,T,sch) - alphaOf(t-1,T,sch) + h*0.0;
+}
+/* 把混合图渲染到画布 */
+function renderMix(cv, pattern, noise, alpha, extraJitter, rnd){
+  const ctx = cv.getContext("2d");
+  const cell = Math.floor(Math.min(cv.width, cv.height)/PSIZE);
+  const off = Math.floor((cv.width - cell*PSIZE)/2);
+  ctx.fillStyle = "#0a0f1c"; ctx.fillRect(0,0,cv.width,cv.height);
+  for(let y=0;y<PSIZE;y++)for(let x=0;x<PSIZE;x++){
+    const i=y*PSIZE+x;
+    let v = pattern[i]*(1-alpha) + noise[i]*alpha;
+    if(extraJitter && rnd) v += (rnd()-0.5)*extraJitter;
+    v = Math.min(Math.max(v,0),1);
+    const g = Math.round(v*255);
+    ctx.fillStyle = "rgb("+g+","+g+","+g+")";
+    ctx.fillRect(off+x*cell, (cv.height-cell*PSIZE)/2 + y*cell, cell-1, cell-1);
+  }
+}
+
+/* ===================== ① 判别 vs 生成 ===================== */
+const VS_CASES = [
+  {id:"v1", text:"判断一张图里是不是宠物猫", bin:"discri"},
+  {id:"v2", text:"画一张不存在的宠物猫图像", bin:"gen"},
+  {id:"v3", text:"识别手写数字是 0~9 中的哪个", bin:"discri"},
+  {id:"v4", text:"从纯噪声“长”出一张手写数字图", bin:"gen"},
+  {id:"v5", text:"GAN 中判断“真图还是假图”的网络", bin:"discri"},
+  {id:"v6", text:"GAN 中把随机数变成图像的网络", bin:"gen"}
+];
+let vsSel = null;
+const vsResetHints = setupHints("vs-hint","vs-hints");
+function vsInit(){
+  const pool=$("vs-pool"); pool.innerHTML="";
+  document.querySelectorAll(".vs-bin .drop").forEach(d=>d.innerHTML="");
+  shuffle(VS_CASES).forEach(c=>{
+    const chip=document.createElement("span");
+    chip.className="vs-chip"; chip.textContent=c.text; chip.dataset.id=c.id;
+    pool.appendChild(chip);
+  });
+  vsSel=null; hideFb($("vs-fb")); vsResetHints();
+  $("vs-pill").textContent="未完成";
+}
+$("vs-pool").addEventListener("click", e=>{
+  const chip=e.target.closest(".vs-chip"); if(!chip) return;
+  if(vsSel===chip){ chip.classList.remove("sel"); vsSel=null; return; }
+  if(vsSel) vsSel.classList.remove("sel");
+  vsSel=chip; chip.classList.add("sel");
+});
+document.querySelectorAll(".vs-bin").forEach(bin=>{
+  bin.addEventListener("click", e=>{
+    const chip=e.target.closest(".vs-chip");
+    if(chip){ chip.classList.remove("right","wrong"); $("vs-pool").appendChild(chip); return; }
+    if(vsSel){ vsSel.classList.remove("sel","right","wrong"); bin.querySelector(".drop").appendChild(vsSel); vsSel=null; }
+  });
+});
+$("vs-check").addEventListener("click", ()=>{
+  const left = $("vs-pool").querySelectorAll(".vs-chip").length;
+  if(left>0){ showFb($("vs-fb"),"info","还有 "+left+" 张卡片没有归类。"); return; }
+  let ok=0;
+  document.querySelectorAll(".vs-bin").forEach(bin=>{
+    bin.querySelectorAll(".vs-chip").forEach(chip=>{
+      const c=VS_CASES.find(x=>x.id===chip.dataset.id);
+      const good=c.bin===bin.dataset.bin;
+      chip.classList.toggle("right",good); chip.classList.toggle("wrong",!good);
+      if(good) ok++;
+    });
+  });
+  if(ok===VS_CASES.length){
+    showFb($("vs-fb"),"ok","🎉 6/6 全部正确!判别模型:图像→标签;生成模型:分布规律→新图像。两者方向相反,GAN 恰好把它们放在一起互相较量。");
+    $("vs-pill").textContent="6/6 完成";
+    addRecord("判别vs生成","6/6 全部正确");
+  } else {
+    showFb($("vs-fb"),"bad","答对 "+ok+"/6,标红的卡片放错了。点击标红卡片可退回卡池,想想它的<b>输出</b>是标签还是新图像。");
+    $("vs-pill").textContent=ok+"/6";
+  }
+});
+$("vs-reset").addEventListener("click", vsInit);
+vsInit();
+
+/* ===================== ② 墨水扩散 ===================== */
+const inkCv = $("ink-cv"), inkCtx = inkCv.getContext("2d");
+let inkParticles=[], inkT=0, inkTimer=null;
+function inkInit(){
+  inkParticles=[];
+  const rnd=mulberry32(2024);
+  for(let i=0;i<700;i++){
+    const a=rnd()*Math.PI*2, r=rnd()*14;
+    inkParticles.push({x:440+Math.cos(a)*r, y:90+Math.sin(a)*r*0.7});
+  }
+  inkT=0;
+  inkDraw(); inkUpdateLabel();
+}
+function inkDraw(){
+  inkCtx.fillStyle="#0a2438"; inkCtx.fillRect(0,0,inkCv.width,inkCv.height);
+  inkCtx.strokeStyle="#1e4a6b"; inkCtx.strokeRect(20,15,840,270);
+  inkCtx.fillStyle="rgba(60,140,220,0.05)"; inkCtx.fillRect(20,15,840,270);
+  inkCtx.fillStyle="rgba(40,110,255,0.75)";
+  inkParticles.forEach(p=>{
+    inkCtx.beginPath(); inkCtx.arc(p.x,p.y,2.2,0,Math.PI*2); inkCtx.fill();
+  });
+}
+function inkStepOnce(){
+  inkT++;
+  inkParticles.forEach(p=>{
+    p.x += (Math.random()-0.5)*7;
+    p.y += (Math.random()-0.5)*7 + 0.25;
+    if(p.x<24) p.x=24+(24-p.x); if(p.x>856) p.x=856-(p.x-856);
+    if(p.y<19) p.y=19+(19-p.y); if(p.y>281) p.y=281-(p.y-281);
+  });
+  inkDraw(); inkUpdateLabel();
+}
+function inkUpdateLabel(){
+  $("ink-t").textContent = "t = "+inkT;
+  let st;
+  if(inkT<15) st="墨水刚滴入(初态复杂,难以描述)";
+  else if(inkT<70) st="正在扩散:高浓度 → 低浓度";
+  else st="接近均匀分布(终态简单,易于描述)";
+  $("ink-state").textContent = "状态:"+st;
+  if(inkT>0) $("ink-pill").textContent="已运行 t="+inkT;
+}
+function inkRun(){
+  if(inkTimer) return;
+  $("ink-run").disabled=true; $("ink-pause").disabled=false;
+  inkTimer=setInterval(()=>{ inkStepOnce(); if(inkT>=160) inkPause(); }, 60);
+}
+function inkPause(){
+  if(inkTimer){ clearInterval(inkTimer); inkTimer=null; }
+  $("ink-run").disabled=false; $("ink-pause").disabled=true;
+}
+$("ink-run").addEventListener("click", inkRun);
+$("ink-pause").addEventListener("click", inkPause);
+$("ink-step").addEventListener("click", ()=>{ inkPause(); inkStepOnce(); });
+$("ink-reset").addEventListener("click", ()=>{ inkPause(); inkInit(); hideFb($("ink-fb")); });
+document.querySelectorAll("[data-ink]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    if(btn.dataset.ink==="1"){
+      document.querySelectorAll("[data-ink]").forEach(b=>b.disabled=true);
+      btn.classList.add("right");
+      $("ink-expl").classList.add("show");
+      showFb($("ink-fb"),"ok","✅ 理解到位!这正是扩散模型的核心灵感。");
+      addRecord("墨水扩散","观察完成,概念题答对");
+    } else {
+      btn.classList.add("wrong"); btn.disabled=true;
+      showFb($("ink-fb"),"bad","再想想:关键在“哪种状态容易描述”。提示:观察动画结束时墨水分布的样子。");
+    }
+  });
+});
+inkInit();
+
+/* ===================== ③ 正向加噪 ===================== */
+const FWD_T = 500;
+const fwdNoise = makeNoise(77);
+let fwdTimer = null;
+function fwdDraw(){
+  const t = +$("fwd-t").value;
+  const pat = PATTERNS[$("fwd-src").value];
+  const a = alphaOf(t, FWD_T, "quad");
+  renderMix($("fwd-cv"), pat, fwdNoise, a);
+  $("fwd-tlab").textContent = "t = "+t+" / "+FWD_T;
+  const b = betaOf(t, FWD_T, "quad");
+  $("fwd-read").textContent = "当前噪声混合比例 α(t):"+(a*100).toFixed(1)+"% | 本步新增噪声强度 β(t):"+b.toFixed(4)
+    + (t===0?"(x₀ 原图)":(t>=FWD_T?"(x_T 纯噪声)":""));
+  fwdDrawCurve(t);
+}
+function fwdDrawCurve(tNow){
+  const cv=$("fwd-curve"), c=cv.getContext("2d");
+  c.fillStyle="#0a0f1c"; c.fillRect(0,0,cv.width,cv.height);
+  c.strokeStyle="#2e3b5e"; c.beginPath(); c.moveTo(36,10); c.lineTo(36,152); c.lineTo(430,152); c.stroke();
+  c.fillStyle="#8fa0c2"; c.font="11px sans-serif";
+  c.fillText("β(t)",6,20); c.fillText("t →",408,168); c.fillText("0",32,164); c.fillText("500",416,148);
+  let maxB=0;
+  for(let t=1;t<=FWD_T;t+=5) maxB=Math.max(maxB, betaOf(t,FWD_T,"quad"));
+  c.strokeStyle="#37c8dd"; c.beginPath();
+  for(let t=1;t<=FWD_T;t+=5){
+    const x=36+(t/FWD_T)*392, y=152-(betaOf(t,FWD_T,"quad")/maxB)*135;
+    if(t===1) c.moveTo(x,y); else c.lineTo(x,y);
+  }
+  c.stroke();
+  const xm=36+(tNow/FWD_T)*392;
+  c.strokeStyle="#f0b03e"; c.setLineDash([4,3]);
+  c.beginPath(); c.moveTo(xm,10); c.lineTo(xm,152); c.stroke(); c.setLineDash([]);
+  c.fillStyle="#f0b03e"; c.fillText("t="+tNow, Math.min(xm+4,390), 24);
+}
+$("fwd-t").addEventListener("input", fwdDraw);
+$("fwd-src").addEventListener("change", fwdDraw);
+function fwdPause(){
+  if(fwdTimer){ clearInterval(fwdTimer); fwdTimer=null; }
+  $("fwd-run").disabled=false; $("fwd-pause").disabled=true;
+}
+$("fwd-run").addEventListener("click", ()=>{
+  if(fwdTimer) return;
+  $("fwd-run").disabled=true; $("fwd-pause").disabled=false;
+  fwdTimer=setInterval(()=>{
+    const s=$("fwd-t"); s.value=Math.min(+s.value+5, FWD_T); fwdDraw();
+    if(+s.value>=FWD_T) fwdPause();
+  }, 50);
+});
+$("fwd-pause").addEventListener("click", fwdPause);
+$("fwd-step").addEventListener("click", ()=>{ fwdPause(); const s=$("fwd-t"); s.value=Math.min(+s.value+25,FWD_T); fwdDraw(); });
+$("fwd-reset").addEventListener("click", ()=>{ fwdPause(); $("fwd-t").value=0; fwdDraw(); hideFb($("fwd-fb")); });
+$("fwd-rec").addEventListener("click", ()=>{
+  const t=+$("fwd-t").value;
+  if(t<FWD_T*0.9){
+    showFb($("fwd-fb"),"info","建议先把 t 推到接近 "+FWD_T+"(观察完整的“清晰 → 纯噪声”过程)再记录。当前 t="+t+"。");
+    return;
+  }
+  const name = $("fwd-src").options[$("fwd-src").selectedIndex].text;
+  $("fwd-pill").textContent="已记录";
+  showFb($("fwd-fb"),"ok","📌 已记录:图案「"+name+"」完成正向加噪观察(0 → "+t+" 步)。结论:前期加噪少、后期加噪多,最终变成无含义的纯噪声 x_T。");
+  addRecord("正向加噪","图案:"+name+",观察至 t="+t);
+});
+fwdDraw();
+
+/* ===================== ④ 反向去噪 ===================== */
+const REV_T = 500;
+let revT = REV_T, revTimer=null, revSeed = 1234, revNoiseA = makeNoise(1234);
+function revDraw(){
+  const pat = PATTERNS[$("rev-target").value];
+  const a = alphaOf(revT, REV_T, "quad");
+  const rnd = mulberry32(revSeed*7 + revT);
+  renderMix($("rev-cv"), pat, revNoiseA, a, a*0.25, rnd);
+  $("rev-read").textContent = "当前时间步:t = "+revT+(revT>=REV_T?"(纯噪声)":(revT<=0?"(生成完成 x₀)":"(去噪中……)"));
+}
+function revPause(){
+  if(revTimer){ clearInterval(revTimer); revTimer=null; }
+  $("rev-run").disabled=false; $("rev-pause").disabled=true;
+}
+function revStepOnce(step){
+  revT = Math.max(revT - step, 0);
+  revDraw();
+  if(revT===0){
+    revPause();
+    $("rev-pill").textContent = "已生成";
+    showFb($("rev-fb"),"ok","✨ 去噪完成!从纯噪声一步步“减去噪声”,最终生成了图像。换一个起始噪声(🎲)再生成一次,对比两次结果的细节差异。");
+    addRecord("反向去噪","目标:"+$("rev-target").options[$("rev-target").selectedIndex].text+",种子 "+revSeed);
+  }
+}
+$("rev-run").addEventListener("click", ()=>{
+  if(revTimer) return;
+  if(revT===0){ showFb($("rev-fb"),"info","已经生成完成,请先“重置为纯噪声”或抽取新噪声。"); return; }
+  $("rev-run").disabled=true; $("rev-pause").disabled=false;
+  revTimer=setInterval(()=>revStepOnce(5), 50);
+});
+$("rev-pause").addEventListener("click", revPause);
+$("rev-step").addEventListener("click", ()=>{ revPause(); if(revT>0) revStepOnce(25); });
+$("rev-reset").addEventListener("click", ()=>{ revPause(); revT=REV_T; revDraw(); hideFb($("rev-fb")); });
+$("rev-seed").addEventListener("click", ()=>{
+  revPause();
+  revSeed = Math.floor(Math.random()*100000);
+  revNoiseA = makeNoise(revSeed);
+  revT = REV_T; revDraw();
+  showFb($("rev-fb"),"info","🎲 已抽取新的起始噪声(种子 "+revSeed+")。点“运行”观察这次会生成什么样的图。");
+});
+$("rev-target").addEventListener("change", ()=>{ revPause(); revT=REV_T; revDraw(); });
+document.querySelectorAll("[data-rev]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    if(btn.dataset.rev==="1"){
+      document.querySelectorAll("[data-rev]").forEach(b=>b.disabled=true);
+      btn.classList.add("right"); $("rev-expl").classList.add("show");
+    } else {
+      btn.classList.add("wrong"); btn.disabled=true;
+      showFb($("rev-fb"),"bad","不对哦。试试连续两次“抽取新噪声”再生成,看看两张图完全一样吗?");
+    }
+  });
+});
+revDraw();
+
+/* ===================== ⑤ 参数观测站 ===================== */
+const parNoise = makeNoise(555);
+function parDraw(){
+  const T = +$("par-T").value;
+  const sch = $("par-sch").value;
+  const p = +$("par-p").value/100;
+  $("par-plab").textContent = Math.round(p*100)+"%";
+  const cv=$("par-cv"), c=cv.getContext("2d");
+  c.fillStyle="#0a0f1c"; c.fillRect(0,0,cv.width,cv.height);
+  const stops=[0, p*0.5, p, Math.min(p+0.25,1), 1];
+  const cell=6, w=PSIZE*cell;
+  stops.forEach((s,i)=>{
+    const x0=14+i*(w+ -18+24), y0=30;
+    const a=alphaOf(Math.round(s*T), T, sch);
+    for(let y=0;y<PSIZE;y+=2)for(let x=0;x<PSIZE;x+=2){
+      const idx=y*PSIZE+x;
+      let v=PATTERNS.digit[idx]*(1-a)+parNoise[idx]*a;
+      v=Math.min(Math.max(v,0),1);
+      const g=Math.round(v*255);
+      c.fillStyle="rgb("+g+","+g+","+g+")";
+      c.fillRect(14+i*88+x*3, 40+y*3, 3,3);
+    }
+    c.fillStyle="#8fa0c2"; c.font="11px sans-serif";
+    c.fillText("t="+Math.round(s*T), 14+i*88+16, 26);
+  });
+  c.fillStyle="#8fa0c2"; c.fillText("同一过程在不同时刻的快照(左→右)", 14, 152);
+  const steps=Math.round(p*T);
+  $("par-read").textContent = "T = "+T+",噪声计划:"+(sch==="linear"?"线性":"渐强")+" | 走到 "+Math.round(p*100)+"% 需要 "+steps+" 步 | 相对算力开销 ≈ "+(T/500).toFixed(1)+"×(以 T=500 为基准)";
+}
+["par-T","par-sch"].forEach(id=>$(id).addEventListener("change", parDraw));
+$("par-p").addEventListener("input", parDraw);
+let parQ1=false, parQ2=false;
+document.querySelectorAll("[data-par]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const tag=btn.dataset.par;
+    const isQ1=tag.startsWith("q1"), rightTag=isQ1?"q1-1":"q2-0";
+    if(tag===rightTag){
+      document.querySelectorAll(isQ1?'[data-par^="q1"]':'[data-par^="q2"]').forEach(b=>b.disabled=true);
+      btn.classList.add("right");
+      $(isQ1?"par-expl1":"par-expl2").classList.add("show");
+      if(isQ1) parQ1=true; else parQ2=true;
+      if(parQ1&&parQ2){
+        $("par-pill").textContent="2/2 完成";
+        showFb($("par-fb"),"ok","🎉 两题全对!T 决定精细程度与算力开销;β(t) 前小后大是为了让每步变化都显著。");
+        addRecord("参数观测","2/2 检测题通过");
+      }
+    } else {
+      btn.classList.add("wrong"); btn.disabled=true;
+      showFb($("par-fb"),"bad","再想想:回顾左侧实验——调大 T 时“相对算力开销”怎么变?加噪后期图像状态如何?");
+    }
+  });
+});
+parDraw();
+
+/* ===================== ⑥ GAN 博弈场 ===================== */
+let gan = null;
+function ganInit(){
+  gan = {g:20, d:30, round:0, hist:[{g:20,d:30,acc:ganAcc(20,30)}], done:false};
+  ganUpdate();
+  hideFb($("gan-fb"));
+  $("gan-pill").textContent="进行中";
+  $("gan-trainG").disabled=false; $("gan-trainD").disabled=false;
+}
+function ganAcc(g,d){
+  return Math.min(Math.max(50 + (d-g)*0.8, 50), 98);
+}
+function ganTrain(side){
+  if(gan.done) return;
+  gan.round++;
+  const gap = gan.d - gan.g;
+  if(side==="G"){
+    /* 判别器越强,生成器从对抗中学到的越多 */
+    let gain = 4 + Math.random()*4 + Math.max(gap,0)*0.15;
+    if(gap < -25) gain = 1.5;  /* G 已远超 D:D 给不出有效信号 */
+    gan.g = Math.min(gan.g + gain, 100);
+    gan.d = Math.min(gan.d + 0.5, 100);
+  } else {
+    let gain = 4 + Math.random()*4 + Math.max(-gap,0)*0.15;
+    if(gap > 25) gain = 1.5;  /* D 已远超 G:轻松分辨,难再进步 */
+    gan.d = Math.min(gan.d + gain, 100);
+    gan.g = Math.min(gan.g + 0.5, 100);
+  }
+  const acc = ganAcc(gan.g, gan.d);
+  gan.hist.push({g:gan.g, d:gan.d, acc:acc});
+  ganUpdate();
+  const fb=$("gan-fb");
+  if(gan.g>=85 && acc<=55){
+    gan.done=true;
+    $("gan-pill").textContent="✔ 训练成功(第"+gan.round+"回合)";
+    $("gan-trainG").disabled=true; $("gan-trainD").disabled=true;
+    showFb(fb,"ok","🏆 训练成功!生成器能力 "+gan.g.toFixed(0)+",判别器准确率 "+acc.toFixed(0)+"% ≈ 50%——判别器已无法分辨真假,说明生成的图像足够逼真。这就是 GAN“相互对抗、共同成长”的结局。");
+    addRecord("GAN博弈","第 "+gan.round+" 回合达成:G="+gan.g.toFixed(0)+",acc="+acc.toFixed(0)+"%");
+  } else if(Math.abs(gan.d-gan.g)>32){
+    showFb(fb,"bad","⚠ 训练失衡!双方差距 "+Math.abs(gan.d-gan.g).toFixed(0)+" 太大:一方过强时,另一方几乎学不到东西(增益骤降)。试着训练弱势的一方,让两者交替提升。");
+  } else if(gan.round%4===0){
+    showFb(fb,"info","第 "+gan.round+" 回合:G="+gan.g.toFixed(0)+",D="+gan.d.toFixed(0)+",D 准确率 "+acc.toFixed(0)+"%。保持两者旗鼓相当地交替训练,效率最高。");
+  }
+}
+function ganUpdate(){
+  $("gan-g").textContent = gan.g.toFixed(0);
+  $("gan-d").textContent = gan.d.toFixed(0);
+  $("gan-gbar").style.width = gan.g+"%";
+  $("gan-dbar").style.width = gan.d+"%";
+  const acc = ganAcc(gan.g, gan.d);
+  $("gan-acc").textContent = acc.toFixed(0)+"%";
+  $("gan-round").textContent = gan.round;
+  ganChart();
+}
+function ganChart(){
+  const cv=$("gan-cv"), c=cv.getContext("2d");
+  c.fillStyle="#0a0f1c"; c.fillRect(0,0,cv.width,cv.height);
+  c.strokeStyle="#2e3b5e";
+  c.beginPath(); c.moveTo(40,12); c.lineTo(40,270); c.lineTo(620,270); c.stroke();
+  c.fillStyle="#8fa0c2"; c.font="11px sans-serif";
+  c.fillText("100",14,18); c.fillText("50",20,150); c.fillText("0",26,272); c.fillText("回合 →",580,290);
+  /* 50% 线 */
+  const y50=270-(50/100)*258;
+  c.strokeStyle="rgba(240,176,62,.5)"; c.setLineDash([5,4]);
+  c.beginPath(); c.moveTo(40,y50); c.lineTo(620,y50); c.stroke(); c.setLineDash([]);
+  c.fillStyle="rgba(240,176,62,.8)"; c.fillText("50%:真假难辨线",520,y50-6);
+  const n=gan.hist.length;
+  const xOf=i=> 40 + (n<=1? 0 : (i/(Math.max(n-1,20)))*580);
+  const yOf=v=> 270-(v/100)*258;
+  function line(key,color){
+    c.strokeStyle=color; c.lineWidth=2; c.beginPath();
+    gan.hist.forEach((h,i)=>{ const x=xOf(i),y=yOf(h[key]); if(i===0)c.moveTo(x,y); else c.lineTo(x,y); });
+    c.stroke(); c.lineWidth=1;
+  }
+  line("g","#8f7bf0");
+  line("d","#37c8dd");
+  line("acc","#f0b03e");
+}
+$("gan-trainG").addEventListener("click", ()=>ganTrain("G"));
+$("gan-trainD").addEventListener("click", ()=>ganTrain("D"));
+$("gan-restart").addEventListener("click", ganInit);
+ganInit();
+
+/* ===================== ⑦ 结果评价室 ===================== */
+const EVA_GROUPS = [
+  {id:"A", name:"结果组 A", desc:"六张都清晰,但几乎一模一样",
+   ref:{clar:5, div:1, cons:5},
+   note:"清晰度高、与训练集特征一致,但多样性差——模型可能“记死了”少数样子(模式坍缩)。"},
+  {id:"B", name:"结果组 B", desc:"形状各异,但都糊成一团",
+   ref:{clar:2, div:4, cons:2},
+   note:"多样性尚可,但清晰度低、笔画特征与真实手写数字差距大,说明去噪学得还不到位。"},
+  {id:"C", name:"结果组 C", desc:"清晰、多样、都像手写数字",
+   ref:{clar:5, div:5, cons:5},
+   note:"三个维度都好:清晰、彼此不同、又符合训练集(手写数字)的特征分布——理想的生成效果。"}
+];
+const EVA_DIMS = [["clar","清晰度"],["div","多样性"],["cons","一致性"]];
+let evaScores = {};
+function evaDrawGroup(cv, gid){
+  const c=cv.getContext("2d");
+  c.fillStyle="#0a0f1c"; c.fillRect(0,0,cv.width,cv.height);
+  const rnd=mulberry32(gid==="A"?11:(gid==="B"?22:33));
+  for(let i=0;i<6;i++){
+    const gx=8+(i%3)*88, gy=8+Math.floor(i/3)*64;
+    c.save();
+    c.translate(gx,gy);
+    c.fillStyle="#131a2c"; c.fillRect(0,0,80,56);
+    let digit, blur=false;
+    if(gid==="A"){ digit="7"; }
+    else if(gid==="B"){ digit="0134568"[i%7]; blur=true; }
+    else { digit=String(Math.floor(rnd()*10)); }
+    c.font="bold 34px sans-serif"; c.textAlign="center"; c.textBaseline="middle";
+    if(blur){
+      c.fillStyle="rgba(210,220,240,.28)";
+      for(let k=0;k<7;k++) c.fillText(digit, 40+(rnd()-0.5)*13, 28+(rnd()-0.5)*11);
+      for(let k=0;k<160;k++){
+        const g=Math.round(rnd()*160);
+        c.fillStyle="rgba("+g+","+g+","+g+",.5)";
+        c.fillRect(rnd()*80, rnd()*56, 2,2);
+      }
+    } else {
+      c.fillStyle="#e8eefc";
+      const jx=gid==="C"?(rnd()-0.5)*8:0, jy=gid==="C"?(rnd()-0.5)*6:0;
+      c.save();
+      if(gid==="C"){ c.translate(40+jx,28+jy); c.rotate((rnd()-0.5)*0.25); c.fillText(digit,0,0); c.restore(); }
+      else { c.fillText(digit,40,28); c.restore(); }
+    }
+    c.restore();
+  }
+}
+function evaInit(){
+  evaScores={};
+  const grid=$("eva-grid"); grid.innerHTML="";
+  EVA_GROUPS.forEach(g=>{
+    evaScores[g.id]={clar:0,div:0,cons:0};
+    const card=document.createElement("div");
+    card.className="eva-card";
+    card.innerHTML='<h4>'+g.name+'<span class="mini-note">('+g.desc+')</span></h4>'+
+      '<canvas width="272" height="136" id="eva-cv-'+g.id+'"></canvas>'+
+      EVA_DIMS.map(d=>'<div class="eva-row"><span style="width:52px">'+d[1]+'</span><span class="stars" data-g="'+g.id+'" data-dim="'+d[0]+'">'+
+        [1,2,3,4,5].map(v=>'<span class="star" data-v="'+v+'">★</span>').join("")+'</span></div>').join("")+
+      '<div class="mini-note" id="eva-note-'+g.id+'" style="margin-top:6px"></div>';
+    grid.appendChild(card);
+    evaDrawGroup(card.querySelector("canvas"), g.id);
+  });
+  hideFb($("eva-fb"));
+  $("eva-pill").textContent="未评价";
+}
+$("eva-grid").addEventListener("click", e=>{
+  const star=e.target.closest(".star"); if(!star) return;
+  const wrap=star.parentElement;
+  const v=+star.dataset.v;
+  evaScores[wrap.dataset.g][wrap.dataset.dim]=v;
+  wrap.querySelectorAll(".star").forEach(s=>s.classList.toggle("on", +s.dataset.v<=v));
+});
+$("eva-check").addEventListener("click", ()=>{
+  let filled=true;
+  EVA_GROUPS.forEach(g=>EVA_DIMS.forEach(d=>{ if(!evaScores[g.id][d[0]]) filled=false; }));
+  if(!filled){ showFb($("eva-fb"),"info","还有维度没打分:每组的清晰度、多样性、一致性都要给 1~5 星。"); return; }
+  let totalDiff=0;
+  EVA_GROUPS.forEach(g=>{
+    let diff=0;
+    EVA_DIMS.forEach(d=>{ diff+=Math.abs(evaScores[g.id][d[0]]-g.ref[d[0]]); });
+    totalDiff+=diff;
+    $("eva-note-"+g.id).innerHTML="参考:"+EVA_DIMS.map(d=>d[1]+" "+g.ref[d[0]]+"★").join(" / ")+"<br>"+g.note;
+  });
+  const cls= totalDiff<=6 ? "ok" : (totalDiff<=12 ? "info" : "bad");
+  const msg= totalDiff<=6 ? "👏 与参考评价高度一致(总偏差 "+totalDiff+" 星)!你已经会用“三个维度”鉴赏生成结果了。"
+    : (totalDiff<=12 ? "与参考评价总偏差 "+totalDiff+" 星,基本靠谱。重点体会 A 组:清晰≠好,缺乏多样性是大问题(模式坍缩)。"
+    : "与参考评价偏差较大(总偏差 "+totalDiff+" 星)。读一读每组下方的参考解析,点“重新打分”再试一次。");
+  showFb($("eva-fb"),cls,msg);
+  $("eva-pill").textContent="总偏差 "+totalDiff+" 星";
+  addRecord("结果评价","三组评分完成,与参考总偏差 "+totalDiff+" 星");
+});
+$("eva-reset").addEventListener("click", evaInit);
+evaInit();
+
+/* ===================== ⑧ 导出 ===================== */
+function download(name, text, mime){
+  const blob=new Blob([text],{type:mime||"text/plain;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },300);
+}
+function collectAll(){
+  return {
+    page:"第3单元第2节 图像生成模型(教材P93—100)",
+    exported: nowStr(),
+    records: lsGet("records", []),
+    summary:{ gain:$("sum-gain").value.trim(), question:$("sum-q").value.trim() }
+  };
+}
+$("exp-json").addEventListener("click", ()=>{
+  if($("sum-gain").value.trim().length<10){ showFb($("sum-fb"),"info","请先写至少 10 个字的实验结论再导出——说清“正向做什么、反向做什么”。"); return; }
+  lsSet("summary", collectAll().summary);
+  download("单元3第2节_实验记录.json", JSON.stringify(collectAll(),null,2), "application/json");
+  showFb($("sum-fb"),"ok","JSON 已导出。");
+});
+$("exp-txt").addEventListener("click", ()=>{
+  if($("sum-gain").value.trim().length<10){ showFb($("sum-fb"),"info","请先写至少 10 个字的实验结论再导出。"); return; }
+  const d=collectAll(); lsSet("summary", d.summary);
+  let t="《信息科技》八下 第3单元第2节 实验报告(噪声实验室)\n导出时间:"+d.exported+"\n\n【实验记录】\n";
+  d.records.forEach(r=>{ t+="- ["+r.time+"] "+r.mod+":"+r.detail+"\n"; });
+  t+="\n【实验结论】\n"+d.summary.gain+"\n\n【我的疑问】\n"+(d.summary.question||"(无)")+"\n";
+  t+="\n提醒:本页为教学模拟;AI 生成内容可能虚构,须核验事实、尊重版权、保护隐私。\n";
+  download("单元3第2节_实验报告.txt", t);
+  showFb($("sum-fb"),"ok","文本报告已导出。");
+});
+$("wipe").addEventListener("click", ()=>{
+  const fb=$("sum-fb");
+  if($("wipe").dataset.confirm!=="1"){
+    $("wipe").dataset.confirm="1";
+    $("wipe").textContent="⚠ 再点一次确认清除";
+    showFb(fb,"info","将清除本页保存在本机的全部学习数据。确认请再点一次。");
+    setTimeout(()=>{ $("wipe").dataset.confirm="0"; $("wipe").textContent="🗑 清除本机学习数据"; },4000);
+    return;
+  }
+  Object.keys(localStorage).filter(k=>k.startsWith(LS)).forEach(k=>localStorage.removeItem(k));
+  $("wipe").dataset.confirm="0"; $("wipe").textContent="🗑 清除本机学习数据";
+  renderRecords();
+  showFb(fb,"ok","本机学习数据已清除。");
+});
+renderRecords();
+</script>
+</body>
+</html>

@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第2单元·第1节 神经网络与深度学习 — 神经实验室</title>
+<style>
+:root{
+  --bg:#070c1a;
+  --bg2:#0b1226;
+  --panel:#101a33;
+  --card:#141f3d;
+  --card2:#1a2850;
+  --line:#24345f;
+  --ink:#e9efff;
+  --muted:#93a5cd;
+  --acc:#26d7f0;
+  --acc-dim:#0e7490;
+  --acc2:#a78bfa;
+  --ok:#34d399;
+  --bad:#fb7185;
+  --warn:#fbbf24;
+  --mono:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+  --radius:14px;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(1000px 500px at 85% -5%, rgba(167,139,250,.14), transparent 60%),
+    radial-gradient(900px 480px at 8% 0%, rgba(38,215,240,.12), transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-size:16px;line-height:1.7;
+  min-height:100vh;
+}
+header.top{
+  position:sticky;top:0;z-index:50;
+  background:rgba(7,12,26,.88);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  padding:10px 24px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.badge-unit{
+  background:linear-gradient(135deg,var(--acc-dim),#1e3a8a);
+  border:1px solid var(--acc);
+  color:#dffaff;padding:3px 12px;border-radius:999px;font-size:13px;white-space:nowrap;
+}
+header.top h1{font-size:19px;font-weight:700;letter-spacing:1px}
+header.top .pages{color:var(--muted);font-size:13px}
+header.top a.home{
+  margin-left:auto;color:var(--acc);text-decoration:none;font-size:14px;
+  border:1px solid var(--acc-dim);padding:5px 14px;border-radius:999px;transition:.2s;
+}
+header.top a.home:hover{background:var(--acc-dim);color:#fff}
+.hero{
+  max-width:1200px;margin:26px auto 8px;padding:0 20px;
+}
+.hero .lab-sign{
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(120deg,var(--panel),#0d1730 70%);
+  box-shadow:var(--shadow);
+  padding:22px 26px;position:relative;overflow:hidden;
+}
+.hero .lab-sign::after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 38px,rgba(38,215,240,.05) 38px 39px);
+  pointer-events:none;
+}
+.hero h2{font-size:26px;letter-spacing:2px}
+.hero h2 .neon{color:var(--acc);text-shadow:0 0 14px rgba(38,215,240,.6)}
+.hero p{color:var(--muted);margin-top:8px;max-width:900px}
+nav.quick{
+  max-width:1200px;margin:14px auto;padding:0 20px;
+  display:flex;gap:10px;flex-wrap:wrap;
+}
+nav.quick a{
+  color:var(--ink);text-decoration:none;font-size:13.5px;
+  background:var(--card);border:1px solid var(--line);
+  padding:6px 14px;border-radius:999px;transition:.2s;
+}
+nav.quick a:hover{border-color:var(--acc);color:var(--acc)}
+main{max-width:1200px;margin:0 auto;padding:6px 20px 40px}
+section.mod{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);
+  margin:26px 0;padding:22px 24px;
+}
+section.mod>h3{
+  font-size:20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.mod-no{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:30px;height:30px;border-radius:8px;font-size:15px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04101f;font-weight:800;
+}
+.mod-tag{font-size:12px;color:var(--acc);border:1px solid var(--acc-dim);border-radius:999px;padding:1px 10px}
+.taskbox{
+  margin:12px 0;padding:10px 14px;border-left:3px solid var(--acc);
+  background:rgba(38,215,240,.07);border-radius:0 10px 10px 0;
+  color:#cfe6ff;font-size:14.5px;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid2-13{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+@media (max-width:920px){.grid2,.grid2-13{grid-template-columns:1fr}}
+.subcard{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+}
+.subcard h4{font-size:15.5px;color:var(--acc);margin-bottom:8px}
+button{
+  font-family:inherit;font-size:14px;cursor:pointer;
+  background:var(--card2);color:var(--ink);
+  border:1px solid var(--line);border-radius:9px;padding:7px 16px;transition:.15s;
+}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button.primary{
+  background:linear-gradient(135deg,#0891b2,#2563eb);border-color:#22d3ee;color:#fff;font-weight:600;
+}
+button.primary:hover{filter:brightness(1.15);color:#fff}
+button.ghost{background:transparent}
+button.danger{border-color:#7f1d1d;color:#fda4af}
+button.danger:hover{border-color:var(--bad)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.feedback{
+  min-height:26px;margin-top:10px;padding:8px 12px;border-radius:9px;
+  font-size:14px;display:none;
+}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.5);color:#a7f3d0}
+.feedback.bad{background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.5);color:#fecdd3}
+.feedback.info{background:rgba(38,215,240,.08);border:1px solid rgba(38,215,240,.4);color:#cffafe}
+.hintbox{
+  margin-top:8px;padding:8px 12px;border-radius:9px;font-size:13.5px;display:none;
+  background:rgba(251,191,36,.08);border:1px dashed rgba(251,191,36,.55);color:#fde68a;
+}
+.hintbox.show{display:block}
+.mono{font-family:var(--mono)}
+.kv{font-family:var(--mono);font-size:14px;color:#bfe8ff}
+.slider-row{display:grid;grid-template-columns:120px 1fr 74px;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+.slider-row label{color:var(--muted)}
+.slider-row output{font-family:var(--mono);color:var(--acc);text-align:right}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;height:6px;border-radius:3px;width:100%;
+  background:linear-gradient(90deg,var(--acc-dim),var(--acc2));outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;
+  background:#e0faff;border:2px solid var(--acc);cursor:pointer;box-shadow:0 0 8px rgba(38,215,240,.8);
+}
+select,input[type=number],textarea{
+  font-family:inherit;font-size:14px;background:var(--bg2);color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;padding:6px 10px;
+}
+select:focus,textarea:focus{outline:1px solid var(--acc)}
+table.tt{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+table.tt th,table.tt td{border:1px solid var(--line);padding:6px 10px;text-align:center;font-family:var(--mono)}
+table.tt th{background:var(--card2);color:var(--acc);font-family:inherit}
+table.tt tr.rok td{background:rgba(52,211,153,.1)}
+table.tt tr.rbad td{background:rgba(251,113,133,.1)}
+.pair-cols{display:grid;grid-template-columns:1fr 60px 1fr;gap:8px;align-items:start}
+.pair-item{
+  background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  padding:9px 12px;margin:7px 0;cursor:pointer;font-size:14.5px;transition:.15s;user-select:none;
+}
+.pair-item:hover{border-color:var(--acc)}
+.pair-item.sel{border-color:var(--acc);box-shadow:0 0 10px rgba(38,215,240,.5)}
+.pair-item.linked{border-color:var(--acc2)}
+.pair-item.hit{border-color:var(--ok);background:rgba(52,211,153,.12)}
+.pair-item.miss{border-color:var(--bad);background:rgba(251,113,133,.1)}
+.pair-item .tagchip{
+  float:right;font-size:12px;font-family:var(--mono);
+  color:var(--acc2);border:1px solid var(--acc2);border-radius:6px;padding:0 6px;margin-left:6px;
+}
+.pair-mid{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:16px;color:var(--muted);font-size:22px}
+.canvas-wrap{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+canvas{max-width:100%;border-radius:6px}
+svg{max-width:100%;display:block}
+.act-tabs{display:flex;gap:6px;margin:8px 0}
+.act-tabs button.on{background:var(--acc-dim);border-color:var(--acc);color:#fff}
+.value-panel{
+  font-family:var(--mono);font-size:14px;background:var(--bg2);
+  border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:10px;
+  white-space:pre-wrap;line-height:1.9;color:#c9e6ff;
+}
+.layer-vals{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.layer-val{
+  background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;
+  font-family:var(--mono);font-size:13px;min-width:120px;
+}
+.layer-val.cur{border-color:var(--acc);box-shadow:0 0 12px rgba(38,215,240,.4)}
+.layer-val b{display:block;font-family:inherit;color:var(--acc2);font-size:12.5px;margin-bottom:4px}
+.probbars{margin-top:10px}
+.probbar{display:grid;grid-template-columns:130px 1fr 64px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.probbar .bar{height:18px;border-radius:9px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.probbar .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0%;transition:width .4s}
+.probbar output{font-family:var(--mono);color:var(--acc)}
+.quiz-q{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;background:var(--card)}
+.quiz-q p.qt{font-size:15px;margin-bottom:8px}
+.quiz-q .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.quiz-q .opts button{text-align:left;font-size:14px}
+.quiz-q .opts button.right{border-color:var(--ok);color:var(--ok)}
+.quiz-q .opts button.wrong{border-color:var(--bad);color:var(--bad)}
+.statline{font-size:14px;color:var(--muted);margin-top:6px}
+.statline b{color:var(--acc);font-family:var(--mono)}
+.log-list{
+  max-height:260px;overflow:auto;background:var(--bg2);border:1px solid var(--line);
+  border-radius:10px;padding:10px 14px;font-size:13.5px;font-family:var(--mono);color:#b6ccf5;
+}
+.log-list div{border-bottom:1px dashed #223055;padding:4px 0}
+.progress-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{
+  font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--muted);
+}
+.chip.done{border-color:var(--ok);color:var(--ok)}
+footer{
+  border-top:1px solid var(--line);margin-top:30px;padding:20px;
+  text-align:center;color:var(--muted);font-size:13px;line-height:2;
+}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.formula{
+  font-family:var(--mono);background:var(--bg2);border:1px solid var(--line);
+  border-radius:8px;padding:6px 12px;margin:8px 0;color:#9ff3ff;font-size:14.5px;display:inline-block;
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <span class="badge-unit">第2单元 洞明世事:机器能识别</span>
+  <h1>第1节 神经网络与深度学习</h1>
+  <span class="pages">教材 P44—P52</span>
+  <a class="home" href="./index.html">⌂ 返回目录</a>
+</header>
+
+<div class="hero">
+  <div class="lab-sign">
+    <h2>🧠 神经实验室 <span class="neon">NEURAL LAB</span></h2>
+    <p>小清想用深度学习识别家乡农田里的昆虫。识别昆虫的“大脑”是深度神经网络。这节课我们走进神经实验室:从一个人工神经元出发,亲手调权重、搭网络、训练一个鸢尾花分类模型,理解神经网络与深度学习的基本原理,为后面训练昆虫识别模型打好地基。</p>
+  </div>
+</div>
+
+<nav class="quick">
+  <a href="#mod1">① 神经元配对</a>
+  <a href="#mod2">② 感知机实验台</a>
+  <a href="#mod3">③ 逻辑门挑战</a>
+  <a href="#mod4">④ 多层网络搭建与前向传播</a>
+  <a href="#mod5">⑤ 鸢尾花训练模拟</a>
+  <a href="#mod6">⑥ 框架知识闯关</a>
+  <a href="#mod7">⑦ 实验记录台</a>
+</nav>
+
+<main>
+
+<!-- ============ 模块1 生物神经元与人工神经元配对 ============ -->
+<section class="mod" id="mod1">
+  <h3><span class="mod-no">1</span>生物神经元 ↔ 人工神经元 结构配对 <span class="mod-tag">即时反馈练习</span></h3>
+  <div class="taskbox">
+    任务:1943年麦卡洛克与皮茨提出“M-P模型”,用数学方法模仿生物神经元。请先点击左侧的一个生物结构,再点击右侧对应的人工神经元部件完成连线;5组全部连好后点“提交判分”。连错的项可以点击拆开重连。
+  </div>
+  <div class="pair-cols">
+    <div>
+      <h4 style="color:var(--acc);font-size:15px;margin-bottom:4px">生物神经元(大脑里的)</h4>
+      <div id="pairLeft"></div>
+    </div>
+    <div class="pair-mid"><span>⇄</span><span style="font-size:13px;writing-mode:vertical-lr">点左再点右</span></div>
+    <div>
+      <h4 style="color:var(--acc2);font-size:15px;margin-bottom:4px">人工神经元(M-P模型里的)</h4>
+      <div id="pairRight"></div>
+    </div>
+  </div>
+  <div class="btnrow">
+    <button class="primary" id="pairCheck">提交判分</button>
+    <button id="pairHint1">提示1</button>
+    <button id="pairHint2">提示2</button>
+    <button class="ghost" id="pairReset">重新开始</button>
+  </div>
+  <div class="feedback" id="pairFb"></div>
+  <div class="hintbox" id="pairHintBox"></div>
+</section>
+
+<!-- ============ 模块2 单层感知机实验台 ============ -->
+<section class="mod" id="mod2">
+  <h3><span class="mod-no">2</span>单层感知机实验台 <span class="mod-tag">原理可视化</span></h3>
+  <div class="taskbox">
+    任务:这是一个有 3 个输入的人工神经元。拖动滑块改变输入 x、权重 w 和偏置 b,观察加权求和值 z 与输出 y 如何变化;再切换不同的激活函数,看看右侧函数曲线上“当前工作点”的移动。试一试:能否让 Sigmoid 输出恰好接近 0.5?
+  </div>
+  <div class="grid2-13">
+    <div class="subcard">
+      <h4>神经元结构(实时联动)</h4>
+      <svg id="pSvg" viewBox="0 0 560 300" aria-label="感知机示意图"></svg>
+      <div class="formula" id="pFormula">z = w₁x₁ + w₂x₂ + w₃x₃ + b</div>
+      <div class="value-panel" id="pValues"></div>
+    </div>
+    <div class="subcard">
+      <h4>参数控制台</h4>
+      <div id="pSliders"></div>
+      <div class="act-tabs" id="actTabs">
+        <button data-act="step" class="on">阶跃函数</button>
+        <button data-act="sigmoid">Sigmoid</button>
+        <button data-act="relu">ReLU</button>
+      </div>
+      <div class="canvas-wrap"><canvas id="actCanvas" width="440" height="220"></canvas></div>
+      <div class="statline">红点 = 当前 (z, y) 工作点。激活函数像一个 if 语句,决定神经元“是否继续向下传递信号、传多强”。</div>
+      <div class="btnrow"><button id="pTaskBtn">✔ 挑战:让 Sigmoid 输出落在 0.48~0.52</button></div>
+      <div class="feedback" id="pFb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块3 感知机实现逻辑门 ============ -->
+<section class="mod" id="mod3">
+  <h3><span class="mod-no">3</span>用感知机实现逻辑“与 / 或”门 <span class="mod-tag">数据/模型任务</span></h3>
+  <div class="taskbox">
+    任务:罗森布拉特的感知机“Mark-1”曾学会识别字母,它的本领来自合适的权重。现在请你当一次“训练算法”:选择目标逻辑门,调节 w₁、w₂ 和偏置 b,使真值表中 4 行输入的输出全部正确(输出规则:z&gt;0 输出1,否则输出0)。全对即过关!
+  </div>
+  <div class="grid2">
+    <div class="subcard">
+      <h4>参数调节</h4>
+      <div style="margin-bottom:8px">
+        目标逻辑门:
+        <select id="gateSel">
+          <option value="AND">与门 AND(两个都为1才输出1)</option>
+          <option value="OR">或门 OR(有一个为1就输出1)</option>
+        </select>
+      </div>
+      <div class="slider-row"><label>权重 w₁</label><input type="range" id="gw1" min="-2" max="2" step="0.1" value="0.3"><output id="gw1o">0.3</output></div>
+      <div class="slider-row"><label>权重 w₂</label><input type="range" id="gw2" min="-2" max="2" step="0.1" value="0.3"><output id="gw2o">0.3</output></div>
+      <div class="slider-row"><label>偏置 b</label><input type="range" id="gb" min="-3" max="3" step="0.1" value="0.5"><output id="gbo">0.5</output></div>
+      <div class="formula">y = (w₁x₁ + w₂x₂ + b &gt; 0) ? 1 : 0</div>
+      <div class="btnrow">
+        <button class="primary" id="gateCheck">判定是否过关</button>
+        <button id="gateHint1">提示1</button>
+        <button id="gateHint2">提示2</button>
+        <button class="ghost" id="gateReset">重置参数</button>
+      </div>
+      <div class="feedback" id="gateFb"></div>
+      <div class="hintbox" id="gateHintBox"></div>
+    </div>
+    <div class="subcard">
+      <h4>真值表(实时计算)</h4>
+      <table class="tt" id="gateTable">
+        <thead><tr><th>x₁</th><th>x₂</th><th>z = w₁x₁+w₂x₂+b</th><th>感知机输出</th><th>目标</th><th>判定</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="statline">思考:为什么“异或 XOR”用一层感知机怎么调都调不出来?这正是明斯基指出的单层感知机只能解决“线性可分”问题的局限,后来靠<b>多层</b>网络才解决了线性不可分问题。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块4 多层感知机搭建器 + 前向传播 ============ -->
+<section class="mod" id="mod4">
+  <h3><span class="mod-no">4</span>多层感知机搭建器 &amp; 前向传播单步执行 <span class="mod-tag">原理可视化 · 动态模拟</span></h3>
+  <div class="taskbox">
+    任务:1986年辛顿等人的误差反向传播算法让“多层”网络可以训练。请为鸢尾花分类任务(输入4个特征、输出3个类别)搭一个多层感知机:增减隐藏层与神经元,观察结构图和参数量;再用“单步”按钮逐层执行一次前向传播,看数据如何一层层变成分类结果。
+  </div>
+  <div class="subcard" style="margin-bottom:14px">
+    <h4>网络结构设计(输入层4个神经元 → 隐藏层 → 输出层3个神经元)</h4>
+    <div class="btnrow">
+      <button id="mlpAddLayer">＋ 增加隐藏层</button>
+      <button id="mlpDelLayer">－ 减少隐藏层</button>
+      <span id="mlpLayerCtrls" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+    </div>
+    <svg id="mlpSvg" viewBox="0 0 900 360"></svg>
+    <div class="statline">当前结构:<b id="mlpShape"></b> · 连接线(权重)数:<b id="mlpWCount"></b> · 加上偏置后总参数量:<b id="mlpPCount"></b>。层数和神经元越多,参数越多——这就是“隐藏层不能盲目多多益善”的原因之一:更难训练、更耗算力、需要更多数据。</div>
+  </div>
+  <div class="grid2">
+    <div class="subcard">
+      <h4>前向传播控制台</h4>
+      <div style="margin-bottom:8px">
+        输入样本:
+        <select id="fpSample">
+          <option value="0">样本A 花萼5.1,3.5 花瓣1.4,0.2(像山鸢尾)</option>
+          <option value="1">样本B 花萼5.9,2.8 花瓣4.3,1.3(像变色鸢尾)</option>
+          <option value="2">样本C 花萼6.6,3.0 花瓣5.5,2.0(像弗吉尼亚鸢尾)</option>
+        </select>
+      </div>
+      <div class="btnrow">
+        <button class="primary" id="fpRun">▶ 运行</button>
+        <button id="fpPause">⏸ 暂停</button>
+        <button id="fpStep">⏭ 单步</button>
+        <button class="ghost" id="fpReset">↺ 重置</button>
+      </div>
+      <div class="statline">当前进度:<b id="fpStage">未开始</b>(网络权重为教学演示用的随机值,尚未训练,所以结果不一定对——训练的意义就是找到合适的权重!)</div>
+      <div class="value-panel" id="fpDetail">点击“单步”或“运行”,观察每一层的计算。</div>
+    </div>
+    <div class="subcard">
+      <h4>各层激活值(逐层点亮)</h4>
+      <div class="layer-vals" id="fpVals"></div>
+      <div class="probbars" id="fpProbs"></div>
+      <div class="feedback" id="fpFb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块5 鸢尾花分类训练模拟 ============ -->
+<section class="mod" id="mod5">
+  <h3><span class="mod-no">5</span>实践活动:训练鸢尾花分类模型(教学模拟) <span class="mod-tag">动态模拟 · 数据/模型任务</span></h3>
+  <div class="taskbox">
+    任务:教材实践活动要求“用全连接神经网络训练鸢尾花分类模型”。这里内置了一份合成鸢尾花数据(150条,3类,每条含花萼长/宽、花瓣长/宽4个特征),网页里的小型全连接神经网络(4→8→3)会真的用梯度下降来学习。选择学习率→点“开始训练”,观察损失下降、准确率上升;训练完成后在右侧输入一朵“新花”试试推理。
+  </div>
+  <div class="grid2">
+    <div class="subcard">
+      <h4>训练控制台</h4>
+      <div style="margin-bottom:8px">
+        学习率:
+        <select id="irisLr">
+          <option value="0.02">0.02(慢而稳)</option>
+          <option value="0.08" selected>0.08(推荐)</option>
+          <option value="0.3">0.3(较快,可能震荡)</option>
+          <option value="2.5">2.5(过大,试试看会怎样)</option>
+        </select>
+        &nbsp;训练轮次上限:<span class="kv">120</span>
+      </div>
+      <div class="btnrow">
+        <button class="primary" id="irisRun">▶ 开始训练</button>
+        <button id="irisPause">⏸ 暂停</button>
+        <button id="irisStep">⏭ 单步(1轮)</button>
+        <button class="ghost" id="irisReset">↺ 重置</button>
+      </div>
+      <div class="statline">轮次 <b id="irisEp">0</b>/120 · 损失 <b id="irisLoss">—</b> · 训练准确率 <b id="irisAcc">—</b></div>
+      <div class="canvas-wrap"><canvas id="irisCanvas" width="520" height="250"></canvas></div>
+      <div class="legend"><span><i style="background:#26d7f0"></i>损失 Loss</span><span><i style="background:#34d399"></i>准确率 Accuracy</span></div>
+      <div class="feedback" id="irisFb"></div>
+    </div>
+    <div class="subcard">
+      <h4>模型推理:输入一朵“新花”</h4>
+      <div class="slider-row"><label>花萼长(cm)</label><input type="range" id="if0" min="4" max="8" step="0.1" value="5.8"><output id="if0o">5.8</output></div>
+      <div class="slider-row"><label>花萼宽(cm)</label><input type="range" id="if1" min="2" max="4.5" step="0.1" value="3.0"><output id="if1o">3.0</output></div>
+      <div class="slider-row"><label>花瓣长(cm)</label><input type="range" id="if2" min="1" max="7" step="0.1" value="4.3"><output id="if2o">4.3</output></div>
+      <div class="slider-row"><label>花瓣宽(cm)</label><input type="range" id="if3" min="0.1" max="2.6" step="0.1" value="1.3"><output id="if3o">1.3</output></div>
+      <div class="btnrow"><button class="primary" id="irisInfer">🔍 推理:这是哪一类鸢尾花?</button></div>
+      <div class="probbars" id="irisProbs"></div>
+      <div class="feedback" id="irisInferFb"></div>
+      <div class="statline">进一步思考(教材P50):同样的网络结构改成回归任务,能不能预测身高?在 BaseNN 里只需把 nn('cls') 改成 nn('reg') 并调整输出维度。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块6 框架知识闯关 ============ -->
+<section class="mod" id="mod6">
+  <h3><span class="mod-no">6</span>深度学习知识闯关 <span class="mod-tag">即时反馈练习</span></h3>
+  <div class="taskbox">
+    任务:回顾“从浅层学习到深度学习”与“深度学习的开发工具”。每题点选答案立即判分;答错会有说明,可换选项重试;卡住了就用“提示1/提示2”。
+  </div>
+  <div id="quizWrap"></div>
+  <div class="statline">已答对 <b id="quizScore">0</b> / <b id="quizTotal">0</b> 题</div>
+  <div class="feedback" id="quizFb"></div>
+</section>
+
+<!-- ============ 模块7 实验记录台 ============ -->
+<section class="mod" id="mod7">
+  <h3><span class="mod-no">7</span>实验记录台 &amp; 学习小结导出 <span class="mod-tag">成果输出</span></h3>
+  <div class="taskbox">
+    任务:像真正的研究者一样留下实验档案。下方自动记录了你在本页的每一次实验;请再用自己的话写一段学习小结(如:什么是权重?为什么需要多层?深度学习最大优势是什么?),然后导出保存。数据只存在本机浏览器中。
+  </div>
+  <div class="progress-chips" id="progChips"></div>
+  <div class="grid2">
+    <div class="subcard">
+      <h4>自动实验记录</h4>
+      <div class="log-list" id="logList"><div>暂无记录,先去上面做实验吧!</div></div>
+    </div>
+    <div class="subcard">
+      <h4>我的学习小结</h4>
+      <textarea id="summaryText" rows="7" style="width:100%" placeholder="例:今天我理解了神经元的输出=激活函数(加权求和+偏置)。权重像突触强度,训练就是在找合适的权重……"></textarea>
+      <div class="btnrow">
+        <button id="summarySave">💾 保存小结</button>
+        <button class="primary" id="exportJson">⬇ 导出JSON档案</button>
+        <button id="exportTxt">⬇ 导出文本报告</button>
+        <button class="danger" id="clearData">🗑 清除本机学习数据</button>
+      </div>
+      <div class="feedback" id="recFb"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div>第2单元 洞明世事:机器能识别 · 第1节 神经网络与深度学习(教材P44—52) · 神经实验室</div>
+  <div>本页面为教学模拟器,训练过程为教学模拟,结果仅用于学习;数据仅保存在本机浏览器。</div>
+</footer>
+
+<script>
+"use strict";
+/* ========================================================
+   第1节 神经网络与深度学习 · 神经实验室
+   全部逻辑均在本文件内实现,无任何外部依赖。
+   ======================================================== */
+var PREFIX = "ai8x_u2l1_";
+function $(id){ return document.getElementById(id); }
+function fmt(x, n){ return Number(x).toFixed(n === undefined ? 2 : n); }
+
+/* ---------- 本机存储与记录 ---------- */
+function loadJSON(key, dft){
+  try{
+    var raw = localStorage.getItem(PREFIX + key);
+    return raw ? JSON.parse(raw) : dft;
+  }catch(e){ return dft; }
+}
+function saveJSON(key, val){
+  try{ localStorage.setItem(PREFIX + key, JSON.stringify(val)); }catch(e){}
+}
+var expLog = loadJSON("log", []);
+var progress = loadJSON("progress", {});
+var MODULE_NAMES = {
+  mod1:"① 神经元配对", mod2:"② 感知机实验台", mod3:"③ 逻辑门挑战",
+  mod4:"④ 多层网络与前向传播", mod5:"⑤ 鸢尾花训练", mod6:"⑥ 知识闯关"
+};
+function nowStr(){
+  var d = new Date();
+  function p(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+function addLog(mod, msg){
+  expLog.push({ t: nowStr(), mod: mod, msg: msg });
+  if(expLog.length > 200) expLog = expLog.slice(-200);
+  saveJSON("log", expLog);
+  renderLog();
+}
+function markDone(modId, detail){
+  progress[modId] = { done:true, detail:detail || "", t: nowStr() };
+  saveJSON("progress", progress);
+  renderChips();
+}
+function renderLog(){
+  var box = $("logList");
+  if(!expLog.length){ box.innerHTML = "<div>暂无记录,先去上面做实验吧!</div>"; return; }
+  var html = "";
+  for(var i = expLog.length - 1; i >= 0; i--){
+    var e = expLog[i];
+    html += "<div>[" + e.t + "] " + e.mod + " · " + e.msg + "</div>";
+  }
+  box.innerHTML = html;
+}
+function renderChips(){
+  var wrap = $("progChips"); wrap.innerHTML = "";
+  Object.keys(MODULE_NAMES).forEach(function(id){
+    var c = document.createElement("span");
+    var p = progress[id];
+    c.className = "chip" + (p && p.done ? " done" : "");
+    c.textContent = MODULE_NAMES[id] + (p && p.done ? " ✔" : " ・");
+    wrap.appendChild(c);
+  });
+}
+function showFb(id, cls, html){
+  var el = $(id);
+  el.className = "feedback show " + cls;
+  el.innerHTML = html;
+}
+function hideFb(id){ $(id).className = "feedback"; }
+
+/* 可复现随机数(教学演示用) */
+function mulberry32(seed){
+  var a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ========================================================
+   模块1:生物神经元与人工神经元配对
+   ======================================================== */
+var PAIR_DATA = [
+  { bio:"树突:接收其他神经元传来的信号", ai:"输入 x:接收上一层传来的数据" },
+  { bio:"突触强度:连接有强有弱,可以改变", ai:"权重 w:每个输入的重要程度,训练时不断调整" },
+  { bio:"细胞体:把收到的信号汇总整合", ai:"加权求和 Σ:计算 w·x 的总和再加偏置 b" },
+  { bio:"达到阈值才发放神经冲动", ai:"激活函数:像 if 语句,决定是否/如何输出信号" },
+  { bio:"轴突末梢:把信号传给下一个神经元", ai:"输出 y:把结果传给下一层神经元" }
+];
+var pairState = { selLeft:-1, links:{}, hintUsed:0, tries:0 };
+function pairShuffleOrder(){
+  var idx = PAIR_DATA.map(function(_, i){ return i; });
+  var rnd = mulberry32(Date.now() & 0xffff);
+  for(var i = idx.length - 1; i > 0; i--){
+    var j = Math.floor(rnd() * (i + 1));
+    var t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+  }
+  return idx;
+}
+var pairRightOrder = pairShuffleOrder();
+function renderPairs(){
+  var L = $("pairLeft"), R = $("pairRight");
+  L.innerHTML = ""; R.innerHTML = "";
+  PAIR_DATA.forEach(function(p, i){
+    var d = document.createElement("div");
+    d.className = "pair-item" + (pairState.selLeft === i ? " sel" : "") + (pairState.links[i] !== undefined ? " linked" : "");
+    var chip = pairState.links[i] !== undefined ? '<span class="tagchip">连' + "ABCDE"[pairState.links[i]] + "</span>" : "";
+    d.innerHTML = "🧬 " + p.bio + chip;
+    d.onclick = function(){
+      pairState.selLeft = (pairState.selLeft === i) ? -1 : i;
+      renderPairs();
+    };
+    L.appendChild(d);
+  });
+  pairRightOrder.forEach(function(origIdx, pos){
+    var d = document.createElement("div");
+    var usedBy = -1;
+    Object.keys(pairState.links).forEach(function(k){ if(pairState.links[k] === pos) usedBy = +k; });
+    d.className = "pair-item" + (usedBy >= 0 ? " linked" : "");
+    d.innerHTML = '<span class="tagchip">' + "ABCDE"[pos] + "</span>⚙ " + PAIR_DATA[origIdx].ai;
+    d.onclick = function(){
+      if(pairState.selLeft >= 0){
+        Object.keys(pairState.links).forEach(function(k){
+          if(pairState.links[k] === pos) delete pairState.links[k];
+        });
+        pairState.links[pairState.selLeft] = pos;
+        pairState.selLeft = -1;
+        renderPairs();
+      } else if(usedBy >= 0){
+        delete pairState.links[usedBy];
+        renderPairs();
+      }
+    };
+    R.appendChild(d);
+  });
+}
+$("pairCheck").onclick = function(){
+  var linked = Object.keys(pairState.links).length;
+  if(linked < PAIR_DATA.length){
+    showFb("pairFb", "info", "还有 " + (PAIR_DATA.length - linked) + " 组没有连线,先把 5 组都连上再判分。");
+    return;
+  }
+  pairState.tries++;
+  var right = 0;
+  var leftDivs = $("pairLeft").children;
+  PAIR_DATA.forEach(function(p, i){
+    var pos = pairState.links[i];
+    var origIdx = pairRightOrder[pos];
+    var hit = (origIdx === i);
+    if(hit) right++;
+    leftDivs[i].classList.add(hit ? "hit" : "miss");
+  });
+  if(right === PAIR_DATA.length){
+    showFb("pairFb", "ok", "🎉 全部正确!你已经看懂了 M-P 模型的设计思路:<b>权重模仿突触强度,激活函数模仿阈值发放</b>。第 " + pairState.tries + " 次尝试成功。");
+    markDone("mod1", "配对5/5,尝试" + pairState.tries + "次");
+    addLog("模块1", "神经元配对全部正确(尝试" + pairState.tries + "次,用提示" + pairState.hintUsed + "次)");
+  }else{
+    showFb("pairFb", "bad", "答对 " + right + "/5 组。红色边框的是错误项,点击它可拆掉重连。想想:哪个部件是“可以在训练中改变的数值”?");
+    addLog("模块1", "配对判分:" + right + "/5");
+  }
+};
+$("pairHint1").onclick = function(){
+  pairState.hintUsed++;
+  $("pairHintBox").className = "hintbox show";
+  $("pairHintBox").innerHTML = "提示1:先抓住“信号流动方向”——生物神经元是 树突→细胞体→轴突,人工神经元是 输入→加权求和→输出,按顺序一一对应。";
+};
+$("pairHint2").onclick = function(){
+  pairState.hintUsed++;
+  $("pairHintBox").className = "hintbox show";
+  $("pairHintBox").innerHTML = "提示2:剩下两组是“可调节的强度”和“要不要发放”。突触强度会变强变弱 → 对应训练中不断调整的<b>权重 w</b>;达到阈值才发放 → 对应<b>激活函数</b>。";
+};
+$("pairReset").onclick = function(){
+  pairState = { selLeft:-1, links:{}, hintUsed:0, tries:0 };
+  pairRightOrder = pairShuffleOrder();
+  hideFb("pairFb");
+  $("pairHintBox").className = "hintbox";
+  renderPairs();
+};
+renderPairs();
+
+/* ========================================================
+   模块2:单层感知机实验台
+   ======================================================== */
+var pState = {
+  x:[0.5, -0.3, 0.8],
+  w:[0.6, 0.4, -0.5],
+  b:0.1,
+  act:"step"
+};
+var P_SLIDERS = [
+  { key:"x0", label:"输入 x₁", min:-1, max:1, get:function(){return pState.x[0];}, set:function(v){pState.x[0]=v;} },
+  { key:"x1", label:"输入 x₂", min:-1, max:1, get:function(){return pState.x[1];}, set:function(v){pState.x[1]=v;} },
+  { key:"x2", label:"输入 x₃", min:-1, max:1, get:function(){return pState.x[2];}, set:function(v){pState.x[2]=v;} },
+  { key:"w0", label:"权重 w₁", min:-2, max:2, get:function(){return pState.w[0];}, set:function(v){pState.w[0]=v;} },
+  { key:"w1", label:"权重 w₂", min:-2, max:2, get:function(){return pState.w[1];}, set:function(v){pState.w[1]=v;} },
+  { key:"w2", label:"权重 w₃", min:-2, max:2, get:function(){return pState.w[2];}, set:function(v){pState.w[2]=v;} },
+  { key:"b",  label:"偏置 b",  min:-2, max:2, get:function(){return pState.b;},    set:function(v){pState.b=v;} }
+];
+(function buildPSliders(){
+  var wrap = $("pSliders");
+  P_SLIDERS.forEach(function(s){
+    var row = document.createElement("div");
+    row.className = "slider-row";
+    row.innerHTML = "<label>" + s.label + "</label>" +
+      '<input type="range" min="' + s.min + '" max="' + s.max + '" step="0.05" value="' + s.get() + '" id="ps_' + s.key + '">' +
+      '<output id="pso_' + s.key + '">' + fmt(s.get()) + "</output>";
+    wrap.appendChild(row);
+    $("ps_" + s.key).addEventListener("input", function(){
+      s.set(parseFloat(this.value));
+      $("pso_" + s.key).textContent = fmt(s.get());
+      updatePerceptron();
+    });
+  });
+})();
+function actFn(name, z){
+  if(name === "step") return z > 0 ? 1 : 0;
+  if(name === "sigmoid") return 1 / (1 + Math.exp(-z));
+  return Math.max(0, z);
+}
+var ACT_NAMES = { step:"阶跃函数", sigmoid:"Sigmoid", relu:"ReLU" };
+function pCompute(){
+  var z = pState.b;
+  for(var i = 0; i < 3; i++) z += pState.w[i] * pState.x[i];
+  return { z: z, y: actFn(pState.act, z) };
+}
+function drawPerceptronSVG(){
+  var r = pCompute();
+  var svg = $("pSvg");
+  var parts = [];
+  var inY = [60, 150, 240];
+  parts.push('<defs><marker id="arrw" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#26d7f0"/></marker></defs>');
+  for(var i = 0; i < 3; i++){
+    var wv = pState.w[i];
+    var thick = Math.min(6, 1 + Math.abs(wv) * 2.4);
+    var color = wv >= 0 ? "#26d7f0" : "#fb7185";
+    parts.push('<line x1="120" y1="' + inY[i] + '" x2="300" y2="150" stroke="' + color + '" stroke-width="' + thick + '" opacity="0.85" marker-end="url(#arrw)"/>');
+    parts.push('<circle cx="80" cy="' + inY[i] + '" r="30" fill="#0b1226" stroke="#26d7f0" stroke-width="2"/>');
+    parts.push('<text x="80" y="' + (inY[i] - 4) + '" text-anchor="middle" fill="#9dd8ff" font-size="13">x' + (i + 1) + "</text>");
+    parts.push('<text x="80" y="' + (inY[i] + 14) + '" text-anchor="middle" fill="#e9efff" font-size="14" font-family="monospace">' + fmt(pState.x[i]) + "</text>");
+    parts.push('<text x="196" y="' + (inY[i] + (150 - inY[i]) * 0.45 - 8) + '" text-anchor="middle" fill="' + color + '" font-size="12" font-family="monospace">w' + (i + 1) + "=" + fmt(wv) + "</text>");
+  }
+  parts.push('<circle cx="330" cy="150" r="46" fill="#141f3d" stroke="#a78bfa" stroke-width="3"/>');
+  parts.push('<text x="330" y="143" text-anchor="middle" fill="#c4b5fd" font-size="15">Σ + b</text>');
+  parts.push('<text x="330" y="165" text-anchor="middle" fill="#e9efff" font-size="14" font-family="monospace">z=' + fmt(r.z) + "</text>");
+  parts.push('<text x="330" y="215" text-anchor="middle" fill="#93a5cd" font-size="12">b=' + fmt(pState.b) + "</text>");
+  parts.push('<line x1="376" y1="150" x2="440" y2="150" stroke="#26d7f0" stroke-width="3" marker-end="url(#arrw)"/>');
+  parts.push('<rect x="440" y="118" width="72" height="64" rx="12" fill="#0b1226" stroke="#fbbf24" stroke-width="2"/>');
+  parts.push('<text x="476" y="143" text-anchor="middle" fill="#fde68a" font-size="12">' + ACT_NAMES[pState.act] + "</text>");
+  parts.push('<text x="476" y="168" text-anchor="middle" fill="#fff" font-size="15" font-family="monospace">f(z)</text>');
+  parts.push('<line x1="512" y1="150" x2="548" y2="150" stroke="#34d399" stroke-width="3" marker-end="url(#arrw)"/>');
+  parts.push('<text x="532" y="132" text-anchor="middle" fill="#34d399" font-size="14" font-family="monospace">y=' + fmt(r.y) + "</text>");
+  svg.innerHTML = parts.join("");
+}
+function drawActCurve(){
+  var cv = $("actCanvas"), ctx = cv.getContext("2d");
+  var W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#0b1226"; ctx.fillRect(0, 0, W, H);
+  var zMin = -4, zMax = 4, yMin = -0.5, yMax = (pState.act === "relu") ? 4 : 1.5;
+  function px(z){ return (z - zMin) / (zMax - zMin) * (W - 40) + 30; }
+  function py(y){ return H - 26 - (y - yMin) / (yMax - yMin) * (H - 44); }
+  ctx.strokeStyle = "#24345f"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(px(zMin), py(0)); ctx.lineTo(px(zMax), py(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px(0), py(yMin)); ctx.lineTo(px(0), py(yMax)); ctx.stroke();
+  ctx.fillStyle = "#93a5cd"; ctx.font = "11px monospace";
+  ctx.fillText("z", W - 16, py(0) - 6);
+  ctx.fillText("f(z)", px(0) + 6, 14);
+  for(var t = -4; t <= 4; t += 2){
+    ctx.fillText(String(t), px(t) - 6, py(0) + 14);
+  }
+  ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  var first = true;
+  for(var z = zMin; z <= zMax; z += 0.02){
+    var y = actFn(pState.act, z);
+    if(pState.act === "step" && Math.abs(z) < 0.02){ first = true; }
+    if(first){ ctx.moveTo(px(z), py(y)); first = false; }
+    else ctx.lineTo(px(z), py(y));
+  }
+  ctx.stroke();
+  var r = pCompute();
+  var zc = Math.max(zMin, Math.min(zMax, r.z));
+  ctx.fillStyle = "#fb7185";
+  ctx.beginPath(); ctx.arc(px(zc), py(actFn(pState.act, zc)), 6, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "rgba(251,113,133,.5)"; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(px(zc), py(0)); ctx.lineTo(px(zc), py(actFn(pState.act, zc))); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#fecdd3"; ctx.font = "12px monospace";
+  ctx.fillText("(" + fmt(r.z) + ", " + fmt(r.y) + ")", Math.min(px(zc) + 8, W - 110), py(actFn(pState.act, zc)) - 10);
+}
+function updatePerceptron(){
+  var r = pCompute();
+  drawPerceptronSVG();
+  drawActCurve();
+  $("pValues").textContent =
+    "z = " + fmt(pState.w[0]) + "×" + fmt(pState.x[0]) + " + " + fmt(pState.w[1]) + "×" + fmt(pState.x[1]) +
+    " + " + fmt(pState.w[2]) + "×" + fmt(pState.x[2]) + " + " + fmt(pState.b) + " = " + fmt(r.z, 3) +
+    "\ny = " + ACT_NAMES[pState.act] + "(z) = " + fmt(r.y, 3);
+}
+Array.prototype.forEach.call($("actTabs").children, function(btn){
+  btn.onclick = function(){
+    Array.prototype.forEach.call($("actTabs").children, function(b){ b.className = ""; });
+    btn.className = "on";
+    pState.act = btn.getAttribute("data-act");
+    updatePerceptron();
+  };
+});
+$("pTaskBtn").onclick = function(){
+  if(pState.act !== "sigmoid"){
+    showFb("pFb", "info", "请先把激活函数切换为 Sigmoid 再来挑战。");
+    return;
+  }
+  var r = pCompute();
+  if(r.y >= 0.48 && r.y <= 0.52){
+    showFb("pFb", "ok", "🎯 挑战成功!当前 z=" + fmt(r.z, 3) + ",Sigmoid(z)=" + fmt(r.y, 3) + "。你发现了吗:要让 Sigmoid 输出 0.5,就要让加权求和 z 接近 0。");
+    markDone("mod2", "Sigmoid=0.5挑战成功");
+    addLog("模块2", "感知机挑战成功:z=" + fmt(r.z, 3) + ", y=" + fmt(r.y, 3));
+  }else{
+    showFb("pFb", "bad", "当前输出 y=" + fmt(r.y, 3) + ",还不在 0.48~0.52 之间。提示:观察曲线,Sigmoid 在 z=0 处输出恰好 0.5,试着把 z 调到接近 0(可以调小某个权重或反向调偏置)。");
+    addLog("模块2", "感知机挑战未通过:y=" + fmt(r.y, 3));
+  }
+};
+updatePerceptron();
+
+/* ========================================================
+   模块3:感知机逻辑门
+   ======================================================== */
+var GATE_TRUTH = {
+  AND: [0, 0, 0, 1],
+  OR:  [0, 1, 1, 1]
+};
+function gateParams(){
+  return { w1: parseFloat($("gw1").value), w2: parseFloat($("gw2").value), b: parseFloat($("gb").value) };
+}
+function renderGateTable(){
+  var p = gateParams();
+  var target = GATE_TRUTH[$("gateSel").value];
+  var tb = $("gateTable").querySelector("tbody");
+  tb.innerHTML = "";
+  var combos = [[0,0],[0,1],[1,0],[1,1]];
+  var allOk = true;
+  combos.forEach(function(c, i){
+    var z = p.w1 * c[0] + p.w2 * c[1] + p.b;
+    var out = z > 0 ? 1 : 0;
+    var ok = (out === target[i]);
+    if(!ok) allOk = false;
+    var tr = document.createElement("tr");
+    tr.className = ok ? "rok" : "rbad";
+    tr.innerHTML = "<td>" + c[0] + "</td><td>" + c[1] + "</td><td>" + fmt(z) + "</td><td>" + out + "</td><td>" + target[i] + "</td><td>" + (ok ? "✔" : "✘") + "</td>";
+    tb.appendChild(tr);
+  });
+  $("gw1o").textContent = fmt(p.w1, 1);
+  $("gw2o").textContent = fmt(p.w2, 1);
+  $("gbo").textContent = fmt(p.b, 1);
+  return allOk;
+}
+["gw1","gw2","gb"].forEach(function(id){ $(id).addEventListener("input", renderGateTable); });
+$("gateSel").addEventListener("change", function(){
+  renderGateTable(); hideFb("gateFb");
+  $("gateHintBox").className = "hintbox";
+});
+$("gateCheck").onclick = function(){
+  var ok = renderGateTable();
+  var gname = $("gateSel").value === "AND" ? "与门" : "或门";
+  var p = gateParams();
+  if(ok){
+    showFb("gateFb", "ok", "🏆 过关!你为" + gname + "找到了一组可行参数:w₁=" + fmt(p.w1,1) + ", w₂=" + fmt(p.w2,1) + ", b=" + fmt(p.b,1) + "。训练算法做的事和你刚才一样——只不过它靠误差自动调参数。");
+    markDone("mod3", gname + "过关 w1=" + fmt(p.w1,1) + " w2=" + fmt(p.w2,1) + " b=" + fmt(p.b,1));
+    addLog("模块3", gname + "挑战过关(w₁=" + fmt(p.w1,1) + ", w₂=" + fmt(p.w2,1) + ", b=" + fmt(p.b,1) + ")");
+  }else{
+    showFb("gateFb", "bad", "还没全对,看真值表里打 ✘ 的行:输出比目标大,就该把对应权重或偏置调小;输出比目标小,则调大。");
+    addLog("模块3", gname + "判定未通过");
+  }
+};
+$("gateHint1").onclick = function(){
+  $("gateHintBox").className = "hintbox show";
+  $("gateHintBox").innerHTML = "提示1:先看输入 (0,0) 这一行,z 只剩偏置 b。与门和或门在 (0,0) 时都要输出 0,所以 b 必须是<b>负数</b>。";
+};
+$("gateHint2").onclick = function(){
+  $("gateHintBox").className = "hintbox show";
+  var g = $("gateSel").value;
+  $("gateHintBox").innerHTML = g === "AND" ?
+    "提示2(与门):要求“两个输入都为1”才能把 z 拉过 0,可试 w₁=1, w₂=1, b=−1.5 附近的组合。" :
+    "提示2(或门):要求“任何一个输入为1”就能把 z 拉过 0,可试 w₁=1, w₂=1, b=−0.5 附近的组合。";
+};
+$("gateReset").onclick = function(){
+  $("gw1").value = 0.3; $("gw2").value = 0.3; $("gb").value = 0.5;
+  renderGateTable(); hideFb("gateFb");
+  $("gateHintBox").className = "hintbox";
+};
+renderGateTable();
+
+/* ========================================================
+   模块4:多层感知机搭建器 + 前向传播
+   ======================================================== */
+var mlp = {
+  hidden: [5, 4],
+  weights: null, biases: null,
+  acts: null,
+  stage: 0,
+  timer: null
+};
+var FP_SAMPLES = [
+  [5.1, 3.5, 1.4, 0.2],
+  [5.9, 2.8, 4.3, 1.3],
+  [6.6, 3.0, 5.5, 2.0]
+];
+var FP_NORM = [8, 4.5, 7, 2.6];
+var IRIS_CLASSES = ["山鸢尾 setosa", "变色鸢尾 versicolor", "弗吉尼亚鸢尾 virginica"];
+function mlpSizes(){ return [4].concat(mlp.hidden).concat([3]); }
+function mlpInitWeights(){
+  var sizes = mlpSizes();
+  var rnd = mulberry32(20240412);
+  mlp.weights = []; mlp.biases = [];
+  for(var l = 0; l < sizes.length - 1; l++){
+    var W = [];
+    for(var i = 0; i < sizes[l]; i++){
+      var row = [];
+      for(var j = 0; j < sizes[l + 1]; j++) row.push((rnd() * 2 - 1) * 1.2);
+      W.push(row);
+    }
+    var b = [];
+    for(var j2 = 0; j2 < sizes[l + 1]; j2++) b.push((rnd() * 2 - 1) * 0.5);
+    mlp.weights.push(W); mlp.biases.push(b);
+  }
+}
+function mlpParamCounts(){
+  var sizes = mlpSizes();
+  var wc = 0, pc = 0;
+  for(var l = 0; l < sizes.length - 1; l++){
+    wc += sizes[l] * sizes[l + 1];
+    pc += sizes[l] * sizes[l + 1] + sizes[l + 1];
+  }
+  return { wc: wc, pc: pc };
+}
+function renderLayerCtrls(){
+  var wrap = $("mlpLayerCtrls");
+  wrap.innerHTML = "";
+  mlp.hidden.forEach(function(n, i){
+    var span = document.createElement("span");
+    span.style.cssText = "display:inline-flex;align-items:center;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:3px 8px;font-size:13px";
+    span.innerHTML = "隐藏层" + (i + 1) + ": <b class='mono' style='color:var(--acc)'>" + n + "</b> 个";
+    var minus = document.createElement("button");
+    minus.textContent = "−"; minus.style.padding = "0 8px";
+    minus.onclick = function(){ if(mlp.hidden[i] > 1){ mlp.hidden[i]--; mlpStructureChanged(); } };
+    var plus = document.createElement("button");
+    plus.textContent = "＋"; plus.style.padding = "0 8px";
+    plus.onclick = function(){ if(mlp.hidden[i] < 7){ mlp.hidden[i]++; mlpStructureChanged(); } };
+    span.appendChild(minus); span.appendChild(plus);
+    wrap.appendChild(span);
+  });
+}
+function drawMLP(){
+  var svg = $("mlpSvg");
+  var sizes = mlpSizes();
+  var L = sizes.length;
+  var W = 900, H = 360;
+  var parts = [];
+  var xs = [];
+  for(var l = 0; l < L; l++) xs.push(70 + l * (W - 140) / Math.max(1, L - 1));
+  function ys(n){
+    var arr = [], gap = Math.min(52, (H - 80) / Math.max(1, n - 1) || 0);
+    var start = H / 2 - gap * (n - 1) / 2;
+    for(var i = 0; i < n; i++) arr.push(n === 1 ? H / 2 : start + i * gap);
+    return arr;
+  }
+  var yss = sizes.map(ys);
+  for(var l2 = 0; l2 < L - 1; l2++){
+    var lit = mlp.stage > l2;
+    for(var i2 = 0; i2 < sizes[l2]; i2++){
+      for(var j2 = 0; j2 < sizes[l2 + 1]; j2++){
+        parts.push('<line x1="' + xs[l2] + '" y1="' + yss[l2][i2] + '" x2="' + xs[l2 + 1] + '" y2="' + yss[l2 + 1][j2] +
+          '" stroke="' + (lit ? "#26d7f0" : "#24345f") + '" stroke-width="' + (lit ? 1.4 : 0.8) + '" opacity="' + (lit ? 0.75 : 0.55) + '"/>');
+      }
+    }
+  }
+  var COLORS = { input:"#26d7f0", hidden:"#a78bfa", output:"#34d399" };
+  var LABELS = ["花萼长", "花萼宽", "花瓣长", "花瓣宽"];
+  for(var l3 = 0; l3 < L; l3++){
+    var type = l3 === 0 ? "input" : (l3 === L - 1 ? "output" : "hidden");
+    var lit2 = mlp.stage >= l3;
+    for(var k = 0; k < sizes[l3]; k++){
+      var glow = (mlp.stage === l3) ? ' filter="url(#glow)"' : "";
+      parts.push('<circle cx="' + xs[l3] + '" cy="' + yss[l3][k] + '" r="15" fill="' + (lit2 ? "#141f3d" : "#0b1226") +
+        '" stroke="' + COLORS[type] + '" stroke-width="' + (mlp.stage === l3 ? 3.2 : 1.6) + '"' + glow + "/>");
+      if(mlp.acts && mlp.acts[l3] && lit2){
+        parts.push('<text x="' + xs[l3] + '" y="' + (yss[l3][k] + 4) + '" text-anchor="middle" fill="#e9efff" font-size="9" font-family="monospace">' + fmt(mlp.acts[l3][k], 1) + "</text>");
+      }
+      if(l3 === 0){
+        parts.push('<text x="' + (xs[0] - 24) + '" y="' + (yss[0][k] + 4) + '" text-anchor="end" fill="#93a5cd" font-size="11">' + LABELS[k] + "</text>");
+      }
+      if(l3 === L - 1){
+        parts.push('<text x="' + (xs[L - 1] + 24) + '" y="' + (yss[L - 1][k] + 4) + '" fill="#93a5cd" font-size="11">类别' + (k + 1) + "</text>");
+      }
+    }
+    var title = l3 === 0 ? "输入层" : (l3 === L - 1 ? "输出层(softmax)" : "隐藏层" + l3);
+    parts.push('<text x="' + xs[l3] + '" y="24" text-anchor="middle" fill="' + COLORS[type] + '" font-size="13">' + title + "</text>");
+  }
+  svg.innerHTML = '<defs><filter id="glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' + parts.join("");
+  var counts = mlpParamCounts();
+  $("mlpShape").textContent = sizes.join(" → ");
+  $("mlpWCount").textContent = counts.wc;
+  $("mlpPCount").textContent = counts.pc;
+}
+function softmax(arr){
+  var m = Math.max.apply(null, arr);
+  var ex = arr.map(function(v){ return Math.exp(v - m); });
+  var s = ex.reduce(function(a, b){ return a + b; }, 0);
+  return ex.map(function(v){ return v / s; });
+}
+function fpInput(){
+  var raw = FP_SAMPLES[+$("fpSample").value];
+  return raw.map(function(v, i){ return v / FP_NORM[i]; });
+}
+function fpResetState(){
+  if(mlp.timer){ clearInterval(mlp.timer); mlp.timer = null; }
+  mlp.stage = 0;
+  mlp.acts = [fpInput()];
+  $("fpStage").textContent = "输入层已就绪(0/" + (mlpSizes().length - 1) + " 层已计算)";
+  $("fpDetail").textContent = "输入已归一化(除以最大值),点击“单步”开始逐层计算。\n输入向量 a0 = [" + mlp.acts[0].map(function(v){ return fmt(v); }).join(", ") + "]";
+  hideFb("fpFb");
+  $("fpProbs").innerHTML = "";
+  drawMLP();
+  renderFpVals();
+}
+function renderFpVals(){
+  var wrap = $("fpVals");
+  wrap.innerHTML = "";
+  var sizes = mlpSizes();
+  for(var l = 0; l < sizes.length; l++){
+    var d = document.createElement("div");
+    d.className = "layer-val" + (mlp.stage === l ? " cur" : "");
+    var name = l === 0 ? "输入层" : (l === sizes.length - 1 ? "输出层" : "隐藏层" + l);
+    var body = (mlp.acts && mlp.acts[l]) ? mlp.acts[l].map(function(v){ return fmt(v); }).join("<br>") : "(未计算)";
+    d.innerHTML = "<b>" + name + " (" + sizes[l] + "个)</b>" + body;
+    wrap.appendChild(d);
+  }
+}
+function fpStep(){
+  var sizes = mlpSizes();
+  var L = sizes.length;
+  if(mlp.stage >= L - 1){
+    if(mlp.timer){ clearInterval(mlp.timer); mlp.timer = null; }
+    return;
+  }
+  var l = mlp.stage;
+  var a = mlp.acts[l];
+  var W = mlp.weights[l], b = mlp.biases[l];
+  var z = [];
+  for(var j = 0; j < sizes[l + 1]; j++){
+    var s = b[j];
+    for(var i = 0; i < sizes[l]; i++) s += a[i] * W[i][j];
+    z.push(s);
+  }
+  var isLast = (l + 1 === L - 1);
+  var out = isLast ? softmax(z) : z.map(function(v){ return 1 / (1 + Math.exp(-v)); });
+  mlp.acts[l + 1] = out;
+  mlp.stage = l + 1;
+  var demoTerms = [];
+  for(var i2 = 0; i2 < Math.min(3, sizes[l]); i2++) demoTerms.push(fmt(W[i2][0]) + "×" + fmt(a[i2]));
+  if(sizes[l] > 3) demoTerms.push("…");
+  $("fpDetail").textContent =
+    "第 " + mlp.stage + " 层计算完成(" + (isLast ? "softmax 归一化" : "sigmoid 激活") + ")。\n" +
+    "以本层第1个神经元为例:\n  z = " + demoTerms.join(" + ") + " + b(" + fmt(b[0]) + ") = " + fmt(z[0], 3) +
+    "\n  a = " + (isLast ? "softmax" : "sigmoid") + "(z) = " + fmt(out[0], 3) +
+    "\n本层输出 = [" + out.map(function(v){ return fmt(v); }).join(", ") + "]";
+  $("fpStage").textContent = "已计算 " + mlp.stage + "/" + (L - 1) + " 层" + (mlp.stage === L - 1 ? " · 前向传播完成!" : "");
+  drawMLP(); renderFpVals();
+  if(mlp.stage === L - 1){
+    if(mlp.timer){ clearInterval(mlp.timer); mlp.timer = null; }
+    var probs = mlp.acts[L - 1];
+    var best = probs.indexOf(Math.max.apply(null, probs));
+    var pw = $("fpProbs"); pw.innerHTML = "";
+    IRIS_CLASSES.forEach(function(c, k){
+      var row = document.createElement("div");
+      row.className = "probbar";
+      row.innerHTML = "<span>" + c + "</span><div class='bar'><i style='width:" + (probs[k] * 100) + "%'></i></div><output>" + fmt(probs[k] * 100, 1) + "%</output>";
+      pw.appendChild(row);
+    });
+    showFb("fpFb", "ok", "前向传播完成:数据经过 " + (L - 1) + " 层变换,得到3个类别的概率,网络“猜”是 <b>" + IRIS_CLASSES[best] + "</b>。注意:权重是随机的,猜错很正常——接下来模块⑤我们就去训练!");
+    markDone("mod4", "结构" + mlpSizes().join("-") + " 前向传播完成");
+    addLog("模块4", "前向传播完成,结构 " + mlpSizes().join("→") + ",预测=" + IRIS_CLASSES[best]);
+  }
+}
+function mlpStructureChanged(){
+  mlpInitWeights();
+  renderLayerCtrls();
+  fpResetState();
+}
+$("mlpAddLayer").onclick = function(){
+  if(mlp.hidden.length >= 4){ showFb("fpFb", "info", "教学演示最多 4 个隐藏层。想想:真实的深度网络可以有几十上百层,为什么训练它们需要 GPU?"); return; }
+  mlp.hidden.push(4); mlpStructureChanged();
+  addLog("模块4", "增加隐藏层,结构变为 " + mlpSizes().join("→"));
+};
+$("mlpDelLayer").onclick = function(){
+  if(mlp.hidden.length <= 1){ showFb("fpFb", "info", "至少保留 1 个隐藏层——去掉所有隐藏层,就退回“单层感知机”了,只能解决线性可分问题。"); return; }
+  mlp.hidden.pop(); mlpStructureChanged();
+  addLog("模块4", "减少隐藏层,结构变为 " + mlpSizes().join("→"));
+};
+$("fpStep").onclick = fpStep;
+$("fpRun").onclick = function(){
+  if(mlp.timer) return;
+  if(mlp.stage >= mlpSizes().length - 1) fpResetState();
+  mlp.timer = setInterval(fpStep, 900);
+};
+$("fpPause").onclick = function(){
+  if(mlp.timer){ clearInterval(mlp.timer); mlp.timer = null; }
+};
+$("fpReset").onclick = function(){ fpResetState(); };
+$("fpSample").addEventListener("change", function(){ fpResetState(); });
+mlpInitWeights();
+renderLayerCtrls();
+fpResetState();
+
+/* ========================================================
+   模块5:鸢尾花分类训练(纯JS训练小网络,教学模拟)
+   ======================================================== */
+var iris = {
+  data: [], labels: [],
+  W1: null, b1: null, W2: null, b2: null,
+  H: 8, epoch: 0, maxEpoch: 120,
+  lossHist: [], accHist: [],
+  timer: null, trained: false
+};
+function gauss(rnd){
+  var u = 0, v = 0;
+  while(u === 0) u = rnd();
+  while(v === 0) v = rnd();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+function genIrisData(){
+  var spec = [
+    { m:[5.0, 3.4, 1.5, 0.25], s:[0.35, 0.30, 0.20, 0.10] },
+    { m:[5.9, 2.8, 4.3, 1.30], s:[0.50, 0.30, 0.45, 0.20] },
+    { m:[6.6, 3.0, 5.5, 2.00], s:[0.60, 0.30, 0.50, 0.25] }
+  ];
+  var rnd = mulberry32(88);
+  iris.data = []; iris.labels = [];
+  spec.forEach(function(sp, c){
+    for(var i = 0; i < 50; i++){
+      var x = sp.m.map(function(m, k){
+        var v = m + gauss(rnd) * sp.s[k];
+        return Math.max(0.1, v) / FP_NORM[k];
+      });
+      iris.data.push(x); iris.labels.push(c);
+    }
+  });
+}
+function irisInit(){
+  var rnd = mulberry32(2024);
+  iris.W1 = []; iris.b1 = []; iris.W2 = []; iris.b2 = [];
+  for(var i = 0; i < 4; i++){
+    var r = [];
+    for(var j = 0; j < iris.H; j++) r.push((rnd() * 2 - 1) * 0.8);
+    iris.W1.push(r);
+  }
+  for(var j1 = 0; j1 < iris.H; j1++) iris.b1.push(0);
+  for(var h = 0; h < iris.H; h++){
+    var r2 = [];
+    for(var k = 0; k < 3; k++) r2.push((rnd() * 2 - 1) * 0.8);
+    iris.W2.push(r2);
+  }
+  for(var k2 = 0; k2 < 3; k2++) iris.b2.push(0);
+  iris.epoch = 0; iris.lossHist = []; iris.accHist = []; iris.trained = false;
+}
+function irisForward(x){
+  var h = [], k;
+  for(var j = 0; j < iris.H; j++){
+    var s = iris.b1[j];
+    for(var i = 0; i < 4; i++) s += x[i] * iris.W1[i][j];
+    h.push(Math.tanh(s));
+  }
+  var z = [];
+  for(k = 0; k < 3; k++){
+    var s2 = iris.b2[k];
+    for(var j2 = 0; j2 < iris.H; j2++) s2 += h[j2] * iris.W2[j2][k];
+    z.push(s2);
+  }
+  return { h: h, p: softmax(z) };
+}
+function irisEpoch(){
+  var lr = parseFloat($("irisLr").value);
+  var N = iris.data.length;
+  var gW1 = iris.W1.map(function(r){ return r.map(function(){ return 0; }); });
+  var gb1 = iris.b1.map(function(){ return 0; });
+  var gW2 = iris.W2.map(function(r){ return r.map(function(){ return 0; }); });
+  var gb2 = iris.b2.map(function(){ return 0; });
+  var loss = 0, correct = 0;
+  for(var n = 0; n < N; n++){
+    var x = iris.data[n], y = iris.labels[n];
+    var f = irisForward(x);
+    loss += -Math.log(Math.max(1e-9, f.p[y]));
+    var pred = f.p.indexOf(Math.max.apply(null, f.p));
+    if(pred === y) correct++;
+    var dz = f.p.slice();
+    dz[y] -= 1;
+    for(var k = 0; k < 3; k++){
+      gb2[k] += dz[k];
+      for(var j = 0; j < iris.H; j++) gW2[j][k] += f.h[j] * dz[k];
+    }
+    for(var j2 = 0; j2 < iris.H; j2++){
+      var dh = 0;
+      for(var k2 = 0; k2 < 3; k2++) dh += dz[k2] * iris.W2[j2][k2];
+      var dzh = dh * (1 - f.h[j2] * f.h[j2]);
+      gb1[j2] += dzh;
+      for(var i = 0; i < 4; i++) gW1[i][j2] += x[i] * dzh;
+    }
+  }
+  for(var a = 0; a < 4; a++){ for(var b = 0; b < iris.H; b++){ iris.W1[a][b] -= lr * gW1[a][b] / N; } }
+  for(var b2i = 0; b2i < iris.H; b2i++) iris.b1[b2i] -= lr * gb1[b2i] / N;
+  for(var c = 0; c < iris.H; c++){ for(var d = 0; d < 3; d++){ iris.W2[c][d] -= lr * gW2[c][d] / N; } }
+  for(var d2 = 0; d2 < 3; d2++) iris.b2[d2] -= lr * gb2[d2] / N;
+  iris.epoch++;
+  var mLoss = loss / N, mAcc = correct / N;
+  iris.lossHist.push(mLoss); iris.accHist.push(mAcc);
+  return { loss: mLoss, acc: mAcc };
+}
+function drawIrisChart(){
+  var cv = $("irisCanvas"), ctx = cv.getContext("2d");
+  var W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#0b1226"; ctx.fillRect(0, 0, W, H);
+  var padL = 40, padR = 14, padT = 14, padB = 26;
+  ctx.strokeStyle = "#24345f";
+  ctx.strokeRect(padL, padT, W - padL - padR, H - padT - padB);
+  ctx.fillStyle = "#93a5cd"; ctx.font = "11px monospace";
+  ctx.fillText("轮次→", W - 54, H - 8);
+  if(!iris.lossHist.length){
+    ctx.fillText("等待训练…", padL + 20, H / 2);
+    return;
+  }
+  var n = iris.lossHist.length;
+  var maxLoss = Math.max(1.2, Math.min(6, Math.max.apply(null, iris.lossHist)));
+  function px(i){ return padL + i / Math.max(1, iris.maxEpoch - 1) * (W - padL - padR); }
+  function pyL(v){ return padT + (1 - Math.min(v, maxLoss) / maxLoss) * (H - padT - padB); }
+  function pyA(v){ return padT + (1 - v) * (H - padT - padB); }
+  for(var g = 0; g <= 4; g++){
+    var yy = padT + g / 4 * (H - padT - padB);
+    ctx.strokeStyle = "rgba(36,52,95,.6)";
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+    ctx.fillText(fmt(maxLoss * (1 - g / 4), 1), 6, yy + 4);
+  }
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#26d7f0";
+  ctx.beginPath();
+  for(var i = 0; i < n; i++){
+    if(i === 0) ctx.moveTo(px(i), pyL(iris.lossHist[i]));
+    else ctx.lineTo(px(i), pyL(iris.lossHist[i]));
+  }
+  ctx.stroke();
+  ctx.strokeStyle = "#34d399";
+  ctx.beginPath();
+  for(var i2 = 0; i2 < n; i2++){
+    if(i2 === 0) ctx.moveTo(px(i2), pyA(iris.accHist[i2]));
+    else ctx.lineTo(px(i2), pyA(iris.accHist[i2]));
+  }
+  ctx.stroke();
+}
+function irisUpdateStat(){
+  $("irisEp").textContent = iris.epoch;
+  $("irisLoss").textContent = iris.lossHist.length ? fmt(iris.lossHist[iris.lossHist.length - 1], 3) : "—";
+  $("irisAcc").textContent = iris.accHist.length ? fmt(iris.accHist[iris.accHist.length - 1] * 100, 1) + "%" : "—";
+}
+function irisTick(){
+  if(iris.epoch >= iris.maxEpoch){ irisStop(true); return; }
+  var r = irisEpoch();
+  irisUpdateStat(); drawIrisChart();
+  if(!isFinite(r.loss) || r.loss > 50){
+    irisStop(false);
+    showFb("irisFb", "bad", "⚠ 训练发散了!损失越来越大——这就是<b>学习率过大</b>的典型现象:每一步跨得太远,越走越偏。请点“重置”,换一个较小的学习率再试。");
+    addLog("模块5", "训练发散(学习率=" + $("irisLr").value + ")");
+    return;
+  }
+  if(iris.epoch >= iris.maxEpoch) irisStop(true);
+}
+function irisStop(finished){
+  if(iris.timer){ clearInterval(iris.timer); iris.timer = null; }
+  if(finished && iris.accHist.length){
+    var acc = iris.accHist[iris.accHist.length - 1];
+    iris.trained = true;
+    showFb("irisFb", "ok", "✅ 训练完成!最终训练准确率 <b>" + fmt(acc * 100, 1) + "%</b>,损失 " + fmt(iris.lossHist[iris.lossHist.length - 1], 3) + "。观察曲线:损失(青色)不断下降、准确率(绿色)不断上升——这就是“找合适权重”的过程。现在去右侧输入一朵新花做推理吧!");
+    markDone("mod5", "训练完成 acc=" + fmt(acc * 100, 1) + "% lr=" + $("irisLr").value);
+    addLog("模块5", "训练完成:轮次" + iris.epoch + ",学习率" + $("irisLr").value + ",准确率" + fmt(acc * 100, 1) + "%");
+  }
+}
+$("irisRun").onclick = function(){
+  if(iris.timer) return;
+  if(iris.epoch >= iris.maxEpoch){ showFb("irisFb", "info", "已到轮次上限,点“重置”后可重新训练。"); return; }
+  hideFb("irisFb");
+  iris.timer = setInterval(irisTick, 55);
+  addLog("模块5", "开始训练(学习率=" + $("irisLr").value + ")");
+};
+$("irisPause").onclick = function(){
+  if(iris.timer){ clearInterval(iris.timer); iris.timer = null; addLog("模块5", "暂停训练于第" + iris.epoch + "轮"); }
+};
+$("irisStep").onclick = function(){
+  if(iris.epoch < iris.maxEpoch){ irisTick(); }
+};
+$("irisReset").onclick = function(){
+  if(iris.timer){ clearInterval(iris.timer); iris.timer = null; }
+  irisInit(); irisUpdateStat(); drawIrisChart();
+  hideFb("irisFb"); $("irisProbs").innerHTML = ""; hideFb("irisInferFb");
+};
+["if0","if1","if2","if3"].forEach(function(id){
+  $(id).addEventListener("input", function(){ $(id + "o").textContent = this.value; });
+});
+$("irisInfer").onclick = function(){
+  var x = [+$("if0").value, +$("if1").value, +$("if2").value, +$("if3").value].map(function(v, i){ return v / FP_NORM[i]; });
+  var f = irisForward(x);
+  var pw = $("irisProbs"); pw.innerHTML = "";
+  IRIS_CLASSES.forEach(function(c, k){
+    var row = document.createElement("div");
+    row.className = "probbar";
+    row.innerHTML = "<span>" + c + "</span><div class='bar'><i style='width:" + (f.p[k] * 100) + "%'></i></div><output>" + fmt(f.p[k] * 100, 1) + "%</output>";
+    pw.appendChild(row);
+  });
+  var best = f.p.indexOf(Math.max.apply(null, f.p));
+  if(!iris.trained){
+    showFb("irisInferFb", "info", "模型还没训练(或没训练完),现在的预测基本是“瞎猜”。先在左侧完成训练,再对比推理结果的变化!");
+  }else{
+    showFb("irisInferFb", "ok", "模型判断:<b>" + IRIS_CLASSES[best] + "</b>(置信度 " + fmt(f.p[best] * 100, 1) + "%)。小经验:花瓣越小越像山鸢尾,花瓣长宽都大则更像弗吉尼亚鸢尾。");
+  }
+  addLog("模块5", "推理一次:预测=" + IRIS_CLASSES[best] + "(" + fmt(f.p[best] * 100, 1) + "%)" + (iris.trained ? "" : "(未训练)"));
+};
+genIrisData(); irisInit(); irisUpdateStat(); drawIrisChart();
+
+/* ========================================================
+   模块6:深度学习知识闯关
+   ======================================================== */
+var QUIZ = [
+  {
+    q:"1. “深度神经网络”中的“深度”指的是什么?",
+    opts:["网络的隐藏层数量多", "神经元的体积大", "输入的图片很清晰", "训练时间特别长"],
+    ans:0,
+    why:"“深度”指隐藏层多。2006年辛顿提出“深度学习”,指利用拥有多个隐藏层的神经网络进行机器学习。",
+    h1:"回想教材:深度学习是相对“浅层学习(隐藏层少)”而言的。",
+    h2:"和图像清晰度、训练时长都没关系,关键词是“层”。"
+  },
+  {
+    q:"2. 与传统机器学习相比,深度学习最大的优势是?",
+    opts:["完全不需要数据", "能在学习过程中逐层自主提取特征", "永远不会出错", "不需要计算机运行"],
+    ans:1,
+    why:"传统机器学习靠人工选特征;深度神经网络能在训练中自动从图像、语音、文本中逐层提取有效特征,甚至比人工分析更好。",
+    h1:"想想“分辨图像里是猫还是狗”为什么人工找特征很难。",
+    h2:"关键词:自动“提取特征”,不用人来挑。"
+  },
+  {
+    q:"3. 单层感知机的重大局限是什么?",
+    opts:["运行速度太慢", "只能解决“线性可分”问题", "只能处理彩色图像", "必须联网使用"],
+    ans:1,
+    why:"明斯基与派珀特从数学上证明:单层感知机只能解决线性可分问题(如与门、或门),解决不了异或这类线性不可分问题。",
+    h1:"回想模块③:一条直线能分开的数据叫什么?",
+    h2:"这正是“线性可分/线性不可分”那段拓展阅读的内容。"
+  },
+  {
+    q:"4. 下列哪个深度学习框架是百度研发的、中国首个产业级开源深度学习平台?",
+    opts:["TensorFlow", "PyTorch", "PaddlePaddle(飞桨)", "Keras"],
+    ans:2,
+    why:"PaddlePaddle(飞桨)由百度2016年发布,是中国首个自主研发、功能丰富、开源开放的产业级深度学习平台。",
+    h1:"TensorFlow和Keras是谷歌的,PyTorch是Facebook的。",
+    h2:"名字里带“Paddle(桨)”的就是飞桨。"
+  },
+  {
+    q:"5. 2022年上海人工智能实验室浦育团队发布的、面向中小学的开箱即用深度学习工具是?",
+    opts:["MMEdu", "CUDA", "AlexNet", "ImageNet"],
+    ans:0,
+    why:"MMEdu 于2022年12月发布,随后与 BaseML、BaseNN、XEduHub 合并为 XEdu,成为中小学学习人工智能的常用工具。",
+    h1:"CUDA是并行计算平台,AlexNet是网络模型,ImageNet是数据集/竞赛。",
+    h2:"名字里带“Edu(教育)”的那个。"
+  },
+  {
+    q:"6. 用 BaseNN 搭建分类网络时,最后一层通常使用哪个激活函数?",
+    opts:["relu", "tanh", "sigmoid", "softmax"],
+    ans:3,
+    why:"教材指出:对于分类模型来说,最后一层用的都是 softmax——它把输出变成一组和为1的概率。",
+    h1:"回想模块④输出层旁边标注的名字。",
+    h2:"它能把任意数值变成“概率”,三类概率加起来正好100%。"
+  }
+];
+var quizDone = {};
+function renderQuiz(){
+  var wrap = $("quizWrap");
+  $("quizTotal").textContent = QUIZ.length;
+  QUIZ.forEach(function(item, qi){
+    var box = document.createElement("div");
+    box.className = "quiz-q";
+    var optsHtml = item.opts.map(function(o, oi){
+      return "<button data-q='" + qi + "' data-o='" + oi + "'>" + "ABCD"[oi] + ". " + o + "</button>";
+    }).join("");
+    box.innerHTML = "<p class='qt'>" + item.q + "</p><div class='opts'>" + optsHtml + "</div>" +
+      "<div class='btnrow'><button class='ghost qh1' data-q='" + qi + "'>提示1</button><button class='ghost qh2' data-q='" + qi + "'>提示2</button></div>" +
+      "<div class='hintbox' id='qh_" + qi + "'></div><div class='feedback' id='qf_" + qi + "'></div>";
+    wrap.appendChild(box);
+  });
+  wrap.addEventListener("click", function(ev){
+    var t = ev.target;
+    if(t.tagName !== "BUTTON") return;
+    var qi = t.getAttribute("data-q");
+    if(qi === null) return;
+    qi = +qi;
+    var item = QUIZ[qi];
+    if(t.classList.contains("qh1")){
+      var hb = $("qh_" + qi); hb.className = "hintbox show"; hb.textContent = "提示1:" + item.h1;
+      return;
+    }
+    if(t.classList.contains("qh2")){
+      var hb2 = $("qh_" + qi); hb2.className = "hintbox show"; hb2.textContent = "提示2:" + item.h2;
+      return;
+    }
+    var oi = +t.getAttribute("data-o");
+    var fbId = "qf_" + qi;
+    var siblings = t.parentElement.children;
+    if(oi === item.ans){
+      Array.prototype.forEach.call(siblings, function(b){ b.classList.remove("wrong"); });
+      t.classList.add("right");
+      showFb(fbId, "ok", "✔ 正确!" + item.why);
+      if(!quizDone[qi]){
+        quizDone[qi] = true;
+        var got = Object.keys(quizDone).length;
+        $("quizScore").textContent = got;
+        addLog("模块6", "第" + (qi + 1) + "题答对(" + got + "/" + QUIZ.length + ")");
+        if(got === QUIZ.length){
+          showFb("quizFb", "ok", "🏅 六题全部通关!你已经掌握了本节的核心概念。");
+          markDone("mod6", "知识闯关6/6");
+          addLog("模块6", "知识闯关全部完成");
+        }
+      }
+    }else{
+      t.classList.add("wrong");
+      showFb(fbId, "bad", "✘ 不对哦。你选的是“" + item.opts[oi] + "”——再想想,可以用下面的提示,换个选项重试。");
+    }
+  });
+}
+renderQuiz();
+
+/* ========================================================
+   模块7:实验记录台与导出
+   ======================================================== */
+$("summaryText").value = loadJSON("summary", "");
+$("summarySave").onclick = function(){
+  saveJSON("summary", $("summaryText").value);
+  showFb("recFb", "ok", "小结已保存到本机浏览器(localStorage)。");
+  addLog("记录台", "保存学习小结(" + $("summaryText").value.length + "字)");
+};
+function buildReport(){
+  return {
+    unit:"第2单元 洞明世事:机器能识别",
+    lesson:"第1节 神经网络与深度学习(教材P44—52)",
+    exportTime: nowStr(),
+    moduleProgress: progress,
+    experimentLog: expLog,
+    summary: $("summaryText").value
+  };
+}
+function downloadFile(name, text, mime){
+  var blob = new Blob([text], { type: mime || "application/octet-stream" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 300);
+}
+$("exportJson").onclick = function(){
+  downloadFile("第1节_神经网络与深度学习_实验档案.json", JSON.stringify(buildReport(), null, 2), "application/json");
+  showFb("recFb", "ok", "JSON 档案已导出(浏览器下载)。");
+  addLog("记录台", "导出JSON档案");
+};
+$("exportTxt").onclick = function(){
+  var r = buildReport();
+  var lines = ["===== " + r.unit + " =====", r.lesson, "导出时间:" + r.exportTime, "", "--- 模块完成情况 ---"];
+  Object.keys(MODULE_NAMES).forEach(function(id){
+    var p = progress[id];
+    lines.push(MODULE_NAMES[id] + ":" + (p && p.done ? "已完成(" + p.detail + ")" : "未完成"));
+  });
+  lines.push("", "--- 实验记录 ---");
+  expLog.forEach(function(e){ lines.push("[" + e.t + "] " + e.mod + " · " + e.msg); });
+  lines.push("", "--- 学习小结 ---", $("summaryText").value || "(未填写)");
+  downloadFile("第1节_神经网络与深度学习_学习报告.txt", lines.join("\n"), "text/plain;charset=utf-8");
+  showFb("recFb", "ok", "文本报告已导出。");
+  addLog("记录台", "导出文本报告");
+};
+$("clearData").onclick = function(){
+  var keys = [];
+  for(var i = 0; i < localStorage.length; i++){
+    var k = localStorage.key(i);
+    if(k && k.indexOf(PREFIX) === 0) keys.push(k);
+  }
+  keys.forEach(function(k){ localStorage.removeItem(k); });
+  expLog = []; progress = {};
+  $("summaryText").value = "";
+  renderLog(); renderChips();
+  showFb("recFb", "info", "已清除本机保存的本节全部学习数据(共 " + keys.length + " 项)。");
+};
+renderLog();
+renderChips();
+</script>
+</body>
+</html>

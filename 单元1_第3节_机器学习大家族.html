@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第3节 机器学习大家族 · 算法博物馆</title>
+<style>
+:root{
+  --bg:#f5f0e6;
+  --bg2:#efe7d7;
+  --ink:#26333a;
+  --primary:#0f766e;
+  --primary-dark:#0b5a54;
+  --primary-light:#e0f2f0;
+  --gold:#c08a1f;
+  --gold-light:#fdf3dd;
+  --accent:#d97706;
+  --danger:#c2410c;
+  --ok:#15803d;
+  --card:#fffdf8;
+  --line:#e2d9c6;
+  --mono:"Consolas","Courier New",monospace;
+  --radius:16px;
+  --shadow:0 6px 20px rgba(60,45,20,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(15,118,110,.08), transparent 40%),
+    radial-gradient(circle at 90% 20%, rgba(192,138,31,.10), transparent 45%),
+    var(--bg);
+  color:var(--ink);
+  line-height:1.65;
+  min-height:100vh;
+}
+header.site{
+  background:linear-gradient(120deg,#0b3d3a 0%,#0f766e 55%,#14655e 100%);
+  color:#f3efe2;
+  padding:22px 28px 18px;
+  box-shadow:0 4px 16px rgba(0,0,0,.18);
+  position:relative;
+  overflow:hidden;
+}
+header.site::after{
+  content:"◇ ◆ ◇ ◆ ◇ ◆ ◇ ◆ ◇ ◆ ◇ ◆ ◇ ◆ ◇";
+  position:absolute;left:0;right:0;bottom:2px;
+  text-align:center;font-size:11px;letter-spacing:8px;color:rgba(243,233,200,.35);
+}
+.site-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;max-width:1180px;margin:0 auto}
+.crumb{font-size:14px;color:#cfe6df}
+.crumb b{color:#ffe9b3}
+h1.title{font-size:30px;margin-top:6px;letter-spacing:2px}
+h1.title small{font-size:15px;color:#bfe0d6;letter-spacing:1px;margin-left:12px}
+a.back{
+  color:#0b3d3a;background:#ffe9b3;border-radius:999px;padding:7px 18px;
+  text-decoration:none;font-weight:bold;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+a.back:hover{background:#ffd97a}
+nav.hallnav{
+  max-width:1180px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:8px;
+  padding:0 28px 4px;
+}
+nav.hallnav a{
+  color:#e8f4f0;text-decoration:none;font-size:13.5px;background:rgba(255,255,255,.12);
+  padding:5px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);
+}
+nav.hallnav a:hover{background:rgba(255,233,179,.28)}
+main{max-width:1180px;margin:26px auto 40px;padding:0 22px}
+section.hall{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);margin-bottom:30px;overflow:hidden;
+}
+.hall-head{
+  display:flex;align-items:center;gap:14px;padding:16px 22px;
+  background:linear-gradient(90deg,var(--gold-light),transparent 70%);
+  border-bottom:1px solid var(--line);
+}
+.hall-no{
+  min-width:52px;height:52px;border-radius:50%;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  box-shadow:0 3px 8px rgba(15,118,110,.35);
+}
+.hall-head h2{font-size:21px;color:var(--primary-dark)}
+.hall-head .sub{font-size:13px;color:#8a7a55}
+.hall-body{padding:20px 22px 24px}
+.task-note{
+  background:var(--primary-light);border-left:5px solid var(--primary);
+  padding:10px 14px;border-radius:8px;font-size:14.5px;margin-bottom:16px;
+}
+.task-note b{color:var(--primary-dark)}
+button{
+  font-family:inherit;font-size:14px;border:none;border-radius:10px;cursor:pointer;
+  padding:8px 18px;transition:transform .12s, box-shadow .12s, background .12s;
+}
+button:active{transform:scale(.96)}
+.btn-p{background:var(--primary);color:#fff;box-shadow:0 2px 6px rgba(15,118,110,.3)}
+.btn-p:hover{background:var(--primary-dark)}
+.btn-g{background:var(--gold);color:#fff}
+.btn-g:hover{background:#a3741a}
+.btn-o{background:#fff;border:1.5px solid var(--primary);color:var(--primary-dark)}
+.btn-o:hover{background:var(--primary-light)}
+.btn-warn{background:#fff4ec;border:1.5px solid var(--danger);color:var(--danger)}
+.btn-warn:hover{background:#ffe4d1}
+button:disabled{opacity:.45;cursor:not-allowed}
+.feedback{
+  margin-top:12px;padding:10px 14px;border-radius:10px;font-size:14.5px;display:none;
+}
+.feedback.show{display:block;animation:pop .25s}
+.feedback.ok{background:#e7f6ec;border:1px solid #b3dfc2;color:var(--ok)}
+.feedback.bad{background:#fdeee6;border:1px solid #f3c9ae;color:var(--danger)}
+.feedback.info{background:var(--gold-light);border:1px solid #ecd9a8;color:#7a5c12}
+@keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
+.hintbox{margin-top:10px;font-size:14px}
+.hintbox .hint-msg{
+  display:none;margin-top:8px;background:#fffbe8;border:1px dashed var(--gold);
+  border-radius:8px;padding:8px 12px;color:#7a5c12;
+}
+.hintbox .hint-msg.show{display:block}
+.chip-pool{
+  min-height:64px;background:var(--bg2);border:2px dashed #cabd9c;border-radius:12px;
+  padding:12px;display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;
+}
+.chip{
+  background:#fff;border:1.5px solid var(--primary);color:var(--primary-dark);
+  padding:7px 14px;border-radius:999px;font-size:14px;cursor:grab;user-select:none;
+  box-shadow:0 2px 5px rgba(0,0,0,.08);transition:box-shadow .15s;
+}
+.chip:hover{box-shadow:0 4px 10px rgba(15,118,110,.25)}
+.chip.selected{outline:3px solid var(--gold);outline-offset:2px}
+.chip.right{background:#e7f6ec;border-color:var(--ok);color:var(--ok)}
+.chip.wrong{background:#fdeee6;border-color:var(--danger);color:var(--danger)}
+.baskets{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.basket{
+  border-radius:14px;min-height:170px;padding:14px;
+  border:2.5px solid transparent;transition:border-color .2s, background .2s;
+}
+.basket h3{font-size:16.5px;margin-bottom:4px}
+.basket p.desc{font-size:12.5px;color:#6b6553;margin-bottom:10px}
+.basket .drop-zone{min-height:90px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.basket.sup{background:#e6f3f1;border-color:#8fc8c0}
+.basket.unsup{background:#fdf3dd;border-color:#e3c884}
+.basket.dragover{border-color:var(--accent);background:#fff}
+.m1-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.scoreband{font-size:14px;background:var(--primary-light);border-radius:8px;padding:5px 12px;color:var(--primary-dark)}
+.quiz-card{
+  border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;
+  background:#fffef9;
+}
+.quiz-card .qtext{font-size:15px;margin-bottom:10px}
+.quiz-card .qtext .qno{
+  display:inline-block;background:var(--gold);color:#fff;border-radius:6px;
+  font-size:12.5px;padding:1px 8px;margin-right:8px;
+}
+.quiz-opts{display:flex;gap:10px;flex-wrap:wrap}
+.quiz-opts button{background:#fff;border:1.5px solid #b9ccc9;color:var(--ink);padding:6px 20px}
+.quiz-opts button:hover{border-color:var(--primary)}
+.quiz-opts button.picked-ok{background:#e7f6ec;border-color:var(--ok);color:var(--ok);font-weight:bold}
+.quiz-opts button.picked-bad{background:#fdeee6;border-color:var(--danger);color:var(--danger)}
+.quiz-opts button.reveal{border-color:var(--ok);color:var(--ok)}
+.qwhy{display:none;font-size:13px;color:#666;margin-top:8px;background:#f4f7f6;padding:6px 10px;border-radius:8px}
+.qwhy.show{display:block}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.algo-card{perspective:900px;height:250px;cursor:pointer}
+.algo-inner{
+  position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d;
+}
+.algo-card.flipped .algo-inner{transform:rotateY(180deg)}
+.algo-face{
+  position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:16px;
+  display:flex;flex-direction:column;box-shadow:0 4px 12px rgba(60,45,20,.14);
+}
+.algo-front{
+  background:linear-gradient(150deg,#0f766e,#0b5a54);color:#fff;align-items:center;justify-content:center;text-align:center;
+}
+.algo-front .glyph{font-size:44px;margin-bottom:10px}
+.algo-front h3{font-size:18px;letter-spacing:1px}
+.algo-front .en{font-family:var(--mono);font-size:12px;color:#bfe0d6;margin-top:4px}
+.algo-front .badge{
+  margin-top:12px;background:rgba(255,233,179,.9);color:#7a5c12;font-size:12px;
+  border-radius:999px;padding:2px 12px;
+}
+.algo-front .tip{position:absolute;bottom:10px;font-size:11px;color:rgba(255,255,255,.55)}
+.algo-back{
+  background:#fffdf4;border:1.5px solid var(--gold);color:var(--ink);transform:rotateY(180deg);
+  font-size:12.8px;overflow:auto;
+}
+.algo-back h4{color:var(--gold);font-size:14.5px;margin-bottom:6px}
+.algo-back p{margin-bottom:6px}
+.algo-back .k{color:var(--primary-dark);font-weight:bold}
+.scene-item{
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fffef9;
+}
+.scene-item .stext{font-size:14.5px;margin-bottom:8px}
+.scene-item select{
+  font-family:inherit;font-size:14px;padding:5px 10px;border-radius:8px;border:1.5px solid #b9ccc9;background:#fff;
+}
+.scene-item .mark{font-size:14px;margin-left:10px;font-weight:bold}
+.lab-grid{display:grid;grid-template-columns:290px 1fr;gap:20px}
+@media(max-width:900px){.lab-grid{grid-template-columns:1fr}.baskets{grid-template-columns:1fr}}
+.panel{
+  background:#f7f4ea;border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+}
+.panel h4{font-size:15px;color:var(--primary-dark);margin-bottom:10px;border-bottom:1px dashed #cabd9c;padding-bottom:6px}
+.ctl{margin-bottom:12px;font-size:13.5px}
+.ctl label{display:flex;justify-content:space-between;margin-bottom:4px}
+.ctl label output{font-family:var(--mono);color:var(--accent);font-weight:bold}
+input[type=range]{width:100%;accent-color:var(--primary)}
+select,input[type=number],input[type=text]{
+  font-family:inherit;font-size:14px;padding:5px 8px;border-radius:8px;border:1.5px solid #c6bda2;background:#fff;
+}
+canvas{background:#fffef8;border:1px solid var(--line);border-radius:12px;max-width:100%;display:block}
+.metrics{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.metric{
+  background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 16px;text-align:center;min-width:120px;
+}
+.metric .v{font-family:var(--mono);font-size:20px;color:var(--primary-dark);font-weight:bold}
+.metric .l{font-size:12px;color:#8a7a55}
+table.rec{
+  width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.8px;margin-top:12px;background:#fff;
+}
+table.rec th,table.rec td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+table.rec th{background:var(--primary-light);color:var(--primary-dark);font-family:inherit}
+table.rec tr:nth-child(even) td{background:#fbf8ef}
+.legend{font-size:12.5px;color:#6b6553;margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 10px;vertical-align:-1px}
+.kbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.kstat{font-family:var(--mono);font-size:13.5px;background:#f7f4ea;border-radius:8px;padding:6px 12px}
+.sum-list{list-style:none;margin-bottom:14px}
+.sum-list li{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:9px 14px;border-bottom:1px dashed var(--line);font-size:14.5px;
+}
+.sum-list li .st{font-weight:bold}
+.st.done{color:var(--ok)}
+.st.todo{color:#a08a4f}
+textarea{
+  width:100%;min-height:96px;font-family:inherit;font-size:14px;border:1.5px solid #c6bda2;
+  border-radius:10px;padding:10px 12px;background:#fffef8;resize:vertical;
+}
+.export-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+footer.site{
+  background:#0b3d3a;color:#bcd8d0;text-align:center;font-size:13px;padding:18px 20px;line-height:1.9;
+}
+.mono{font-family:var(--mono)}
+.small-note{font-size:12.5px;color:#8a7a55;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="site-top">
+    <div>
+      <div class="crumb">清华大学出版社《信息科技》八年级下册 · <b>第1单元 神机妙算:机器能预测</b> · 教材 P19—P28</div>
+      <h1 class="title">第3节 机器学习大家族 <small>—— 算法博物馆 · 家族图鉴</small></h1>
+    </div>
+    <a class="back" href="./index.html">← 返回目录</a>
+  </div>
+  <nav class="hallnav">
+    <a href="#g1">展馆一 · 学习方式分拣站</a>
+    <a href="#g2">展馆二 · 任务判断厅</a>
+    <a href="#g3">展馆三 · 算法家族图鉴</a>
+    <a href="#g4">展馆四 · 投石车回归实验室</a>
+    <a href="#g5">展馆五 · K-means 聚类剧场</a>
+    <a href="#g6">展馆六 · 实验记录室</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hall" id="g1">
+  <div class="hall-head">
+    <div class="hall-no">壹</div>
+    <div>
+      <h2>学习方式分拣站:监督学习 vs 无监督学习</h2>
+      <div class="sub">对应教材 P19—P20 · 学习方式:监督学习和无监督学习</div>
+    </div>
+  </div>
+  <div class="hall-body">
+    <div class="task-note">
+      <b>任务:</b>下面每张卡片描述一个机器学习案例。把卡片<b>拖入</b>(或先点卡片、再点篮子)正确的篮子中,全部放完后点击「判分」。判断依据:数据中有没有人工标注的「目标/标签」。
+    </div>
+    <div class="chip-pool" id="m1pool"></div>
+    <div class="baskets">
+      <div class="basket sup" data-cat="sup" id="basketSup">
+        <h3>🎓 监督学习篮</h3>
+        <p class="desc">数据 = 特征 + 目标(标签),特征和目标一一对照</p>
+        <div class="drop-zone"></div>
+      </div>
+      <div class="basket unsup" data-cat="unsup" id="basketUnsup">
+        <h3>🔍 无监督学习篮</h3>
+        <p class="desc">数据没有人为标注,主要目的是发掘数据间的联系</p>
+        <div class="drop-zone"></div>
+      </div>
+    </div>
+    <div class="m1-bar">
+      <button class="btn-p" id="m1check">判分</button>
+      <button class="btn-o" id="m1retry">把放错的取回重试</button>
+      <button class="btn-o" id="m1reset">全部重来</button>
+      <span class="scoreband" id="m1score">得分:—</span>
+    </div>
+    <div class="feedback" id="m1fb"></div>
+    <div class="hintbox">
+      <button class="btn-g" id="m1hint1">提示 1</button>
+      <button class="btn-g" id="m1hint2">提示 2</button>
+      <div class="hint-msg" id="m1hintmsg1">提示1:问自己——这份数据里,每条记录有没有一个「标准答案」?比如「这张图是猫」「这个人的身高是165cm」。有标准答案的是监督学习。</div>
+      <div class="hint-msg" id="m1hintmsg2">提示2:出现「分成几群」「自动归堆」「发现相似」这类说法,而且<b>事先没人告诉机器答案</b>,通常是无监督学习;出现「预测」「识别某个已知类别」并且训练数据带标注,是监督学习。</div>
+    </div>
+  </div>
+</section>
+
+<section class="hall" id="g2">
+  <div class="hall-head">
+    <div class="hall-no">贰</div>
+    <div>
+      <h2>任务判断厅:回归、分类还是聚类?</h2>
+      <div class="sub">对应教材 P20—P21 · 学习任务:回归和分类;聚类属于无监督学习</div>
+    </div>
+  </div>
+  <div class="hall-body">
+    <div class="task-note">
+      <b>任务:</b>逐题判断下列任务属于<b>回归</b>(预测连续数值)、<b>分类</b>(归入预定义类别)还是<b>聚类</b>(无标注、自动分群)。点击选项即时判对错,全部答完自动统计得分。
+    </div>
+    <div id="m2list"></div>
+    <div class="m1-bar">
+      <button class="btn-o" id="m2redo">重做一遍</button>
+      <span class="scoreband" id="m2score">进度:0 / 8</span>
+    </div>
+    <div class="feedback" id="m2fb"></div>
+    <div class="hintbox">
+      <button class="btn-g" id="m2hint1">提示 1</button>
+      <button class="btn-g" id="m2hint2">提示 2</button>
+      <div class="hint-msg" id="m2hintmsg1">提示1:先看答案是不是一个「数」——如果预测的是价格、温度、距离、身高这类连续数值,就是回归。</div>
+      <div class="hint-msg" id="m2hintmsg2">提示2:再看有没有事先定义好的类别。有类别、且训练数据带标注 → 分类;没有任何标注、让机器自己「物以类聚」 → 聚类。</div>
+    </div>
+  </div>
+</section>
+
+<section class="hall" id="g3">
+  <div class="hall-head">
+    <div class="hall-no">叁</div>
+    <div>
+      <h2>算法家族图鉴:翻开每一张藏品卡</h2>
+      <div class="sub">对应教材 P25—P26 · 机器学习典型算法一览表(节选)</div>
+    </div>
+  </div>
+  <div class="hall-body">
+    <div class="task-note">
+      <b>任务:</b>点击卡片翻面,查看每个算法的「通俗解释、适合任务、典型应用与 BaseML 中的算法名」。翻完全部 6 张卡片,再完成下方「策展人考核:给场景选算法」。
+    </div>
+    <div class="card-grid" id="m3cards"></div>
+    <p class="small-note" id="m3progress">已查看 0 / 6 张藏品卡</p>
+
+    <h3 style="margin:22px 0 10px;color:var(--primary-dark);font-size:17px">🎯 策展人考核:给场景选算法</h3>
+    <div id="m3scenes"></div>
+    <div class="m1-bar">
+      <button class="btn-p" id="m3check">提交考核</button>
+      <button class="btn-o" id="m3redo">重选</button>
+      <span class="scoreband" id="m3score">得分:—</span>
+    </div>
+    <div class="feedback" id="m3fb"></div>
+    <div class="hintbox">
+      <button class="btn-g" id="m3hint1">提示 1</button>
+      <button class="btn-g" id="m3hint2">提示 2</button>
+      <div class="hint-msg" id="m3hintmsg1">提示1:先判断任务类型——预测数值选回归类算法;分成已知类别选分类算法;没有标签自动分群选 K-means。</div>
+      <div class="hint-msg" id="m3hintmsg2">提示2:数据大致沿直线分布 → 线性回归;呈弯曲趋势 → 多项式回归;想通过「一连串问题」做决定 → 决策树;「看邻居是谁」 → K近邻。</div>
+    </div>
+  </div>
+</section>
+
+<section class="hall" id="g4">
+  <div class="hall-head">
+    <div class="hall-no">肆</div>
+    <div>
+      <h2>投石车回归实验室:哪种算法拟合得更好?</h2>
+      <div class="sub">对应教材 P27 实践活动 · 投石落地距离预测的不同算法对比(本页用「拉力—落点距离」合成数据)</div>
+    </div>
+  </div>
+  <div class="hall-body">
+    <div class="task-note">
+      <b>任务:</b>投石车以不同拉力抛出石头,得到「拉力—落点距离」数据。① 用滑块调整<b>数据量、噪声、训练集比例</b>并生成数据;② 分别用<b>线性回归 / 二次多项式回归 / 八次多项式回归</b>拟合并对比 R 平方值;③ 观察哪种模型在<b>验证集</b>上表现最好,体会欠拟合与过拟合;④ 在下方选出你的结论。
+    </div>
+    <div class="lab-grid">
+      <div class="panel">
+        <h4>⚙ 实验控制台</h4>
+        <div class="ctl">
+          <label>数据量(条)<output id="labNVal">40</output></label>
+          <input type="range" id="labN" min="10" max="100" step="5" value="40">
+        </div>
+        <div class="ctl">
+          <label>噪声强度<output id="labNoiseVal">8</output></label>
+          <input type="range" id="labNoise" min="0" max="30" step="1" value="8">
+        </div>
+        <div class="ctl">
+          <label>训练集比例<output id="labSplitVal">80%</output></label>
+          <input type="range" id="labSplit" min="50" max="90" step="5" value="80">
+        </div>
+        <div class="ctl">
+          <label>随机种子</label>
+          <input type="number" id="labSeed" value="42" min="0" max="9999" style="width:100%">
+        </div>
+        <div class="ctl">
+          <label>拟合模型</label>
+          <select id="labModel" style="width:100%">
+            <option value="1">线性回归(直线)</option>
+            <option value="2" selected>二次多项式回归(抛物线)</option>
+            <option value="8">八次多项式回归(高弯曲)</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-p" id="labGen">① 生成数据</button>
+          <button class="btn-g" id="labFit">② 拟合模型</button>
+          <button class="btn-o" id="labReset">重置</button>
+        </div>
+        <div class="feedback" id="labfb" style="margin-top:12px"></div>
+      </div>
+      <div>
+        <canvas id="labCanvas" width="760" height="420"></canvas>
+        <div class="legend">
+          图例:<i style="background:#0f766e"></i>训练集数据点 <i style="background:#d97706"></i>验证集数据点 <i style="background:#c2410c;border-radius:2px;width:18px;height:3px"></i>拟合曲线
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="v" id="mR2t">—</div><div class="l">训练集 R²</div></div>
+          <div class="metric"><div class="v" id="mR2v">—</div><div class="l">验证集 R²</div></div>
+          <div class="metric"><div class="v" id="mNt">—</div><div class="l">训练 / 验证条数</div></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin:20px 0 6px;color:var(--primary-dark);font-size:16px">📋 算法效果对比表(自动记录最近 8 次拟合,模仿教材表 1.3.2)</h3>
+    <table class="rec">
+      <thead><tr><th>次序</th><th>模型</th><th>数据量</th><th>噪声</th><th>训练比例</th><th>训练 R²</th><th>验证 R²</th><th>诊断</th></tr></thead>
+      <tbody id="labTable"><tr><td colspan="8">尚未拟合,快去做实验吧!</td></tr></tbody>
+    </table>
+
+    <div style="margin-top:16px" class="panel">
+      <h4>🧠 总结分析:在这份「拉力—落点距离」数据上,哪种模型最合适?</h4>
+      <div class="quiz-opts" id="labConcl">
+        <button data-c="1">线性回归</button>
+        <button data-c="2">二次多项式回归</button>
+        <button data-c="8">八次多项式回归</button>
+      </div>
+      <div class="feedback" id="labConclFb"></div>
+      <div class="hintbox">
+        <button class="btn-g" id="labHint1">提示 1</button>
+        <button class="btn-g" id="labHint2">提示 2</button>
+        <div class="hint-msg" id="labHintmsg1">提示1:别只看训练集 R²!评判模型好坏要看它在<b>没见过的数据</b>(验证集)上的表现,这叫「泛化」。</div>
+        <div class="hint-msg" id="labHintmsg2">提示2:把噪声调大、数据量调小,再试八次多项式——训练 R² 很高、验证 R² 掉下来,这就是「过拟合」(死记硬背);直线拟合弯曲数据两个 R² 都不高,是「欠拟合」。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hall" id="g5">
+  <div class="hall-head">
+    <div class="hall-no">伍</div>
+    <div>
+      <h2>K-means 聚类剧场:看质心如何「安家」</h2>
+      <div class="sub">对应教材 P20 无监督学习 · 「给定一批数据,将其按照特点分成不同的类别」</div>
+    </div>
+  </div>
+  <div class="hall-body">
+    <div class="task-note">
+      <b>任务:</b>① 点击「撒点」在舞台上生成一批<b>没有任何标签</b>的数据点;② 选择 K 值并「放置质心」;③ 用<b>单步</b>观察两个动作的交替:数据点投奔最近的质心(染色)→ 质心移动到本簇的平均位置;④ 反复单步或点「自动播放」,直到质心几乎不动(收敛)。试试 K 取不同值会发生什么。
+    </div>
+    <div class="kbar">
+      <span>K 值:</span>
+      <select id="kmK">
+        <option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option>
+      </select>
+      <button class="btn-p" id="kmScatter">🎲 撒点</button>
+      <button class="btn-g" id="kmInit">📍 放置质心</button>
+      <button class="btn-o" id="kmStep">▶ 单步</button>
+      <button class="btn-o" id="kmAuto">⏩ 自动播放</button>
+      <button class="btn-o" id="kmPause" disabled>⏸ 暂停</button>
+      <button class="btn-warn" id="kmReset">↺ 重置</button>
+    </div>
+    <canvas id="kmCanvas" width="1080" height="430"></canvas>
+    <div class="metrics">
+      <div class="metric"><div class="v" id="kmIter">0</div><div class="l">迭代轮次</div></div>
+      <div class="metric"><div class="v" id="kmShift">—</div><div class="l">质心本轮移动量(px)</div></div>
+      <div class="metric"><div class="v" id="kmState">待撒点</div><div class="l">当前状态</div></div>
+    </div>
+    <div class="feedback" id="kmfb"></div>
+    <div class="hintbox">
+      <button class="btn-g" id="kmHint1">提示 1</button>
+      <button class="btn-g" id="kmHint2">提示 2</button>
+      <div class="hint-msg" id="kmHintmsg1">提示1:K-means 是无监督学习——撒下的点没有任何标签,颜色是算法运行中「自己分出来」的。</div>
+      <div class="hint-msg" id="kmHintmsg2">提示2:数据其实藏着 3 个天然的团。K=3 时通常分得最自然;K 太大时一个团会被硬拆开,K 太小时不同的团会被并在一起。</div>
+    </div>
+  </div>
+</section>
+
+<section class="hall" id="g6">
+  <div class="hall-head">
+    <div class="hall-no">陆</div>
+    <div>
+      <h2>实验记录室:我的参观档案</h2>
+      <div class="sub">汇总各展馆完成情况 · 数据仅保存在本机浏览器(localStorage)</div>
+    </div>
+  </div>
+  <div class="hall-body">
+    <ul class="sum-list" id="sumList"></ul>
+    <h4 style="margin-bottom:8px;color:var(--primary-dark)">✍ 学习小结(想一想:身高推断模型属于监督学习中的哪类任务?你准备为项目选哪些算法?)</h4>
+    <textarea id="sumText" placeholder="例:身高推断属于监督学习中的回归任务,因为身高是连续数值……我准备先试线性回归,再对比……"></textarea>
+    <div class="export-bar">
+      <button class="btn-p" id="expJson">⬇ 导出实验记录(JSON)</button>
+      <button class="btn-p" id="expTxt">⬇ 导出实验记录(文本)</button>
+      <button class="btn-o" id="saveSum">保存小结到本机</button>
+      <button class="btn-warn" id="clearAll">清除本机学习数据</button>
+    </div>
+    <div class="feedback" id="sumfb"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site">
+  本页面为教学模拟器,结果仅用于学习,不代表真实系统;使用合成匿名数据,数据仅保存在本机浏览器。<br>
+  配套教材:清华大学出版社《信息科技》八年级下册 · 第1单元第3节(P19—P28) · 完全离线运行,无外部资源
+</footer>
+<script>
+"use strict";
+/* ============ 通用工具 ============ */
+var LS = "ai8x_u1l3_";
+function $(id){ return document.getElementById(id); }
+function mulberry32(seed){
+  var a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function gauss(rng){
+  var u = 0, v = 0;
+  while(u === 0){ u = rng(); }
+  while(v === 0){ v = rng(); }
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+function showFb(el, cls, html){
+  el.className = "feedback show " + cls;
+  el.innerHTML = html;
+}
+function hideFb(el){ el.className = "feedback"; el.innerHTML = ""; }
+function bindHints(btn1, btn2, msg1, msg2, onUse){
+  $(btn1).addEventListener("click", function(){ $(msg1).classList.toggle("show"); if(onUse){ onUse(1); } });
+  $(btn2).addEventListener("click", function(){ $(msg2).classList.toggle("show"); if(onUse){ onUse(2); } });
+}
+function download(name, text, mime){
+  var blob = new Blob([text], {type: mime || "text/plain;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 300);
+}
+
+/* ============ 学习记录(localStorage) ============ */
+var record = {
+  m1: {attempts: 0, best: 0, total: 8, done: false, hints: 0},
+  m2: {answered: 0, correct: 0, total: 8, done: false, hints: 0},
+  m3: {viewed: [], quizBest: 0, quizTotal: 5, done: false, hints: 0},
+  m4: {runs: [], conclusion: "", concluded: false, hints: 0},
+  m5: {runs: 0, converged: 0, done: false, hints: 0},
+  summary: ""
+};
+function saveRecord(){
+  try{ localStorage.setItem(LS + "record", JSON.stringify(record)); }catch(e){}
+  renderSummary();
+}
+function loadRecord(){
+  try{
+    var raw = localStorage.getItem(LS + "record");
+    if(raw){
+      var r = JSON.parse(raw);
+      for(var k in record){ if(r[k] !== undefined){ record[k] = r[k]; } }
+    }
+  }catch(e){}
+}
+loadRecord();
+
+/* ============ 展馆一:监督/无监督分拣 ============ */
+var m1Items = [
+  {id: "a1", text: "根据脚长等数据推断身高(数据带真实身高)", ans: "sup"},
+  {id: "a2", text: "看图识别是猫还是狗(图片已人工标注)", ans: "sup"},
+  {id: "a3", text: "摄氏温度 → 华氏温度的转换(有对照表)", ans: "sup"},
+  {id: "a4", text: "根据历史成交记录预测房价", ans: "sup"},
+  {id: "a5", text: "把顾客按购物习惯自动分成几群(无标注)", ans: "unsup"},
+  {id: "a6", text: "把一大堆新闻自动归堆成若干主题(无标注)", ans: "unsup"},
+  {id: "a7", text: "从作息数据中发现相似的学生群体(无标注)", ans: "unsup"},
+  {id: "a8", text: "判断西瓜甜不甜(每个瓜都尝过并记录)", ans: "sup"}
+];
+var m1Selected = null;
+function m1MakeChip(item){
+  var chip = document.createElement("div");
+  chip.className = "chip";
+  chip.textContent = item.text;
+  chip.draggable = true;
+  chip.dataset.id = item.id;
+  chip.addEventListener("dragstart", function(ev){
+    ev.dataTransfer.setData("text/plain", item.id);
+  });
+  chip.addEventListener("click", function(){
+    var was = chip.classList.contains("selected");
+    document.querySelectorAll("#g1 .chip").forEach(function(c){ c.classList.remove("selected"); });
+    if(!was){ chip.classList.add("selected"); m1Selected = chip; }
+    else{ m1Selected = null; }
+  });
+  return chip;
+}
+function m1Init(shuffleSeed){
+  var pool = $("m1pool");
+  pool.innerHTML = "";
+  document.querySelectorAll("#g1 .drop-zone").forEach(function(z){ z.innerHTML = ""; });
+  var rng = mulberry32(shuffleSeed || 7);
+  var arr = m1Items.slice();
+  for(var i = arr.length - 1; i > 0; i--){
+    var j = Math.floor(rng() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  arr.forEach(function(it){ pool.appendChild(m1MakeChip(it)); });
+  $("m1score").textContent = "得分:—";
+  hideFb($("m1fb"));
+  m1Selected = null;
+}
+function m1BasketSetup(basket){
+  var zone = basket.querySelector(".drop-zone");
+  basket.addEventListener("dragover", function(ev){ ev.preventDefault(); basket.classList.add("dragover"); });
+  basket.addEventListener("dragleave", function(){ basket.classList.remove("dragover"); });
+  basket.addEventListener("drop", function(ev){
+    ev.preventDefault();
+    basket.classList.remove("dragover");
+    var id = ev.dataTransfer.getData("text/plain");
+    var chip = document.querySelector('#g1 .chip[data-id="' + id + '"]');
+    if(chip){ chip.classList.remove("right"); chip.classList.remove("wrong"); chip.classList.remove("selected"); zone.appendChild(chip); }
+  });
+  basket.addEventListener("click", function(){
+    if(m1Selected){
+      m1Selected.classList.remove("selected");
+      m1Selected.classList.remove("right");
+      m1Selected.classList.remove("wrong");
+      zone.appendChild(m1Selected);
+      m1Selected = null;
+    }
+  });
+}
+m1BasketSetup($("basketSup"));
+m1BasketSetup($("basketUnsup"));
+$("m1pool").addEventListener("dragover", function(ev){ ev.preventDefault(); });
+$("m1pool").addEventListener("drop", function(ev){
+  ev.preventDefault();
+  var id = ev.dataTransfer.getData("text/plain");
+  var chip = document.querySelector('#g1 .chip[data-id="' + id + '"]');
+  if(chip){ chip.classList.remove("right"); chip.classList.remove("wrong"); $("m1pool").appendChild(chip); }
+});
+$("m1check").addEventListener("click", function(){
+  var inPool = $("m1pool").querySelectorAll(".chip").length;
+  if(inPool > 0){
+    showFb($("m1fb"), "info", "还有 " + inPool + " 张卡片没放进篮子,先把它们都分好类再判分吧。");
+    return;
+  }
+  var correct = 0;
+  ["basketSup", "basketUnsup"].forEach(function(bid){
+    var basket = $(bid);
+    var cat = basket.dataset.cat;
+    basket.querySelectorAll(".chip").forEach(function(chip){
+      var item = m1Items.filter(function(x){ return x.id === chip.dataset.id; })[0];
+      if(item.ans === cat){ chip.classList.add("right"); chip.classList.remove("wrong"); correct++; }
+      else{ chip.classList.add("wrong"); chip.classList.remove("right"); }
+    });
+  });
+  record.m1.attempts++;
+  if(correct > record.m1.best){ record.m1.best = correct; }
+  record.m1.done = (correct === m1Items.length);
+  saveRecord();
+  $("m1score").textContent = "得分:" + correct + " / " + m1Items.length;
+  if(correct === m1Items.length){
+    showFb($("m1fb"), "ok", "🎉 全部正确!你已经抓住了关键:<b>有人工标注的目标(标签)→ 监督学习;没有标注、自动找联系 → 无监督学习</b>。");
+  }else{
+    showFb($("m1fb"), "bad", "放对了 " + correct + " 张,放错了 " + (m1Items.length - correct) + " 张(已标红)。点击「把放错的取回重试」,或先看看提示。");
+  }
+});
+$("m1retry").addEventListener("click", function(){
+  document.querySelectorAll("#g1 .drop-zone .chip.wrong").forEach(function(chip){
+    chip.classList.remove("wrong");
+    $("m1pool").appendChild(chip);
+  });
+  hideFb($("m1fb"));
+});
+$("m1reset").addEventListener("click", function(){ m1Init(Math.floor(Math.random() * 1000) + 1); });
+bindHints("m1hint1", "m1hint2", "m1hintmsg1", "m1hintmsg2", function(){ record.m1.hints++; saveRecord(); });
+m1Init(7);
+
+/* ============ 展馆二:回归/分类/聚类判断 ============ */
+var m2Qs = [
+  {q: "预测明天的最高气温是多少摄氏度", ans: "reg", why: "气温是连续数值,预测数值 → 回归。"},
+  {q: "判断一封邮件是不是垃圾邮件", ans: "cls", why: "「是/不是」两个预定义类别 → 二分类。"},
+  {q: "根据脚长、脚宽、步长推断一个人的身高", ans: "reg", why: "身高是连续数值 → 回归。这正是本单元项目!"},
+  {q: "把没有任何标注的植物照片自动分成几堆", ans: "clu", why: "没有标注、自动分群 → 聚类(无监督学习)。"},
+  {q: "识别手写数字图片是 0~9 中的哪一个", ans: "cls", why: "10 个预定义类别 → 多分类。"},
+  {q: "给不同外表的西瓜标上合适的价格", ans: "reg", why: "教材原例:价格是连续数值 → 回归。"},
+  {q: "把全校同学按运动习惯数据自动分成若干群体(事先没有分组标准)", ans: "clu", why: "无标注、发掘数据间联系 → 聚类。"},
+  {q: "根据外观特征判断西瓜是好瓜还是坏瓜", ans: "cls", why: "好/坏两个类别 → 分类。"}
+];
+var m2Names = {reg: "回归", cls: "分类", clu: "聚类"};
+var m2State = [];
+function m2Init(){
+  m2State = m2Qs.map(function(){ return null; });
+  var list = $("m2list");
+  list.innerHTML = "";
+  m2Qs.forEach(function(item, idx){
+    var card = document.createElement("div");
+    card.className = "quiz-card";
+    var qt = document.createElement("div");
+    qt.className = "qtext";
+    qt.innerHTML = '<span class="qno">第' + (idx + 1) + '题</span>' + item.q;
+    card.appendChild(qt);
+    var opts = document.createElement("div");
+    opts.className = "quiz-opts";
+    var why = document.createElement("div");
+    why.className = "qwhy";
+    why.textContent = "解析:" + item.why;
+    ["reg", "cls", "clu"].forEach(function(key){
+      var b = document.createElement("button");
+      b.textContent = m2Names[key];
+      b.addEventListener("click", function(){
+        if(m2State[idx] !== null){ return; }
+        m2State[idx] = (key === item.ans);
+        if(key === item.ans){ b.classList.add("picked-ok"); }
+        else{
+          b.classList.add("picked-bad");
+          opts.querySelectorAll("button").forEach(function(bb){
+            if(bb.textContent === m2Names[item.ans]){ bb.classList.add("reveal"); }
+          });
+        }
+        why.classList.add("show");
+        m2Update();
+      });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+    card.appendChild(why);
+    list.appendChild(card);
+  });
+  $("m2score").textContent = "进度:0 / " + m2Qs.length;
+  hideFb($("m2fb"));
+}
+function m2Update(){
+  var answered = m2State.filter(function(x){ return x !== null; }).length;
+  var correct = m2State.filter(function(x){ return x === true; }).length;
+  $("m2score").textContent = "进度:" + answered + " / " + m2Qs.length + " · 答对 " + correct;
+  record.m2.answered = answered;
+  record.m2.correct = correct;
+  if(answered === m2Qs.length){
+    record.m2.done = true;
+    if(correct === m2Qs.length){
+      showFb($("m2fb"), "ok", "🏆 满分!回归=预测数值,分类=归入已知类别,聚类=无标注自动分群——你都掌握了。");
+    }else if(correct >= 6){
+      showFb($("m2fb"), "info", "答对 " + correct + " / " + m2Qs.length + ",不错!看看做错题目的解析,点击「重做一遍」冲击满分。");
+    }else{
+      showFb($("m2fb"), "bad", "答对 " + correct + " / " + m2Qs.length + "。先读一读上面的提示 1 和提示 2,再重做一遍。");
+    }
+  }
+  saveRecord();
+}
+$("m2redo").addEventListener("click", m2Init);
+bindHints("m2hint1", "m2hint2", "m2hintmsg1", "m2hintmsg2", function(){ record.m2.hints++; saveRecord(); });
+m2Init();
+
+/* ============ 展馆三:算法卡片图鉴 ============ */
+var m3Algos = [
+  {id: "lin", glyph: "📏", name: "线性回归", en: "LinearRegression", task: "回归",
+   how: "像用直尺在散点图上画一条尽可能穿过所有点的直线,用这条直线预测未来的值。",
+   use: "预测房价、销售额、身高等连续数值"},
+  {id: "poly", glyph: "🪃", name: "多项式回归", en: "Polynomial", task: "回归",
+   how: "在直线上增加「弯曲」,像用橡皮筋在散点图上拉出一条曲线,更贴合弯曲分布的数据。",
+   use: "数据呈曲线趋势的预测,如投石落点"},
+  {id: "svm", glyph: "🪵", name: "支持向量机", en: "SVM", task: "分类 / 回归",
+   how: "想象两种颜色的方块,SVM 用一根棍子(复杂时是一张弯曲的板)尽可能分开它们。",
+   use: "文本分类、图像识别;小数据集时常有好表现"},
+  {id: "cart", glyph: "🌳", name: "决策树", en: "CART", task: "分类 / 回归",
+   how: "像做选择时问一连串问题(离家近不近?价格怎样?),沿着「是/否」的树枝走到答案。",
+   use: "客户分级、疾病辅助分析;结果直观易解释"},
+  {id: "knn", glyph: "🏘", name: "K 近邻", en: "KNN", task: "分类 / 回归",
+   how: "「近朱者赤」:看新样本周围最近的 K 个老样本是什么,少数服从多数(或取平均)。",
+   use: "推荐相似商品、简单识别任务"},
+  {id: "km", glyph: "🎯", name: "K-means 聚类", en: "KMeans", task: "聚类(无监督)",
+   how: "先随机放 K 个「营地」(质心),每个点投奔最近的营地,营地再搬到成员的中心,反复直到稳定。",
+   use: "顾客分群、把无标注数据自动归堆"}
+];
+function m3Init(){
+  var grid = $("m3cards");
+  grid.innerHTML = "";
+  m3Algos.forEach(function(al){
+    var card = document.createElement("div");
+    card.className = "algo-card";
+    if(record.m3.viewed.indexOf(al.id) >= 0){ card.classList.add("flipped"); }
+    card.innerHTML =
+      '<div class="algo-inner">' +
+        '<div class="algo-face algo-front">' +
+          '<div class="glyph">' + al.glyph + '</div>' +
+          '<h3>' + al.name + '</h3>' +
+          '<div class="en">' + al.en + '</div>' +
+          '<div class="badge">' + al.task + '</div>' +
+          '<div class="tip">点击翻面查看藏品说明</div>' +
+        '</div>' +
+        '<div class="algo-face algo-back">' +
+          '<h4>' + al.glyph + ' ' + al.name + '</h4>' +
+          '<p><span class="k">通俗解释:</span>' + al.how + '</p>' +
+          '<p><span class="k">典型任务:</span>' + al.use + '</p>' +
+          '<p><span class="k">适合任务:</span>' + al.task + '</p>' +
+          '<p><span class="k">BaseML 算法名:</span><span class="mono">' + al.en + '</span></p>' +
+        '</div>' +
+      '</div>';
+    card.addEventListener("click", function(){
+      card.classList.toggle("flipped");
+      if(record.m3.viewed.indexOf(al.id) < 0){
+        record.m3.viewed.push(al.id);
+        saveRecord();
+      }
+      m3Progress();
+    });
+    grid.appendChild(card);
+  });
+  m3Progress();
+}
+function m3Progress(){
+  $("m3progress").textContent = "已查看 " + record.m3.viewed.length + " / " + m3Algos.length + " 张藏品卡" +
+    (record.m3.viewed.length === m3Algos.length ? " ✔ 全部看完!" : "");
+}
+var m3Scenes = [
+  {q: "散点图上「拉力—落点距离」的点明显沿一条抛物线分布,想预测落点距离", ans: "poly"},
+  {q: "想根据脚长、脚宽、步长预测身高,数据大致沿直线分布", ans: "lin"},
+  {q: "把没有任何标注的顾客消费数据自动分成几群", ans: "km"},
+  {q: "想通过「一连串是/否问题」给客户分级,并且希望结果容易向别人解释", ans: "cart"},
+  {q: "判断新来的水果照片更像周围哪几张已知水果照片,以此定类别", ans: "knn"}
+];
+function m3SceneInit(){
+  var wrap = $("m3scenes");
+  wrap.innerHTML = "";
+  m3Scenes.forEach(function(sc, idx){
+    var div = document.createElement("div");
+    div.className = "scene-item";
+    var opts = m3Algos.map(function(al){
+      return '<option value="' + al.id + '">' + al.name + '</option>';
+    }).join("");
+    div.innerHTML =
+      '<div class="stext"><b>场景 ' + (idx + 1) + ':</b>' + sc.q + '</div>' +
+      '<label>我选择的算法:<select data-idx="' + idx + '"><option value="">——请选择——</option>' + opts + '</select></label>' +
+      '<span class="mark" data-mark="' + idx + '"></span>';
+    wrap.appendChild(div);
+  });
+  $("m3score").textContent = "得分:—";
+  hideFb($("m3fb"));
+}
+$("m3check").addEventListener("click", function(){
+  var sels = document.querySelectorAll("#m3scenes select");
+  var empty = 0, correct = 0;
+  sels.forEach(function(sel){
+    var idx = parseInt(sel.dataset.idx, 10);
+    var mark = document.querySelector('[data-mark="' + idx + '"]');
+    if(!sel.value){ empty++; mark.textContent = ""; return; }
+    if(sel.value === m3Scenes[idx].ans){
+      correct++;
+      mark.textContent = "✔ 正确";
+      mark.style.color = "var(--ok)";
+    }else{
+      var right = m3Algos.filter(function(a){ return a.id === m3Scenes[idx].ans; })[0];
+      mark.textContent = "✘ 再想想(翻翻「" + right.name + "」那张卡)";
+      mark.style.color = "var(--danger)";
+    }
+  });
+  if(empty > 0){
+    showFb($("m3fb"), "info", "还有 " + empty + " 个场景没有选择算法,请先选完再提交。");
+    return;
+  }
+  if(correct > record.m3.quizBest){ record.m3.quizBest = correct; }
+  record.m3.done = (correct === m3Scenes.length && record.m3.viewed.length === m3Algos.length);
+  saveRecord();
+  $("m3score").textContent = "得分:" + correct + " / " + m3Scenes.length;
+  if(correct === m3Scenes.length){
+    showFb($("m3fb"), "ok", "🎖 考核通过!为任务挑选合适的算法,是机器学习解决问题的关键一步。");
+  }else{
+    showFb($("m3fb"), "bad", "答对 " + correct + " / " + m3Scenes.length + "。翻开对应的藏品卡再研究一下,然后点「重选」。");
+  }
+});
+$("m3redo").addEventListener("click", m3SceneInit);
+bindHints("m3hint1", "m3hint2", "m3hintmsg1", "m3hintmsg2", function(){ record.m3.hints++; saveRecord(); });
+m3Init();
+m3SceneInit();
+
+/* ============ 数学:多项式最小二乘拟合 ============ */
+function solveLinearSystem(A, b){
+  var n = b.length, i, j, k;
+  var M = [];
+  for(i = 0; i < n; i++){ M.push(A[i].slice().concat([b[i]])); }
+  for(i = 0; i < n; i++){
+    var maxRow = i;
+    for(k = i + 1; k < n; k++){
+      if(Math.abs(M[k][i]) > Math.abs(M[maxRow][i])){ maxRow = k; }
+    }
+    var tmp = M[i]; M[i] = M[maxRow]; M[maxRow] = tmp;
+    if(Math.abs(M[i][i]) < 1e-12){ return null; }
+    for(k = i + 1; k < n; k++){
+      var f = M[k][i] / M[i][i];
+      for(j = i; j <= n; j++){ M[k][j] -= f * M[i][j]; }
+    }
+  }
+  var x = new Array(n).fill(0);
+  for(i = n - 1; i >= 0; i--){
+    var s = M[i][n];
+    for(j = i + 1; j < n; j++){ s -= M[i][j] * x[j]; }
+    x[i] = s / M[i][i];
+  }
+  return x;
+}
+function polyFit(xs, ys, degree){
+  var n = xs.length, m = degree + 1, i, j, k;
+  var A = [], b = [];
+  for(i = 0; i < m; i++){
+    A.push(new Array(m).fill(0));
+    b.push(0);
+  }
+  for(k = 0; k < n; k++){
+    var pows = [1];
+    for(i = 1; i <= degree * 2; i++){ pows.push(pows[i - 1] * xs[k]); }
+    for(i = 0; i < m; i++){
+      for(j = 0; j < m; j++){ A[i][j] += pows[i + j]; }
+      b[i] += pows[i] * ys[k];
+    }
+  }
+  return solveLinearSystem(A, b);
+}
+function polyEval(coefs, x){
+  var y = 0, p = 1;
+  for(var i = 0; i < coefs.length; i++){ y += coefs[i] * p; p *= x; }
+  return y;
+}
+function r2Score(yTrue, yPred){
+  var n = yTrue.length;
+  if(n === 0){ return 0; }
+  var mean = 0, i;
+  for(i = 0; i < n; i++){ mean += yTrue[i]; }
+  mean /= n;
+  var sse = 0, sst = 0;
+  for(i = 0; i < n; i++){
+    sse += (yTrue[i] - yPred[i]) * (yTrue[i] - yPred[i]);
+    sst += (yTrue[i] - mean) * (yTrue[i] - mean);
+  }
+  if(sst < 1e-9){ return 0; }
+  return 1 - sse / sst;
+}
+
+/* ============ 展馆四:投石车实验室 ============ */
+var lab = {data: [], trainIdx: [], validIdx: [], coefs: null, degree: 2, fitCount: 0};
+var labCv = $("labCanvas"), labCtx = labCv.getContext("2d");
+function labTrueDist(F){
+  return 0.028 * F * F - 1.1 * F + 22;
+}
+function labGenData(){
+  var n = parseInt($("labN").value, 10);
+  var noise = parseInt($("labNoise").value, 10);
+  var split = parseInt($("labSplit").value, 10) / 100;
+  var seed = parseInt($("labSeed").value, 10) || 1;
+  var rng = mulberry32(seed);
+  lab.data = [];
+  for(var i = 0; i < n; i++){
+    var F = 20 + rng() * 80;
+    var d = labTrueDist(F) + gauss(rng) * noise;
+    if(d < 2){ d = 2 + rng() * 3; }
+    lab.data.push({F: F, d: d});
+  }
+  var idx = lab.data.map(function(_, i2){ return i2; });
+  for(var i3 = idx.length - 1; i3 > 0; i3--){
+    var j = Math.floor(rng() * (i3 + 1));
+    var t = idx[i3]; idx[i3] = idx[j]; idx[j] = t;
+  }
+  var nTrain = Math.max(3, Math.round(n * split));
+  lab.trainIdx = idx.slice(0, nTrain);
+  lab.validIdx = idx.slice(nTrain);
+  lab.coefs = null;
+  labDraw();
+  $("mR2t").textContent = "—";
+  $("mR2v").textContent = "—";
+  $("mNt").textContent = lab.trainIdx.length + " / " + lab.validIdx.length;
+  showFb($("labfb"), "info", "已生成 " + n + " 条数据(噪声 " + noise + ",训练集 " + lab.trainIdx.length + " 条 / 验证集 " + lab.validIdx.length + " 条)。选择模型后点击「② 拟合模型」。");
+}
+function labScaleX(F){ return 60 + (F - 15) / 90 * (labCv.width - 90); }
+function labScaleY(d){
+  var maxD = 220;
+  return labCv.height - 44 - (d / maxD) * (labCv.height - 80);
+}
+function labDraw(){
+  var w = labCv.width, h = labCv.height;
+  labCtx.clearRect(0, 0, w, h);
+  labCtx.strokeStyle = "#d8cfb8";
+  labCtx.lineWidth = 1;
+  labCtx.beginPath();
+  labCtx.moveTo(60, 20); labCtx.lineTo(60, h - 44); labCtx.lineTo(w - 20, h - 44);
+  labCtx.stroke();
+  labCtx.fillStyle = "#8a7a55";
+  labCtx.font = "13px sans-serif";
+  labCtx.fillText("拉力(牛)", w - 90, h - 12);
+  labCtx.save();
+  labCtx.translate(18, 130);
+  labCtx.rotate(-Math.PI / 2);
+  labCtx.fillText("落点距离(米)", 0, 0);
+  labCtx.restore();
+  var gx, gy;
+  labCtx.textAlign = "center";
+  for(gx = 20; gx <= 100; gx += 20){
+    var px = labScaleX(gx);
+    labCtx.strokeStyle = "#efe8d5";
+    labCtx.beginPath(); labCtx.moveTo(px, 20); labCtx.lineTo(px, h - 44); labCtx.stroke();
+    labCtx.fillText(String(gx), px, h - 26);
+  }
+  labCtx.textAlign = "right";
+  for(gy = 0; gy <= 220; gy += 50){
+    var py = labScaleY(gy);
+    labCtx.strokeStyle = "#efe8d5";
+    labCtx.beginPath(); labCtx.moveTo(60, py); labCtx.lineTo(w - 20, py); labCtx.stroke();
+    labCtx.fillText(String(gy), 52, py + 4);
+  }
+  labCtx.textAlign = "left";
+  var trainSet = {};
+  lab.trainIdx.forEach(function(i){ trainSet[i] = true; });
+  lab.data.forEach(function(p, i){
+    labCtx.beginPath();
+    labCtx.arc(labScaleX(p.F), labScaleY(p.d), 4.5, 0, Math.PI * 2);
+    labCtx.fillStyle = trainSet[i] ? "#0f766e" : "#d97706";
+    labCtx.globalAlpha = 0.85;
+    labCtx.fill();
+    labCtx.globalAlpha = 1;
+  });
+  if(lab.coefs){
+    labCtx.strokeStyle = "#c2410c";
+    labCtx.lineWidth = 2.5;
+    labCtx.beginPath();
+    var first = true;
+    for(var F = 18; F <= 102; F += 1){
+      var xn = (F - 20) / 80;
+      var d = polyEval(lab.coefs, xn);
+      var px2 = labScaleX(F), py2 = labScaleY(d);
+      if(py2 < 6){ py2 = 6; }
+      if(py2 > h - 20){ py2 = h - 20; }
+      if(first){ labCtx.moveTo(px2, py2); first = false; }
+      else{ labCtx.lineTo(px2, py2); }
+    }
+    labCtx.stroke();
+    labCtx.lineWidth = 1;
+  }
+  if(lab.data.length === 0){
+    labCtx.fillStyle = "#a08a4f";
+    labCtx.font = "16px sans-serif";
+    labCtx.fillText("点击左侧「① 生成数据」开始实验 🏹", w / 2 - 140, h / 2);
+  }
+}
+function labDoFit(){
+  if(lab.data.length === 0){
+    showFb($("labfb"), "info", "请先点击「① 生成数据」。");
+    return;
+  }
+  var degree = parseInt($("labModel").value, 10);
+  var xsT = lab.trainIdx.map(function(i){ return (lab.data[i].F - 20) / 80; });
+  var ysT = lab.trainIdx.map(function(i){ return lab.data[i].d; });
+  var coefs = polyFit(xsT, ysT, degree);
+  if(!coefs){
+    showFb($("labfb"), "bad", "拟合失败:数据太少或数值问题,试着增加数据量。");
+    return;
+  }
+  lab.coefs = coefs;
+  lab.degree = degree;
+  var predT = xsT.map(function(x){ return polyEval(coefs, x); });
+  var r2t = r2Score(ysT, predT);
+  var xsV = lab.validIdx.map(function(i){ return (lab.data[i].F - 20) / 80; });
+  var ysV = lab.validIdx.map(function(i){ return lab.data[i].d; });
+  var predV = xsV.map(function(x){ return polyEval(coefs, x); });
+  var r2v = xsV.length > 0 ? r2Score(ysV, predV) : NaN;
+  labDraw();
+  $("mR2t").textContent = r2t.toFixed(3);
+  $("mR2v").textContent = isNaN(r2v) ? "无验证集" : r2v.toFixed(3);
+  $("mNt").textContent = lab.trainIdx.length + " / " + lab.validIdx.length;
+  var names = {1: "线性回归", 2: "二次多项式回归", 8: "八次多项式回归"};
+  var diag = "";
+  if(!isNaN(r2v)){
+    if(r2t < 0.75 && degree === 1){ diag = "欠拟合:直线弯不过来"; }
+    else if(r2t - r2v > 0.12){ diag = "疑似过拟合:训练高、验证低"; }
+    else if(r2v > 0.85){ diag = "拟合良好 ✔"; }
+    else{ diag = "一般,可调参再试"; }
+  }
+  var run = {
+    model: names[degree], n: lab.data.length,
+    noise: parseInt($("labNoise").value, 10),
+    split: parseInt($("labSplit").value, 10) + "%",
+    r2t: r2t.toFixed(3), r2v: isNaN(r2v) ? "—" : r2v.toFixed(3), diag: diag
+  };
+  record.m4.runs.push(run);
+  if(record.m4.runs.length > 30){ record.m4.runs = record.m4.runs.slice(-30); }
+  lab.fitCount++;
+  saveRecord();
+  labRenderTable();
+  var msg = "已用 <b>" + names[degree] + "</b> 拟合:训练集 R² = <b>" + r2t.toFixed(3) + "</b>";
+  if(!isNaN(r2v)){ msg += ",验证集 R² = <b>" + r2v.toFixed(3) + "</b>。诊断:" + diag; }
+  showFb($("labfb"), (!isNaN(r2v) && r2v > 0.85) ? "ok" : "info", msg + "<br>试试换个模型再拟合,对比哪个验证集 R² 更高。");
+}
+function labRenderTable(){
+  var tb = $("labTable");
+  var runs = record.m4.runs.slice(-8);
+  if(runs.length === 0){
+    tb.innerHTML = '<tr><td colspan="8">尚未拟合,快去做实验吧!</td></tr>';
+    return;
+  }
+  tb.innerHTML = runs.map(function(r, i){
+    return "<tr><td>" + (i + 1) + "</td><td>" + r.model + "</td><td>" + r.n + "</td><td>" + r.noise +
+      "</td><td>" + r.split + "</td><td>" + r.r2t + "</td><td>" + r.r2v + "</td><td>" + r.diag + "</td></tr>";
+  }).join("");
+}
+$("labN").addEventListener("input", function(){ $("labNVal").textContent = this.value; });
+$("labNoise").addEventListener("input", function(){ $("labNoiseVal").textContent = this.value; });
+$("labSplit").addEventListener("input", function(){ $("labSplitVal").textContent = this.value + "%"; });
+$("labGen").addEventListener("click", labGenData);
+$("labFit").addEventListener("click", labDoFit);
+$("labReset").addEventListener("click", function(){
+  lab.data = []; lab.trainIdx = []; lab.validIdx = []; lab.coefs = null;
+  labDraw();
+  $("mR2t").textContent = "—"; $("mR2v").textContent = "—"; $("mNt").textContent = "—";
+  hideFb($("labfb"));
+});
+document.querySelectorAll("#labConcl button").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll("#labConcl button").forEach(function(x){ x.classList.remove("picked-ok"); x.classList.remove("picked-bad"); });
+    var c = b.dataset.c;
+    record.m4.conclusion = b.textContent;
+    var triedModels = {};
+    record.m4.runs.forEach(function(r){ triedModels[r.model] = true; });
+    var triedCount = Object.keys(triedModels).length;
+    if(triedCount < 2){
+      showFb($("labConclFb"), "info", "先至少用 2 种不同模型各拟合一次,有了对比数据再下结论哦。");
+      return;
+    }
+    if(c === "2"){
+      b.classList.add("picked-ok");
+      record.m4.concluded = true;
+      showFb($("labConclFb"), "ok", "✅ 有理有据!投石车落点随拉力呈弯曲(近似抛物线)趋势,<b>二次多项式回归</b>通常在验证集上 R² 最高;直线欠拟合,八次多项式在噪声大、数据少时容易过拟合。");
+    }else{
+      b.classList.add("picked-bad");
+      record.m4.concluded = false;
+      showFb($("labConclFb"), "bad", "再对比一下三种模型的<b>验证集 R²</b>(不是训练集!),尤其试试把噪声调大、数据量调小之后八次多项式的表现。");
+    }
+    saveRecord();
+  });
+});
+bindHints("labHint1", "labHint2", "labHintmsg1", "labHintmsg2", function(){ record.m4.hints++; saveRecord(); });
+labDraw();
+labRenderTable();
+
+/* ============ 展馆五:K-means ============ */
+var km = {
+  points: [], centroids: [], iter: 0, phase: "idle", timer: null, converged: false
+};
+var kmColors = ["#0f766e", "#d97706", "#7c3aed", "#c2410c", "#2563eb", "#be185d"];
+var kmCv = $("kmCanvas"), kmCtx = kmCv.getContext("2d");
+function kmSetState(txt){ $("kmState").textContent = txt; }
+function kmScatter(){
+  kmStopAuto();
+  var rng = mulberry32(Math.floor(Math.random() * 100000) + 1);
+  km.points = [];
+  var centers = [
+    {x: 200, y: 140}, {x: 560, y: 300}, {x: 860, y: 130}
+  ];
+  centers.forEach(function(c){
+    var cnt = 26 + Math.floor(rng() * 10);
+    for(var i = 0; i < cnt; i++){
+      km.points.push({
+        x: Math.min(kmCv.width - 15, Math.max(15, c.x + gauss(rng) * 62)),
+        y: Math.min(kmCv.height - 15, Math.max(15, c.y + gauss(rng) * 52)),
+        c: -1
+      });
+    }
+  });
+  km.centroids = [];
+  km.iter = 0;
+  km.converged = false;
+  km.phase = "scattered";
+  $("kmIter").textContent = "0";
+  $("kmShift").textContent = "—";
+  kmSetState("已撒点(无标签)");
+  hideFb($("kmfb"));
+  kmDraw();
+}
+function kmInitCentroids(){
+  if(km.points.length === 0){
+    showFb($("kmfb"), "info", "请先点击「🎲 撒点」生成数据。");
+    return;
+  }
+  kmStopAuto();
+  var K = parseInt($("kmK").value, 10);
+  var rng = mulberry32(Math.floor(Math.random() * 100000) + 1);
+  km.centroids = [];
+  var used = {};
+  while(km.centroids.length < K){
+    var i = Math.floor(rng() * km.points.length);
+    if(!used[i]){
+      used[i] = true;
+      km.centroids.push({x: km.points[i].x + gauss(rng) * 5, y: km.points[i].y + gauss(rng) * 5});
+    }
+  }
+  km.points.forEach(function(p){ p.c = -1; });
+  km.iter = 0;
+  km.converged = false;
+  km.phase = "ready";
+  $("kmIter").textContent = "0";
+  $("kmShift").textContent = "—";
+  kmSetState("质心就位,可单步");
+  showFb($("kmfb"), "info", "已随机放置 " + K + " 个质心(空心大圆)。点「▶ 单步」看点如何投奔最近的质心。");
+  kmDraw();
+}
+function kmStep(){
+  if(km.centroids.length === 0){
+    showFb($("kmfb"), "info", "请先「🎲 撒点」并「📍 放置质心」。");
+    return false;
+  }
+  if(km.converged){
+    showFb($("kmfb"), "ok", "已收敛,质心不再移动。可以换一个 K 值或重新撒点再试。");
+    return false;
+  }
+  km.points.forEach(function(p){
+    var best = 0, bestD = Infinity;
+    km.centroids.forEach(function(c, ci){
+      var d = (p.x - c.x) * (p.x - c.x) + (p.y - c.y) * (p.y - c.y);
+      if(d < bestD){ bestD = d; best = ci; }
+    });
+    p.c = best;
+  });
+  var shift = 0;
+  km.centroids.forEach(function(c, ci){
+    var sx = 0, sy = 0, cnt = 0;
+    km.points.forEach(function(p){
+      if(p.c === ci){ sx += p.x; sy += p.y; cnt++; }
+    });
+    if(cnt > 0){
+      var nx = sx / cnt, ny = sy / cnt;
+      shift += Math.sqrt((nx - c.x) * (nx - c.x) + (ny - c.y) * (ny - c.y));
+      c.px = c.x; c.py = c.y;
+      c.x = nx; c.y = ny;
+    }else{
+      c.px = c.x; c.py = c.y;
+    }
+  });
+  km.iter++;
+  $("kmIter").textContent = String(km.iter);
+  $("kmShift").textContent = shift.toFixed(1);
+  kmDraw();
+  if(shift < 0.8){
+    km.converged = true;
+    kmStopAuto();
+    kmSetState("已收敛 ✔");
+    record.m5.converged++;
+    record.m5.done = true;
+    saveRecord();
+    showFb($("kmfb"), "ok", "🎬 收敛!经过 " + km.iter + " 轮迭代,质心几乎不再移动,K-means 自动把无标签的点分成了 " + km.centroids.length + " 簇。换个 K 值再演一场?");
+  }else{
+    kmSetState("迭代中…");
+  }
+  return true;
+}
+function kmAuto(){
+  if(km.centroids.length === 0){
+    showFb($("kmfb"), "info", "请先「🎲 撒点」并「📍 放置质心」。");
+    return;
+  }
+  if(km.timer){ return; }
+  $("kmPause").disabled = false;
+  $("kmAuto").disabled = true;
+  km.timer = setInterval(function(){
+    var go = kmStep();
+    if(!go || km.converged){ kmStopAuto(); }
+  }, 700);
+}
+function kmStopAuto(){
+  if(km.timer){ clearInterval(km.timer); km.timer = null; }
+  $("kmPause").disabled = true;
+  $("kmAuto").disabled = false;
+}
+function kmResetAll(){
+  kmStopAuto();
+  km.points = []; km.centroids = []; km.iter = 0; km.converged = false;
+  $("kmIter").textContent = "0";
+  $("kmShift").textContent = "—";
+  kmSetState("待撒点");
+  hideFb($("kmfb"));
+  kmDraw();
+}
+function kmDraw(){
+  var w = kmCv.width, h = kmCv.height;
+  kmCtx.clearRect(0, 0, w, h);
+  kmCtx.fillStyle = "#fbf9f2";
+  kmCtx.fillRect(0, 0, w, h);
+  kmCtx.strokeStyle = "#e6ddc8";
+  for(var gx = 60; gx < w; gx += 60){
+    kmCtx.beginPath(); kmCtx.moveTo(gx, 0); kmCtx.lineTo(gx, h); kmCtx.stroke();
+  }
+  for(var gy = 60; gy < h; gy += 60){
+    kmCtx.beginPath(); kmCtx.moveTo(0, gy); kmCtx.lineTo(w, gy); kmCtx.stroke();
+  }
+  km.points.forEach(function(p){
+    kmCtx.beginPath();
+    kmCtx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+    kmCtx.fillStyle = p.c >= 0 ? kmColors[p.c % kmColors.length] : "#9aa5a3";
+    kmCtx.globalAlpha = 0.8;
+    kmCtx.fill();
+    kmCtx.globalAlpha = 1;
+  });
+  km.centroids.forEach(function(c, ci){
+    if(c.px !== undefined){
+      kmCtx.strokeStyle = kmColors[ci % kmColors.length];
+      kmCtx.setLineDash([4, 4]);
+      kmCtx.beginPath();
+      kmCtx.moveTo(c.px, c.py);
+      kmCtx.lineTo(c.x, c.y);
+      kmCtx.stroke();
+      kmCtx.setLineDash([]);
+    }
+    kmCtx.beginPath();
+    kmCtx.arc(c.x, c.y, 12, 0, Math.PI * 2);
+    kmCtx.lineWidth = 3.5;
+    kmCtx.strokeStyle = kmColors[ci % kmColors.length];
+    kmCtx.fillStyle = "#fff";
+    kmCtx.fill();
+    kmCtx.stroke();
+    kmCtx.lineWidth = 1;
+    kmCtx.fillStyle = kmColors[ci % kmColors.length];
+    kmCtx.font = "bold 12px sans-serif";
+    kmCtx.textAlign = "center";
+    kmCtx.fillText("C" + (ci + 1), c.x, c.y + 4);
+    kmCtx.textAlign = "left";
+  });
+  if(km.points.length === 0){
+    kmCtx.fillStyle = "#a08a4f";
+    kmCtx.font = "16px sans-serif";
+    kmCtx.fillText("舞台空空如也,点击「🎲 撒点」开演 🎭", w / 2 - 150, h / 2);
+  }
+}
+$("kmScatter").addEventListener("click", function(){ kmScatter(); record.m5.runs++; saveRecord(); });
+$("kmInit").addEventListener("click", kmInitCentroids);
+$("kmStep").addEventListener("click", function(){ kmStopAuto(); kmStep(); });
+$("kmAuto").addEventListener("click", kmAuto);
+$("kmPause").addEventListener("click", kmStopAuto);
+$("kmReset").addEventListener("click", kmResetAll);
+bindHints("kmHint1", "kmHint2", "kmHintmsg1", "kmHintmsg2", function(){ record.m5.hints++; saveRecord(); });
+kmDraw();
+
+/* ============ 展馆六:实验记录室 ============ */
+function renderSummary(){
+  var items = [
+    {name: "展馆一 · 学习方式分拣站", done: record.m1.done,
+     info: "尝试 " + record.m1.attempts + " 次,最佳 " + record.m1.best + "/" + record.m1.total + ",用提示 " + record.m1.hints + " 次"},
+    {name: "展馆二 · 任务判断厅", done: record.m2.done && record.m2.correct === record.m2.total,
+     info: "已答 " + record.m2.answered + "/" + record.m2.total + ",答对 " + record.m2.correct},
+    {name: "展馆三 · 算法家族图鉴", done: record.m3.done,
+     info: "看卡 " + record.m3.viewed.length + "/6,考核最佳 " + record.m3.quizBest + "/5"},
+    {name: "展馆四 · 投石车回归实验室", done: record.m4.concluded,
+     info: "拟合 " + record.m4.runs.length + " 次,结论:" + (record.m4.conclusion || "未选")},
+    {name: "展馆五 · K-means 聚类剧场", done: record.m5.done,
+     info: "撒点 " + record.m5.runs + " 次,成功收敛 " + record.m5.converged + " 次"}
+  ];
+  var ul = $("sumList");
+  ul.innerHTML = items.map(function(it){
+    return "<li><span>" + it.name + "</span><span style='color:#8a7a55;font-size:12.5px'>" + it.info + "</span>" +
+      "<span class='st " + (it.done ? "done'>✔ 已完成" : "todo'>… 进行中") + "</span></li>";
+  }).join("");
+}
+function buildExport(){
+  return {
+    tool: "第1单元第3节《机器学习大家族》教学模拟器",
+    textbook: "清华大学出版社《信息科技》八年级下册 P19—P28",
+    exportTime: new Date().toLocaleString(),
+    hall1_supervision: record.m1,
+    hall2_taskJudge: record.m2,
+    hall3_algoCards: record.m3,
+    hall4_catapultLab: record.m4,
+    hall5_kmeans: record.m5,
+    summary: record.summary,
+    notice: "本记录来自教学模拟器,使用合成匿名数据,仅用于学习"
+  };
+}
+$("expJson").addEventListener("click", function(){
+  download("第3节_机器学习大家族_实验记录.json", JSON.stringify(buildExport(), null, 2), "application/json;charset=utf-8");
+  showFb($("sumfb"), "ok", "JSON 实验记录已生成并开始下载。");
+});
+$("expTxt").addEventListener("click", function(){
+  var lines = [];
+  lines.push("====== 第3节《机器学习大家族》实验记录 ======");
+  lines.push("教材:清华大学出版社《信息科技》八年级下册 P19—P28");
+  lines.push("导出时间:" + new Date().toLocaleString());
+  lines.push("");
+  lines.push("[展馆一 学习方式分拣] 尝试" + record.m1.attempts + "次,最佳" + record.m1.best + "/" + record.m1.total + (record.m1.done ? "(已全对)" : ""));
+  lines.push("[展馆二 任务判断] 已答" + record.m2.answered + "/" + record.m2.total + ",答对" + record.m2.correct);
+  lines.push("[展馆三 算法图鉴] 看卡" + record.m3.viewed.length + "/6,场景考核最佳" + record.m3.quizBest + "/5");
+  lines.push("[展馆四 投石车实验] 拟合" + record.m4.runs.length + "次,结论:" + (record.m4.conclusion || "未选"));
+  record.m4.runs.slice(-8).forEach(function(r, i){
+    lines.push("   实验" + (i + 1) + ":" + r.model + " 数据" + r.n + "条 噪声" + r.noise + " 训练R2=" + r.r2t + " 验证R2=" + r.r2v + "(" + r.diag + ")");
+  });
+  lines.push("[展馆五 K-means] 撒点" + record.m5.runs + "次,收敛" + record.m5.converged + "次");
+  lines.push("");
+  lines.push("[学习小结]");
+  lines.push(record.summary || "(未填写)");
+  lines.push("");
+  lines.push("声明:本记录来自教学模拟器,使用合成匿名数据,仅用于学习。");
+  download("第3节_机器学习大家族_实验记录.txt", lines.join("\n"));
+  showFb($("sumfb"), "ok", "文本实验记录已生成并开始下载。");
+});
+$("saveSum").addEventListener("click", function(){
+  record.summary = $("sumText").value;
+  saveRecord();
+  showFb($("sumfb"), "ok", "学习小结已保存到本机浏览器(仅本机可见)。");
+});
+var clearArmed = false;
+$("clearAll").addEventListener("click", function(){
+  if(!clearArmed){
+    clearArmed = true;
+    showFb($("sumfb"), "info", "再点一次「清除本机学习数据」将删除本页保存的全部记录(不可恢复)。");
+    setTimeout(function(){ clearArmed = false; }, 4000);
+    return;
+  }
+  clearArmed = false;
+  try{ localStorage.removeItem(LS + "record"); }catch(e){}
+  record = {
+    m1: {attempts: 0, best: 0, total: 8, done: false, hints: 0},
+    m2: {answered: 0, correct: 0, total: 8, done: false, hints: 0},
+    m3: {viewed: [], quizBest: 0, quizTotal: 5, done: false, hints: 0},
+    m4: {runs: [], conclusion: "", concluded: false, hints: 0},
+    m5: {runs: 0, converged: 0, done: false, hints: 0},
+    summary: ""
+  };
+  $("sumText").value = "";
+  labRenderTable();
+  renderSummary();
+  showFb($("sumfb"), "ok", "本机学习数据已清除,可以重新开始参观。");
+});
+$("sumText").value = record.summary || "";
+renderSummary();
+</script>
+</body>
+</html>
