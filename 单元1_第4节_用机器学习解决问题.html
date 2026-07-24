@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第4节 用机器学习解决问题 · 身高推断项目工作台</title>
+<style>
+:root{
+  --bg:#eef2f8;
+  --bg-grid:#e3e9f2;
+  --ink:#1e293b;
+  --muted:#64748b;
+  --primary:#2563eb;
+  --primary-deep:#1e40af;
+  --primary-ghost:#dbeafe;
+  --indigo:#4f46e5;
+  --sky:#0284c7;
+  --ok:#16a34a;
+  --ok-bg:#dcfce7;
+  --warn:#d97706;
+  --warn-bg:#fef3c7;
+  --bad:#dc2626;
+  --bad-bg:#fee2e2;
+  --card:#ffffff;
+  --line:#d7dfeb;
+  --train:#16a34a;
+  --val:#d97706;
+  --test:#7c3aed;
+  --mono:"Consolas","Courier New",monospace;
+  --radius:14px;
+  --shadow:0 8px 24px rgba(30,64,175,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  background:
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px),
+    var(--bg);
+  background-size:28px 28px,28px 28px,auto;
+  color:var(--ink);
+  line-height:1.65;
+}
+header.site{
+  background:linear-gradient(115deg,#172554 0%,#1e40af 60%,#3730a3 100%);
+  color:#e2e8f0;
+  padding:20px 28px;
+}
+.site-inner{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.crumb{font-size:13.5px;color:#93c5fd}
+.crumb b{color:#fde68a}
+h1.title{font-size:28px;margin-top:4px;letter-spacing:1px;color:#fff}
+h1.title .proj{
+  display:inline-block;font-size:13px;background:#fde68a;color:#78350f;border-radius:8px;
+  padding:2px 10px;vertical-align:6px;margin-left:12px;letter-spacing:0;
+}
+a.back{
+  color:#172554;background:#e0f2fe;border-radius:10px;padding:8px 18px;
+  text-decoration:none;font-weight:bold;font-size:14px;
+}
+a.back:hover{background:#bae6fd}
+/* 步骤导航 */
+nav.stepper{
+  position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);
+  border-bottom:2px solid var(--line);box-shadow:0 3px 10px rgba(30,64,175,.08);
+  padding:8px 14px;
+  backdrop-filter:blur(4px);
+}
+.stepper-inner{max-width:1240px;margin:0 auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.step-link{
+  display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted);
+  font-size:12.8px;padding:5px 10px;border-radius:10px;border:1.5px solid transparent;
+  transition:background .15s;
+}
+.step-link:hover{background:var(--primary-ghost)}
+.step-link .no{
+  width:22px;height:22px;border-radius:6px;background:#cbd5e1;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;
+}
+.step-link.done .no{background:var(--ok)}
+.step-link.done{color:var(--ok)}
+main{max-width:1240px;margin:24px auto 48px;padding:0 20px}
+/* 伦理横幅 */
+.ethics{
+  background:#fff7ed;border:2px solid #fb923c;border-radius:var(--radius);
+  padding:12px 18px;margin-bottom:22px;font-size:14.5px;color:#7c2d12;
+  display:flex;gap:12px;align-items:flex-start;
+}
+.ethics .icon{font-size:26px;line-height:1.2}
+/* 工作台模块 */
+section.bench{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);margin-bottom:28px;overflow:hidden;
+  border-top:4px solid var(--primary);
+}
+.bench-head{
+  display:flex;align-items:center;gap:14px;padding:14px 22px;
+  background:linear-gradient(90deg,var(--primary-ghost),transparent 65%);
+  border-bottom:1px solid var(--line);
+}
+.bench-no{
+  min-width:46px;height:46px;border-radius:12px;background:var(--primary-deep);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:bold;
+  font-family:var(--mono);
+}
+.bench-head h2{font-size:20px;color:var(--primary-deep)}
+.bench-head .sub{font-size:12.5px;color:var(--muted)}
+.bench-body{padding:18px 22px 22px}
+.mission{
+  background:#eff6ff;border-left:5px solid var(--primary);
+  padding:10px 14px;border-radius:8px;font-size:14.5px;margin-bottom:16px;
+}
+.mission b{color:var(--primary-deep)}
+button{
+  font-family:inherit;font-size:14px;border:none;border-radius:10px;cursor:pointer;
+  padding:8px 18px;transition:transform .1s, background .15s;
+}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-p{background:var(--primary);color:#fff}
+.btn-p:hover{background:var(--primary-deep)}
+.btn-i{background:var(--indigo);color:#fff}
+.btn-i:hover{background:#4338ca}
+.btn-o{background:#fff;border:1.5px solid var(--primary);color:var(--primary-deep)}
+.btn-o:hover{background:var(--primary-ghost)}
+.btn-warn{background:#fff;border:1.5px solid var(--bad);color:var(--bad)}
+.btn-warn:hover{background:var(--bad-bg)}
+.btn-amber{background:var(--warn);color:#fff}
+.btn-amber:hover{background:#b45309}
+.feedback{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:14.5px;display:none}
+.feedback.show{display:block;animation:pop .25s}
+.feedback.ok{background:var(--ok-bg);border:1px solid #86efac;color:#166534}
+.feedback.bad{background:var(--bad-bg);border:1px solid #fca5a5;color:#991b1b}
+.feedback.info{background:var(--warn-bg);border:1px solid #fcd34d;color:#92400e}
+@keyframes pop{0%{transform:scale(.97);opacity:0}100%{transform:scale(1);opacity:1}}
+.hintbox{margin-top:10px;font-size:14px}
+.hint-msg{
+  display:none;margin-top:8px;background:#f0f9ff;border:1px dashed var(--sky);
+  border-radius:8px;padding:8px 12px;color:#075985;
+}
+.hint-msg.show{display:block}
+/* 模块1 问题分析 */
+.qa-block{
+  border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff;
+}
+.qa-block h4{font-size:15px;color:var(--primary-deep);margin-bottom:8px}
+.qa-block h4 .tag{
+  font-size:11.5px;background:var(--indigo);color:#fff;border-radius:6px;padding:1px 8px;margin-right:8px;
+}
+.qa-opts{display:flex;gap:14px;flex-wrap:wrap;font-size:14.5px}
+.qa-opts label{
+  display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);
+  border-radius:10px;padding:6px 14px;cursor:pointer;
+}
+.qa-opts label:hover{border-color:var(--primary)}
+.qa-opts label.mark-ok{border-color:var(--ok);background:var(--ok-bg)}
+.qa-opts label.mark-bad{border-color:var(--bad);background:var(--bad-bg)}
+.qa-opts input{accent-color:var(--primary)}
+.qa-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+/* 数据表 */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px}
+table.data{
+  width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px;background:#fff;min-width:760px;
+}
+table.data th,table.data td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:center}
+table.data th{
+  background:#f1f5fb;color:var(--primary-deep);font-family:inherit;font-size:13px;
+  position:sticky;top:0;
+}
+table.data td input[type=number]{
+  width:76px;border:1px solid transparent;background:transparent;font-family:var(--mono);
+  font-size:13px;text-align:center;border-radius:6px;padding:3px 2px;
+}
+table.data td input[type=number]:hover{border-color:var(--line);background:#f8fafc}
+table.data td input[type=number]:focus{border-color:var(--primary);background:#fff;outline:none}
+tr.row-missing td{background:var(--warn-bg)}
+tr.row-outlier td{background:var(--bad-bg)}
+tr.row-train td:first-child{box-shadow:inset 4px 0 0 var(--train)}
+tr.row-val td:first-child{box-shadow:inset 4px 0 0 var(--val)}
+tr.row-test td:first-child{box-shadow:inset 4px 0 0 var(--test)}
+.setchip{font-size:11px;border-radius:6px;padding:1px 7px;color:#fff;font-family:inherit}
+.setchip.train{background:var(--train)}
+.setchip.val{background:var(--val)}
+.setchip.test{background:var(--test)}
+.setchip.none{background:#94a3b8}
+.flag{font-size:11px;border-radius:6px;padding:1px 6px;font-family:inherit}
+.flag.miss{background:var(--warn-bg);color:#92400e;border:1px solid #fcd34d}
+.flag.out{background:var(--bad-bg);color:#991b1b;border:1px solid #fca5a5}
+.flag.good{background:var(--ok-bg);color:#166534;border:1px solid #86efac}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.stat-chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+.stat-chips span{background:#f1f5fb;border:1px solid var(--line);border-radius:8px;padding:4px 12px}
+.stat-chips b{font-family:var(--mono)}
+/* 布局工具 */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.side-col{display:grid;grid-template-columns:300px 1fr;gap:20px}
+@media(max-width:960px){.two-col,.side-col{grid-template-columns:1fr}}
+.panel{background:#f6f9fd;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.panel h4{font-size:14.5px;color:var(--primary-deep);margin-bottom:10px;border-bottom:1px dashed #bcd;padding-bottom:6px}
+.ctl{margin-bottom:12px;font-size:13.5px}
+.ctl label{display:flex;justify-content:space-between;margin-bottom:4px}
+.ctl output{font-family:var(--mono);color:var(--indigo);font-weight:bold}
+input[type=range]{width:100%;accent-color:var(--primary)}
+select,input[type=number].free,input[type=text].free{
+  font-family:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:1.5px solid #c3cfe0;background:#fff;
+}
+canvas{background:#fff;border:1px solid var(--line);border-radius:12px;max-width:100%;display:block}
+.metrics{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.metric{
+  background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 16px;text-align:center;min-width:118px;
+}
+.metric .v{font-family:var(--mono);font-size:19px;color:var(--primary-deep);font-weight:bold}
+.metric .l{font-size:12px;color:var(--muted)}
+/* 进度条 */
+.progress-outer{
+  height:20px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:10px 0;display:none;
+}
+.progress-outer.show{display:block}
+.progress-inner{
+  height:100%;width:0%;background:linear-gradient(90deg,var(--primary),var(--indigo));
+  border-radius:999px;transition:width .12s;color:#fff;font-size:11px;text-align:center;line-height:20px;
+  font-family:var(--mono);
+}
+.stage-line{font-size:13px;font-family:var(--mono);color:var(--indigo);min-height:20px}
+pre.modelparam{
+  background:#0f172a;color:#a5f3fc;border-radius:10px;padding:12px 14px;font-family:var(--mono);
+  font-size:12.5px;overflow-x:auto;line-height:1.7;white-space:pre-wrap;
+}
+/* 对比表 */
+table.cmp{
+  width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px;background:#fff;
+}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+table.cmp th{background:#f1f5fb;color:var(--primary-deep);font-family:inherit}
+table.cmp td.best{background:var(--ok-bg);font-weight:bold}
+/* 优化日志 */
+.optlog{list-style:none;max-height:280px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.optlog li{
+  padding:8px 14px;border-bottom:1px dashed var(--line);font-size:13px;display:flex;gap:10px;align-items:baseline;
+}
+.optlog li .t{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.optlog li .delta-up{color:var(--ok);font-weight:bold}
+.optlog li .delta-down{color:var(--bad);font-weight:bold}
+/* 应用界面 */
+.app-sim{
+  max-width:560px;margin:0 auto;border:2px solid var(--indigo);border-radius:18px;overflow:hidden;
+  box-shadow:0 10px 30px rgba(79,70,229,.18);
+}
+.app-sim .app-title{
+  background:linear-gradient(90deg,var(--indigo),var(--primary));color:#fff;padding:12px 18px;
+  font-size:16px;display:flex;justify-content:space-between;align-items:center;
+}
+.app-sim .app-title .dot{font-size:10px;letter-spacing:3px;color:#c7d2fe}
+.app-sim .app-body{padding:18px;background:#fafbff}
+.app-field{margin-bottom:12px}
+.app-field label{display:block;font-size:13.5px;color:var(--muted);margin-bottom:4px}
+.app-field input{
+  width:100%;font-family:var(--mono);font-size:15px;padding:8px 12px;border-radius:10px;
+  border:1.5px solid #c3cfe0;
+}
+.app-field input:focus{border-color:var(--indigo);outline:none}
+.app-result{
+  display:none;margin-top:14px;background:#eef2ff;border:1.5px solid var(--indigo);border-radius:12px;padding:14px 16px;
+}
+.app-result.show{display:block;animation:pop .3s}
+.app-result .big{font-size:30px;font-family:var(--mono);color:var(--indigo);font-weight:bold}
+.app-result .rng{font-size:14px;color:var(--muted)}
+.app-result .meta{font-size:12.5px;color:var(--muted);margin-top:8px;border-top:1px dashed #c7d2fe;padding-top:8px;line-height:1.8}
+/* 报告 */
+.report-card{
+  border:2px solid var(--primary);border-radius:14px;padding:18px 22px;background:#fbfdff;
+  font-size:14px;
+}
+.report-card h3{color:var(--primary-deep);border-bottom:2px solid var(--primary-ghost);padding-bottom:6px;margin-bottom:10px;font-size:17px}
+.report-card table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:10px}
+.report-card table td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+.report-card table td:first-child{background:#f1f5fb;width:140px;color:var(--primary-deep);font-weight:bold}
+.mono{font-family:var(--mono)}
+textarea{
+  width:100%;min-height:90px;font-family:inherit;font-size:14px;border:1.5px solid #c3cfe0;
+  border-radius:10px;padding:10px 12px;background:#fff;resize:vertical;
+}
+textarea:focus{border-color:var(--primary);outline:none}
+.export-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.check-list{list-style:none;margin:10px 0;font-size:14px}
+.check-list li{padding:5px 0;display:flex;gap:8px;align-items:center}
+.check-list .cd{color:var(--ok);font-weight:bold}
+.check-list .cu{color:var(--warn)}
+.legend{font-size:12.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}
+.small-note{font-size:12.5px;color:var(--muted);margin-top:8px}
+footer.site{
+  background:#172554;color:#93a8d8;text-align:center;font-size:13px;padding:18px 20px;line-height:1.9;
+}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="site-inner">
+    <div>
+      <div class="crumb">清华大学出版社《信息科技》八年级下册 · <b>第1单元 神机妙算:机器能预测</b> · 教材 P29—P38</div>
+      <h1 class="title">第4节 用机器学习解决问题<span class="proj">项目工作台:根据脚长、脚宽、步长推断身高</span></h1>
+    </div>
+    <a class="back" href="./index.html">← 返回目录</a>
+  </div>
+</header>
+
+<nav class="stepper">
+  <div class="stepper-inner">
+    <a class="step-link" id="nav1" href="#s1"><span class="no">1</span>问题分析</a>
+    <a class="step-link" id="nav2" href="#s2"><span class="no">2</span>数据集编辑</a>
+    <a class="step-link" id="nav3" href="#s3"><span class="no">3</span>数据集划分</a>
+    <a class="step-link" id="nav4" href="#s4"><span class="no">4</span>模型训练</a>
+    <a class="step-link" id="nav5" href="#s5"><span class="no">5</span>算法比较</a>
+    <a class="step-link" id="nav6" href="#s6"><span class="no">6</span>模型优化</a>
+    <a class="step-link" id="nav7" href="#s7"><span class="no">7</span>身高推断应用</a>
+    <a class="step-link" id="nav8" href="#s8"><span class="no">8</span>项目成果</a>
+  </div>
+</nav>
+
+<main>
+
+<div class="ethics">
+  <div class="icon">⚠️</div>
+  <div>
+    <b>使用须知:</b>本工具只用于机器学习教学,不能用于医学、健康或个体评价。页面中的数据全部是<b>合成的匿名数据</b>,不来自任何真实的人;
+    模型给出的只是<b>带误差的估计</b>,请不要用它评价、比较任何真实的同学。
+  </div>
+</div>
+
+<!-- ============ 模块1 问题分析 ============ -->
+<section class="bench" id="s1">
+  <div class="bench-head">
+    <div class="bench-no">01</div>
+    <div>
+      <h2>问题分析:这个问题能用机器学习解决吗?</h2>
+      <div class="sub">对应教材 P29—P30 · 「计算机不是万能的」——先分析,再动手</div>
+    </div>
+  </div>
+  <div class="bench-body">
+    <div class="mission">
+      <b>任务:</b>小清想训练一个「根据脚印信息推断身高」的模型。作为项目组的问题分析员,请依次回答下面 5 个问题,然后点击「提交分析报告」。
+    </div>
+    <div class="qa-block">
+      <h4><span class="tag">Q1</span>「身高推断」这个问题适合用机器学习解决吗?</h4>
+      <div class="qa-opts" id="q1opts">
+        <label><input type="radio" name="q1" value="yes">适合:身高与脚长等因素有规律可循,且能收集到对应数据</label>
+        <label><input type="radio" name="q1" value="no">不适合:身高是随机的,机器找不到规律</label>
+      </div>
+      <div class="qa-note">教材提示:预测分析和模式识别等「看起来有规律」的工作,都可以用机器学习试一试。</div>
+    </div>
+    <div class="qa-block">
+      <h4><span class="tag">Q2</span>下面哪些字段适合作为模型的<b>输入特征</b>?(多选)</h4>
+      <div class="qa-opts" id="q2opts">
+        <label><input type="checkbox" name="q2" value="foot">脚长(cm)</label>
+        <label><input type="checkbox" name="q2" value="width">脚宽(cm)</label>
+        <label><input type="checkbox" name="q2" value="step">步长(cm)</label>
+        <label><input type="checkbox" name="q2" value="name">姓名</label>
+        <label><input type="checkbox" name="q2" value="color">喜欢的颜色</label>
+      </div>
+    </div>
+    <div class="qa-block">
+      <h4><span class="tag">Q3</span>模型要预测的<b>目标(标签)</b>应该选哪一列?</h4>
+      <div class="qa-opts" id="q3opts">
+        <label><input type="radio" name="q3" value="height">身高(cm)</label>
+        <label><input type="radio" name="q3" value="foot">脚长(cm)</label>
+        <label><input type="radio" name="q3" value="step">步长(cm)</label>
+      </div>
+    </div>
+    <div class="qa-block">
+      <h4><span class="tag">Q4</span>这个任务属于监督学习中的哪一类?</h4>
+      <div class="qa-opts" id="q4opts">
+        <label><input type="radio" name="q4" value="reg">回归任务:身高是连续数值</label>
+        <label><input type="radio" name="q4" value="cls">分类任务:把人分成高、中、矮三类</label>
+      </div>
+    </div>
+    <div class="qa-block">
+      <h4><span class="tag">Q5</span>除了脚长、脚宽、步长,还有哪些因素可能影响身高?(多选,选出你认为有影响的)</h4>
+      <div class="qa-opts" id="q5opts">
+        <label><input type="checkbox" name="q5" value="sex">性别</label>
+        <label><input type="checkbox" name="q5" value="age">年龄</label>
+        <label><input type="checkbox" name="q5" value="weight">体重</label>
+        <label><input type="checkbox" name="q5" value="gene">遗传因素</label>
+        <label><input type="checkbox" name="q5" value="lucky">当天的运气</label>
+      </div>
+      <div class="qa-note">想一想:这些因素本项目没有收集,会给模型带来什么影响?可写进第 8 步的项目小结。</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn-p" id="m1submit">提交分析报告</button>
+      <button class="btn-o" id="m1redo">重新分析</button>
+      <span class="stat-chips"><span>得分:<b id="m1score">—</b> / 5</span></span>
+    </div>
+    <div class="feedback" id="m1fb"></div>
+    <div class="hintbox">
+      <button class="btn-amber" id="m1hint1">提示 1</button>
+      <button class="btn-amber" id="m1hint2">提示 2</button>
+      <div class="hint-msg" id="m1hintmsg1">提示1:输入特征必须「和身高有关系、并且能测量成数字」。姓名和喜欢的颜色跟身高有关系吗?</div>
+      <div class="hint-msg" id="m1hintmsg2">提示2:回归预测连续数值,分类预测类别。身高 167.5cm 是数值还是类别?另外,「当天的运气」既没规律也测不了。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块2 数据集编辑器 ============ -->
+<section class="bench" id="s2">
+  <div class="bench-head">
+    <div class="bench-no">02</div>
+    <div>
+      <h2>合成数据集编辑器:整理出一份「干净」的数据</h2>
+      <div class="sub">对应教材 P30—P31 · 数据收集与数据整理(清洗「脏数据」)</div>
+    </div>
+  </div>
+  <div class="bench-body">
+    <div class="mission">
+      <b>任务:</b>下表是 33 条<b>合成的匿名问卷数据</b>(不来自真实的人)。其中混入了几条「脏数据」。请:① 点击「检查数据」找出<b>缺失值(黄色)</b>和<b>异常值(红色)</b>;② 直接点击单元格修改数值,或勾选后删除整行;③ 在右侧散点图观察每个特征与身高的关系。
+    </div>
+    <div class="toolbar">
+      <button class="btn-p" id="dtCheck">🔎 检查数据</button>
+      <button class="btn-o" id="dtAdd">➕ 添加一行</button>
+      <button class="btn-warn" id="dtDelSel">🗑 删除勾选行</button>
+      <button class="btn-o" id="dtRestore">↺ 一键恢复示例数据</button>
+    </div>
+    <div class="stat-chips" id="dtStats"></div>
+    <div class="side-col" style="margin-top:12px">
+      <div>
+        <div class="table-wrap" style="max-height:430px;overflow-y:auto">
+          <table class="data" id="dtTable">
+            <thead>
+              <tr><th>选</th><th>#</th><th>脚长cm</th><th>脚宽cm</th><th>步长cm</th><th>身高cm</th><th>状态</th><th>归属</th></tr>
+            </thead>
+            <tbody id="dtBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h4>📈 特征 vs 身高 散点图(Canvas 绘制)</h4>
+          <div class="ctl">
+            <label>横轴特征
+              <select id="scFeat">
+                <option value="foot">脚长(cm)</option>
+                <option value="width">脚宽(cm)</option>
+                <option value="step">步长(cm)</option>
+              </select>
+            </label>
+          </div>
+          <canvas id="scCanvas" width="560" height="360"></canvas>
+          <div class="legend">纵轴:身高(cm)。划分数据集后:<i style="background:#16a34a"></i>训练集 <i style="background:#d97706"></i>验证集 <i style="background:#7c3aed"></i>测试集 <i style="background:#94a3b8"></i>未划分/无效</div>
+          <p class="small-note">观察:点大致沿一条向上的直线分布吗?这说明该特征与身高<b>正相关</b>,适合做回归。</p>
+        </div>
+      </div>
+    </div>
+    <div class="feedback" id="dtfb"></div>
+    <div class="hintbox">
+      <button class="btn-amber" id="dtHint1">提示 1</button>
+      <button class="btn-amber" id="dtHint2">提示 2</button>
+      <div class="hint-msg" id="dtHintmsg1">提示1:合理范围参考——脚长 18~35cm,脚宽 6~14cm,步长 45~100cm,身高 130~200cm。超出范围的多半是录入错误。</div>
+      <div class="hint-msg" id="dtHintmsg2">提示2:身高 16.8cm 可能是把 168 少打了一位;脚长 253cm 可能把毫米当成了厘米。可以改成合理值,也可以勾选后删除整行。修完再点一次「检查数据」确认全部通过。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块3 数据集划分 ============ -->
+<section class="bench" id="s3">
+  <div class="bench-head">
+    <div class="bench-no">03</div>
+    <div>
+      <h2>数据集划分:训练集 / 验证集 / 测试集</h2>
+      <div class="sub">对应教材 P21、P31—P32 · 随机划分,保证模型能「举一反三」(泛化)</div>
+    </div>
+  </div>
+  <div class="bench-body">
+    <div class="mission">
+      <b>任务:</b>用滑块设定三个集合的比例(<b>比例之和必须等于 100%</b>),设一个随机种子,点击「执行随机划分」。划分后,上方数据表每行会用彩色条标出归属,散点图也会同步变色。
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h4>⚖ 划分比例设定</h4>
+        <div class="ctl">
+          <label>训练集(教模型)<output id="spTrainVal">60%</output></label>
+          <input type="range" id="spTrain" min="0" max="100" step="5" value="60">
+        </div>
+        <div class="ctl">
+          <label>验证集(挑模型)<output id="spValVal">20%</output></label>
+          <input type="range" id="spVal" min="0" max="100" step="5" value="20">
+        </div>
+        <div class="ctl">
+          <label>测试集(最终考试)<output id="spTestVal">20%</output></label>
+          <input type="range" id="spTest" min="0" max="100" step="5" value="20">
+        </div>
+        <div class="ctl">
+          <label>随机种子(相同种子 → 相同划分,方便小组复现)</label>
+          <input type="number" class="free" id="spSeed" value="8" min="0" max="9999" style="width:100%">
+        </div>
+        <div class="stat-chips"><span>当前比例之和:<b id="spSum">100%</b> <span id="spSumMark"></span></span></div>
+        <div class="toolbar">
+          <button class="btn-p" id="spRun">🎲 执行随机划分</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>📊 划分结果</h4>
+        <div class="metrics">
+          <div class="metric"><div class="v" id="spNTrain">—</div><div class="l">训练集(条)</div></div>
+          <div class="metric"><div class="v" id="spNVal">—</div><div class="l">验证集(条)</div></div>
+          <div class="metric"><div class="v" id="spNTest">—</div><div class="l">测试集(条)</div></div>
+          <div class="metric"><div class="v" id="spNBad">—</div><div class="l">被排除的问题行</div></div>
+        </div>
+        <p class="small-note">缺失值或异常值未处理的行不参加划分(在表中标为「未划分」)。为什么验证集、测试集不能混进训练集?——否则模型「死记硬背」,评估会失真(过拟合)。</p>
+      </div>
+    </div>
+    <div class="feedback" id="spfb"></div>
+    <div class="hintbox">
+      <button class="btn-amber" id="spHint1">提示 1</button>
+      <button class="btn-amber" id="spHint2">提示 2</button>
+      <div class="hint-msg" id="spHintmsg1">提示1:常用划分比例是 60/20/20 或 70/15/15。训练集太小学不到规律,验证、测试集太小则评估不可靠。</div>
+      <div class="hint-msg" id="spHintmsg2">提示2:三个滑块的和不是 100% 时无法划分——先调整到 100%。换一个随机种子再划分,看看每行的颜色归属怎么变。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块4 模型训练 ============ -->
+<section class="bench" id="s4">
+  <div class="bench-head">
+    <div class="bench-no">04</div>
+    <div>
+      <h2>模型训练:让机器从数据中学习</h2>
+      <div class="sub">对应教材 P32—P33 · 模型搭建与训练、模型评估(R 平方值)</div>
+    </div>
+  </div>
+  <div class="bench-body">
+    <div class="mission">
+      <b>任务:</b>选择一种算法并设置参数,点击「开始训练」。观察训练进度、模型参数、验证集上的逐条预测与误差,以及 R²、MAE 两个指标。<b>把三种算法都训练一遍</b>,第 5 步才能比较。
+    </div>
+    <div class="side-col">
+      <div class="panel">
+        <h4>🛠 算法与参数</h4>
+        <div class="ctl">
+          <label>选择算法</label>
+          <select id="trAlgo" style="width:100%">
+            <option value="linear">线性回归(最小二乘法)</option>
+            <option value="knn">K 近邻回归(KNN)</option>
+            <option value="tree">决策树回归(CART·限制深度)</option>
+          </select>
+        </div>
+        <div class="ctl" id="trKnnCtl" style="display:none">
+          <label>K(邻居个数)<output id="trKVal">3</output></label>
+          <input type="range" id="trK" min="1" max="9" step="1" value="3">
+        </div>
+        <div class="ctl" id="trTreeCtl" style="display:none">
+          <label>树的最大深度<output id="trDepthVal">3</output></label>
+          <input type="range" id="trDepth" min="2" max="5" step="1" value="3">
+        </div>
+        <div class="ctl">
+          <label>参与训练的输入特征(在第 6 步可修改)</label>
+          <div id="trFeatShow" class="mono" style="font-size:13px;background:#fff;border-radius:8px;padding:6px 10px;border:1px solid var(--line)">脚长 + 脚宽 + 步长</div>
+        </div>
+        <button class="btn-p" id="trRun" style="width:100%">▶ 开始训练</button>
+        <div class="progress-outer" id="trProgOuter"><div class="progress-inner" id="trProg">0%</div></div>
+        <div class="stage-line" id="trStage"></div>
+        <div class="feedback" id="trfb"></div>
+      </div>
+      <div>
+        <div class="two-col">
+          <div>
+            <h4 style="color:var(--primary-deep);font-size:15px;margin-bottom:8px">📟 模型参数 / 结构</h4>
+            <pre class="modelparam" id="trParams">尚未训练。选好算法后点击「开始训练」。</pre>
+          </div>
+          <div>
+            <h4 style="color:var(--primary-deep);font-size:15px;margin-bottom:8px">🎯 本次训练指标</h4>
+            <div class="metrics" style="margin-top:0">
+              <div class="metric"><div class="v" id="trR2">—</div><div class="l">验证集 R²</div></div>
+              <div class="metric"><div class="v" id="trMAE">—</div><div class="l">验证集 MAE(cm)</div></div>
+              <div class="metric"><div class="v" id="trR2t">—</div><div class="l">训练集 R²</div></div>
+              <div class="metric"><div class="v" id="trTime">—</div><div class="l">训练耗时(ms)</div></div>
+            </div>
+            <p class="small-note">R² 越接近 1 越好(教材例子中 0.6 左右「也算不错」);MAE 是平均绝对误差,表示预测平均偏差多少 cm,越小越好。</p>
+          </div>
+        </div>
+        <h4 style="color:var(--primary-deep);font-size:15px;margin:14px 0 6px">🔬 验证集逐条预测(真实 vs 预测)</h4>
+        <div class="table-wrap" style="max-height:260px;overflow-y:auto">
+          <table class="data" id="trPredTable">
+            <thead><tr><th>#</th><th>脚长</th><th>脚宽</th><th>步长</th><th>真实身高</th><th>预测身高</th><th>误差</th></tr></thead>
+            <tbody id="trPredBody"><tr><td colspan="7">训练后这里会列出验证集每条数据的预测结果</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="hintbox">
+      <button class="btn-amber" id="trHint1">提示 1</button>
+      <button class="btn-amber" id="trHint2">提示 2</button>
+      <div class="hint-msg" id="trHintmsg1">提示1:线性回归会给每个特征找一个「系数」,预测身高 = 系数1×脚长 + 系数2×脚宽 + 系数3×步长 + 截距。看看哪一个特征的作用最大?</div>
+      <div class="hint-msg" id="trHintmsg2">提示2:KNN 的 K 太小容易被个别数据带偏,K 太大又会「随大流」;决策树越深越容易死记硬背(过拟合)。逐个调调看,观察验证集 R² 的变化。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块5 算法比较 ============ -->
+<section class="bench" id="s5">
+  <div class="bench-head">
+    <div class="bench-no">05</div>
+    <div>
+      <h2>算法比较:谁是本项目的最佳模型?</h2>
+      <div class="sub">对应教材 P34 实践活动 · 比较不同回归算法的 R 平方值,确认一个最好的模型</div>
+    </div>
+  </div>
+  <div class="bench-body">
+    <div class="mission">
+      <b>任务:</b>下表和柱状图汇总了各算法在训练 / 验证 / 测试集上的 R² 与 MAE。请重点比较<b>验证集</b>指标,选出「最佳模型」,并<b>必须写明选择理由</b>(将计入项目报告)。
+    </div>
+    <div class="table-wrap">
+      <table class="cmp" id="cmpTable">
+        <thead>
+          <tr><th>算法</th><th>参数</th><th>训练 R²</th><th>验证 R²</th><th>测试 R²</th><th>训练 MAE</th><th>验证 MAE</th><th>测试 MAE</th></tr>
+        </thead>
+        <tbody id="cmpBody"><tr><td colspan="8">还没有训练任何模型——请先回到第 4 步训练至少 2 种算法</td></tr></tbody>
+      </table>
+    </div>
+    <div class="two-col" style="margin-top:14px">
+      <div>
+        <h4 style="color:var(--primary-deep);font-size:14.5px;margin-bottom:6px">R² 对比(越高越好)</h4>
+        <canvas id="cmpR2Canvas" width="560" height="300"></canvas>
+      </div>
+      <div>
+        <h4 style="color:var(--primary-deep);font-size:14.5px;margin-bottom:6px">MAE 对比(越低越好,单位 cm)</h4>
+        <canvas id="cmpMaeCanvas" width="560" height="300"></canvas>
+      </div>
+    </div>
+    <div class="legend">每组三根柱:<i style="background:#93c5fd"></i>训练集 <i style="background:#2563eb"></i>验证集 <i style="background:#7c3aed"></i>测试集</div>
+    <div class="panel" style="margin-top:16px">
+      <h4>🏅 我的选择</h4>
+      <div class="qa-opts" id="bestOpts" style="margin-bottom:10px"></div>
+      <label style="font-size:13.5px;color:var(--muted)">选择理由(必填,至少 10 个字,例如:验证集 R² 最高且 MAE 最小,说明……)</label>
+      <textarea id="bestReason" placeholder="我选择××算法,因为……"></textarea>
+      <div class="toolbar">
+        <button class="btn-p" id="bestSave">保存我的选择</button>
+      </div>
+      <div class="feedback" id="bestfb"></div>
+    </div>
+    <div class="hintbox">
+      <button class="btn-amber" id="cmpHint1">提示 1</button>
+      <button class="btn-amber" id="cmpHint2">提示 2</button>
+      <div class="hint-msg" id="cmpHintmsg1">提示1:挑模型看验证集,最终「考试成绩」看测试集。训练集 R² 特别高但验证集低的模型,是在死记硬背。</div>
+      <div class="hint-msg" id="cmpHintmsg2">提示2:R² 高「和」MAE 低通常一致,但如果不一致,想想你的应用更在乎哪一个——理由里写清楚就是好答案。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块6 模型优化 ============ -->
+<section class="bench" id="s6">
+  <div class="bench-head">
+    <div class="bench-no">06</div>
+    <div>
+      <h2>模型优化:从数据和算法两个角度改进</h2>
+      <div class="sub">对应教材 P34—P35 · 高质量数据集 + 合适的算法与参数</div>
+    </div>
+  </div>
+  <div class="bench-body">
+    <div class="mission">
+      <b>任务:</b>尝试至少一种优化手段,然后点击「重新训练并对比」。系统会自动记录每次优化<b>前后的验证集指标变化</b>,形成优化日志。目标:让验证集 R² 更高、MAE 更低。
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h4>🧹 数据角度</h4>
+        <p style="font-size:13.5px;margin-bottom:8px">当前问题行(缺失/异常):<b class="mono" id="optBadCount">?</b> 行</p>
+        <div class="toolbar" style="margin-top:0">
+          <button class="btn-warn" id="optDelBad">一键删除全部问题行</button>
+          <button class="btn-o" id="optReSplit">按当前滑块重新划分</button>
+        </div>
+        <p class="small-note">也可以回到第 2 步手工修正数值(修正比删除保留的数据更多),或回到第 3 步调整比例与种子。</p>
+      </div>
+      <div class="panel">
+        <h4>🎛 算法角度</h4>
+        <div class="ctl" style="margin-bottom:8px">
+          <label>参与训练的输入特征(至少保留 1 个)</label>
+          <div class="qa-opts" id="optFeats">
+            <label><input type="checkbox" data-feat="foot" checked>脚长</label>
+            <label><input type="checkbox" data-feat="width" checked>脚宽</label>
+            <label><input type="checkbox" data-feat="step" checked>步长</label>
+          </div>
+        </div>
+        <div class="ctl">
+          <label>KNN 的 K 值<output id="optKVal">3</output></label>
+          <input type="range" id="optK" min="1" max="9" step="1" value="3">
+        </div>
+        <div class="ctl">
+          <label>决策树最大深度<output id="optDepthVal">3</output></label>
+          <input type="range" id="optDepth" min="2" max="5" step="1" value="3">
+        </div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn-i" id="optRetrain">⚡ 重新训练并对比(自动训练全部三种算法)</button>
+    </div>
+    <div class="feedback" id="optfb"></div>
+    <h4 style="color:var(--primary-deep);font-size:15px;margin:16px 0 8px">📜 优化日志(自动记录,计入项目报告)</h4>
+    <ul class="optlog" id="optLog"><li><span class="t">—</span>暂无记录。执行一次优化操作后,这里会记录指标的前后变化。</li></ul>
+    <div class="hintbox">
+      <button class="btn-amber" id="optHint1">提示 1</button>
+      <button class="btn-amber" id="optHint2">提示 2</button>
+      <div class="hint-msg" id="optHintmsg1">提示1:教材说,高质量数据集 = 尽量避免错误 + 数据量大 + 覆盖面广。先把问题行处理掉,往往立竿见影。</div>
+      <div class="hint-msg" id="optHintmsg2">提示2:试试只留「脚长」一个特征,或去掉「脚宽」,看看验证集 R² 是升还是降——这叫特征选择。也试试不同的 K 和树深度。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块7 应用 ============ -->
+<section class="bench" id="s7">
+  <div class="bench-head">
+    <div class="bench-no">07</div>
+    <div>
+      <h2>身高推断应用:把模型部署成「小应用」</h2>
+      <div class="sub">对应教材 P35—P38 · 模型应用与简易身高推断系统(模拟界面)</div>
+    </div>
+  </div>
+  <div class="bench-body">
+    <div class="mission">
+      <b>任务:</b>下面模拟一个部署好的网页应用(类似教材中用 PyWebIO 搭建的系统)。输入一组<b>虚拟的</b>脚长/脚宽/步长,点击「开始推断」,注意查看输出中的<b>误差范围</b>和<b>不确定性说明</b>。
+    </div>
+    <div class="app-sim">
+      <div class="app-title"><span>📱 简易身高推断系统(教学模拟)</span><span class="dot">● ● ●</span></div>
+      <div class="app-body">
+        <div class="app-field">
+          <label>使用的模型</label>
+          <select id="appModel" style="width:100%" class="free"><option value="">(请先在第 4 步训练模型)</option></select>
+        </div>
+        <div class="app-field" id="appFoot"><label>脚长(cm,参考范围 20~32)</label><input type="number" step="0.1" id="appFootIn" placeholder="例如 25.5"></div>
+        <div class="app-field" id="appWidth"><label>脚宽(cm,参考范围 7~13)</label><input type="number" step="0.1" id="appWidthIn" placeholder="例如 9.8"></div>
+        <div class="app-field" id="appStep"><label>步长(cm,参考范围 55~90)</label><input type="number" step="0.1" id="appStepIn" placeholder="例如 70.0"></div>
+        <button class="btn-i" id="appRun" style="width:100%">🚀 开始推断</button>
+        <div class="app-result" id="appResult">
+          <div>推断身高约为</div>
+          <div><span class="big" id="appHeight">—</span><span class="rng" id="appRange"></span></div>
+          <div class="meta" id="appMeta"></div>
+        </div>
+        <div class="feedback" id="appfb"></div>
+      </div>
+    </div>
+    <p class="small-note" style="text-align:center;margin-top:10px">
+      ⚠️ 再次提醒:结果是<b>估计值,存在误差</b>,本工具只用于机器学习教学,不能用于医学、健康或个体评价。
+    </p>
+    <div class="hintbox">
+      <button class="btn-amber" id="appHint1">提示 1</button>
+      <button class="btn-amber" id="appHint2">提示 2</button>
+      <div class="hint-msg" id="appHintmsg1">提示1:输出的「±」后面的数字来自验证集 MAE——模型在没见过的数据上平均偏差这么多,所以任何单次预测都不保证准确。</div>
+      <div class="hint-msg" id="appHintmsg2">提示2:试试输入训练数据范围之外的值(比如脚长 40cm),看看系统的提醒——模型对「没见过的世界」外推时更不可靠。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 模块8 项目成果 ============ -->
+<section class="bench" id="s8">
+  <div class="bench-head">
+    <div class="bench-no">08</div>
+    <div>
+      <h2>项目成果:模型卡 + 项目报告</h2>
+      <div class="sub">对应教材 P38 项目实施 · 表 1.4.1 项目实施记录表</div>
+    </div>
+  </div>
+  <div class="bench-body">
+    <div class="mission">
+      <b>任务:</b>系统已自动汇总你的项目全过程。请补写「项目小结」,点击「刷新报告」预览模型卡,然后导出 JSON 或文本文件留档。
+    </div>
+    <ul class="check-list" id="doneList"></ul>
+    <label style="font-size:13.5px;color:var(--muted)">✍ 项目小结(必写:你的模型效果如何?还有哪些不足?哪些没收集的因素可能影响身高?)</label>
+    <textarea id="projSummary" placeholder="例:我们用 33 条合成数据训练了三种回归模型,最佳模型是……验证集 R² 约……不足之处是数据量小、没有考虑性别和年龄……"></textarea>
+    <div class="toolbar">
+      <button class="btn-o" id="repSaveSum">保存小结</button>
+      <button class="btn-p" id="repRefresh">🧾 刷新报告预览</button>
+    </div>
+    <div class="feedback" id="repfb"></div>
+    <div id="reportWrap" style="margin-top:16px"></div>
+    <div class="export-bar">
+      <button class="btn-p" id="repJson">⬇ 导出项目报告(JSON)</button>
+      <button class="btn-p" id="repTxt">⬇ 导出项目报告(文本)</button>
+      <button class="btn-warn" id="repClear">清除本机学习数据</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site">
+  本页面为教学模拟器,结果仅用于学习,不代表真实系统;使用合成匿名数据,数据仅保存在本机浏览器。<br>
+  本工具只用于机器学习教学,不能用于医学、健康或个体评价 · 配套教材:清华大学出版社《信息科技》八年级下册 第1单元第4节(P29—P38) · 完全离线运行
+</footer>
+<script>
+"use strict";
+/* ================= 通用工具 ================= */
+var LS = "ai8x_u1l4_";
+function $(id){ return document.getElementById(id); }
+function mulberry32(seed){
+  var a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function gauss(rng){
+  var u = 0, v = 0;
+  while(u === 0){ u = rng(); }
+  while(v === 0){ v = rng(); }
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+function round1(x){ return Math.round(x * 10) / 10; }
+function showFb(el, cls, html){ el.className = "feedback show " + cls; el.innerHTML = html; }
+function hideFb(el){ el.className = "feedback"; el.innerHTML = ""; }
+function bindHints(b1, b2, m1, m2){
+  $(b1).addEventListener("click", function(){ $(m1).classList.toggle("show"); });
+  $(b2).addEventListener("click", function(){ $(m2).classList.toggle("show"); });
+}
+function download(name, text, mime){
+  var blob = new Blob([text], {type: mime || "text/plain;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 300);
+}
+var FEATS = ["foot", "width", "step"];
+var FEAT_NAMES = {foot: "脚长", width: "脚宽", step: "步长", height: "身高"};
+var RANGES = {foot: [18, 35], width: [6, 14], step: [45, 100], height: [130, 200]};
+var ALGO_NAMES = {linear: "线性回归", knn: "K近邻回归", tree: "决策树回归"};
+var SET_NAMES = {train: "训练", val: "验证", test: "测试"};
+
+/* ================= 全局状态 ================= */
+function genDefaultRows(){
+  var rng = mulberry32(2024);
+  var rows = [];
+  for(var i = 0; i < 30; i++){
+    var h = 148 + rng() * 37;
+    var foot = h / 6.6 + gauss(rng) * 0.55;
+    var width = foot * 0.39 + gauss(rng) * 0.3;
+    var step = h * 0.43 + gauss(rng) * 2.2;
+    rows.push({
+      id: i + 1,
+      foot: round1(foot), width: round1(width),
+      step: round1(step), height: round1(h)
+    });
+  }
+  /* 刻意混入的「脏数据」,供学生清洗练习 */
+  rows.push({id: 31, foot: 25.3, width: null, step: 71.2, height: 167.0});
+  rows.push({id: 32, foot: 253.0, width: 9.9, step: 74.5, height: 170.5});
+  rows.push({id: 33, foot: 25.6, width: 10.0, step: 72.8, height: 16.8});
+  return rows;
+}
+var state = {
+  rows: genDefaultRows(),
+  nextId: 34,
+  dtChecked: false,
+  analysis: {score: null, answers: null},
+  split: {train: 60, val: 20, test: 20, seed: 8},
+  assignment: null,          /* {rowId: "train"|"val"|"test"} */
+  featsEnabled: {foot: true, width: true, step: true},
+  K: 3, depth: 3,
+  models: {},                /* algo -> {name,hyperText,featsText,metrics,paramsText,time} */
+  bestModel: "", bestReason: "",
+  optLog: [],
+  pendingActions: [],
+  appCount: 0,
+  projSummary: ""
+};
+function saveState(){
+  try{
+    var copy = {};
+    for(var k in state){ copy[k] = state[k]; }
+    localStorage.setItem(LS + "state", JSON.stringify(copy));
+  }catch(e){}
+  updateStepper();
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS + "state");
+    if(raw){
+      var s = JSON.parse(raw);
+      for(var k in state){ if(s[k] !== undefined){ state[k] = s[k]; } }
+    }
+  }catch(e){}
+}
+loadState();
+
+/* 运行时模型(预测函数不能存入localStorage,刷新后需重新训练) */
+var runtime = {};
+
+/* ================= 数据校验 ================= */
+function validateRow(r){
+  var missing = [], outlier = [];
+  ["foot", "width", "step", "height"].forEach(function(f){
+    var v = r[f];
+    if(v === null || v === undefined || v === "" || (typeof v === "number" && isNaN(v))){
+      missing.push(f);
+    }else{
+      var rg = RANGES[f];
+      if(v < rg[0] || v > rg[1]){ outlier.push(f); }
+    }
+  });
+  return {missing: missing, outlier: outlier};
+}
+function rowIsClean(r){
+  var v = validateRow(r);
+  return v.missing.length === 0 && v.outlier.length === 0;
+}
+function badRowCount(){
+  return state.rows.filter(function(r){ return !rowIsClean(r); }).length;
+}
+
+/* ================= 模块1:问题分析 ================= */
+function m1Collect(){
+  var get = function(name){
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : null;
+  };
+  var getAll = function(name){
+    return Array.prototype.map.call(
+      document.querySelectorAll('input[name="' + name + '"]:checked'),
+      function(el){ return el.value; });
+  };
+  return {q1: get("q1"), q2: getAll("q2"), q3: get("q3"), q4: get("q4"), q5: getAll("q5")};
+}
+function arrEq(a, b){
+  if(a.length !== b.length){ return false; }
+  var s = a.slice().sort().join(",");
+  return s === b.slice().sort().join(",");
+}
+$("m1submit").addEventListener("click", function(){
+  var ans = m1Collect();
+  if(!ans.q1 || ans.q2.length === 0 || !ans.q3 || !ans.q4 || ans.q5.length === 0){
+    showFb($("m1fb"), "info", "还有问题没有作答,请把 Q1~Q5 都完成后再提交。");
+    return;
+  }
+  var score = 0;
+  var detail = [];
+  if(ans.q1 === "yes"){ score++; detail.push("Q1 ✔"); }
+  else{ detail.push("Q1 ✘(身高与脚长等因素有关联规律,且能收集数据 → 适合机器学习)"); }
+  if(arrEq(ans.q2, ["foot", "width", "step"])){ score++; detail.push("Q2 ✔"); }
+  else{ detail.push("Q2 ✘(特征应是与身高相关且可量化的:脚长、脚宽、步长;姓名和颜色与身高无关)"); }
+  if(ans.q3 === "height"){ score++; detail.push("Q3 ✔"); }
+  else{ detail.push("Q3 ✘(我们要预测的目标是身高,它应作为标签列)"); }
+  if(ans.q4 === "reg"){ score++; detail.push("Q4 ✔"); }
+  else{ detail.push("Q4 ✘(身高是连续数值,这是经典的回归任务)"); }
+  if(ans.q5.indexOf("lucky") < 0 && ans.q5.length >= 2){ score++; detail.push("Q5 ✔"); }
+  else if(ans.q5.indexOf("lucky") >= 0){ detail.push("Q5 ✘(「当天的运气」与身高无关,也无法量化)"); }
+  else{ detail.push("Q5 △(再想想,性别、年龄、体重、遗传等都可能有影响,建议至少选 2 个)"); }
+  state.analysis = {score: score, answers: ans};
+  saveState();
+  $("m1score").textContent = String(score);
+  if(score === 5){
+    showFb($("m1fb"), "ok", "🎉 分析报告通过!" + detail.join(" ") +
+      "<br><b>结论:</b>这是一个<b>监督学习的回归任务</b>——输入特征:脚长、脚宽、步长;预测标签:身高。未收集的性别、年龄等因素会成为模型误差的来源之一。");
+  }else{
+    showFb($("m1fb"), "bad", "得分 " + score + " / 5。逐条看看:<br>" + detail.join("<br>") + "<br>修改后可再次提交,或先点提示。");
+  }
+});
+$("m1redo").addEventListener("click", function(){
+  document.querySelectorAll("#s1 input").forEach(function(el){ el.checked = false; });
+  $("m1score").textContent = "—";
+  hideFb($("m1fb"));
+});
+bindHints("m1hint1", "m1hint2", "m1hintmsg1", "m1hintmsg2");
+
+/* ================= 模块2:数据集编辑器 ================= */
+function renderTable(){
+  var tbody = $("dtBody");
+  tbody.innerHTML = "";
+  state.rows.forEach(function(r){
+    var v = validateRow(r);
+    var tr = document.createElement("tr");
+    var cls = [];
+    if(state.dtChecked){
+      if(v.missing.length > 0){ cls.push("row-missing"); }
+      if(v.outlier.length > 0){ cls.push("row-outlier"); }
+    }
+    var setKey = state.assignment && state.assignment[r.id] ? state.assignment[r.id] : null;
+    if(setKey){ cls.push("row-" + setKey); }
+    tr.className = cls.join(" ");
+    /* 勾选 */
+    var td0 = document.createElement("td");
+    var cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.dataset.rid = r.id;
+    cb.className = "rowsel";
+    td0.appendChild(cb);
+    tr.appendChild(td0);
+    /* 序号 */
+    var td1 = document.createElement("td");
+    td1.textContent = r.id;
+    tr.appendChild(td1);
+    /* 四个数值 */
+    ["foot", "width", "step", "height"].forEach(function(f){
+      var td = document.createElement("td");
+      var inp = document.createElement("input");
+      inp.type = "number";
+      inp.step = "0.1";
+      inp.value = (r[f] === null || r[f] === undefined) ? "" : r[f];
+      inp.addEventListener("change", function(){
+        var val = inp.value.trim();
+        r[f] = (val === "") ? null : parseFloat(val);
+        onDataChanged("修改第" + r.id + "行" + FEAT_NAMES[f]);
+      });
+      td.appendChild(inp);
+      tr.appendChild(td);
+    });
+    /* 状态 */
+    var tdS = document.createElement("td");
+    if(state.dtChecked){
+      if(v.missing.length === 0 && v.outlier.length === 0){
+        tdS.innerHTML = '<span class="flag good">正常</span>';
+      }else{
+        var parts = [];
+        if(v.missing.length > 0){
+          parts.push('<span class="flag miss">缺失:' + v.missing.map(function(f){ return FEAT_NAMES[f]; }).join("、") + '</span>');
+        }
+        if(v.outlier.length > 0){
+          parts.push('<span class="flag out">异常:' + v.outlier.map(function(f){ return FEAT_NAMES[f]; }).join("、") + '</span>');
+        }
+        tdS.innerHTML = parts.join(" ");
+      }
+    }else{
+      tdS.innerHTML = '<span style="color:var(--muted);font-size:11px">未检查</span>';
+    }
+    tr.appendChild(tdS);
+    /* 归属 */
+    var tdA = document.createElement("td");
+    if(setKey){
+      tdA.innerHTML = '<span class="setchip ' + setKey + '">' + SET_NAMES[setKey] + '</span>';
+    }else{
+      tdA.innerHTML = '<span class="setchip none">未划分</span>';
+    }
+    tr.appendChild(tdA);
+    tbody.appendChild(tr);
+  });
+  renderStats();
+  drawScatter();
+}
+function renderStats(){
+  var total = state.rows.length;
+  var bad = badRowCount();
+  var html = "<span>总行数:<b>" + total + "</b></span>" +
+    "<span>可用行(干净):<b>" + (total - bad) + "</b></span>" +
+    "<span>问题行:<b style='color:var(--bad)'>" + bad + "</b></span>";
+  $("dtStats").innerHTML = html;
+  $("optBadCount").textContent = String(bad);
+}
+function onDataChanged(actionText){
+  /* 数据一旦变化,原有划分不再可靠,需重新划分与训练 */
+  if(state.assignment){
+    state.assignment = null;
+    showFb($("dtfb"), "info", "检测到数据被修改(" + actionText + ")。原有的数据集划分已失效,请到第 3 步重新划分,并在第 4/6 步重新训练。");
+  }
+  state.pendingActions.push(actionText);
+  saveState();
+  renderTable();
+  renderSplitCounts();
+}
+$("dtCheck").addEventListener("click", function(){
+  state.dtChecked = true;
+  saveState();
+  renderTable();
+  var bad = badRowCount();
+  if(bad === 0){
+    showFb($("dtfb"), "ok", "✅ 检查完成:全部 " + state.rows.length + " 行数据都在合理范围内,没有缺失值和异常值,可以进入第 3 步划分数据集了!");
+  }else{
+    showFb($("dtfb"), "bad", "检查完成:发现 <b>" + bad + "</b> 行问题数据(黄色=有缺失值,红色=有异常值)。请修改成合理数值,或勾选后删除,然后再次检查。");
+  }
+});
+$("dtAdd").addEventListener("click", function(){
+  state.rows.push({id: state.nextId++, foot: null, width: null, step: null, height: null});
+  onDataChanged("添加第" + (state.nextId - 1) + "行");
+  showFb($("dtfb"), "info", "已添加一个空白行(表格底部),请填入合理的合成数值。填完记得再点「检查数据」。");
+});
+$("dtDelSel").addEventListener("click", function(){
+  var sels = Array.prototype.filter.call(document.querySelectorAll(".rowsel"), function(cb){ return cb.checked; });
+  if(sels.length === 0){
+    showFb($("dtfb"), "info", "请先勾选要删除的行(表格第一列的复选框)。");
+    return;
+  }
+  var ids = sels.map(function(cb){ return parseInt(cb.dataset.rid, 10); });
+  state.rows = state.rows.filter(function(r){ return ids.indexOf(r.id) < 0; });
+  onDataChanged("删除第" + ids.join("、") + "行");
+  showFb($("dtfb"), "ok", "已删除 " + ids.length + " 行。当前剩余 " + state.rows.length + " 行。");
+});
+$("dtRestore").addEventListener("click", function(){
+  state.rows = genDefaultRows();
+  state.nextId = 34;
+  state.dtChecked = false;
+  state.assignment = null;
+  onDataChanged("恢复示例数据");
+  showFb($("dtfb"), "ok", "已恢复 33 条示例数据(含刻意混入的脏数据,供练习清洗)。");
+});
+bindHints("dtHint1", "dtHint2", "dtHintmsg1", "dtHintmsg2");
+
+/* 散点图 */
+var scCv = $("scCanvas"), scCtx = scCv.getContext("2d");
+var SET_COLORS = {train: "#16a34a", val: "#d97706", test: "#7c3aed", none: "#94a3b8"};
+function drawScatter(){
+  var feat = $("scFeat").value;
+  var w = scCv.width, h = scCv.height;
+  scCtx.clearRect(0, 0, w, h);
+  var pts = [];
+  state.rows.forEach(function(r){
+    var x = r[feat], y = r.height;
+    if(x === null || y === null || x === undefined || y === undefined){ return; }
+    if(isNaN(x) || isNaN(y)){ return; }
+    /* 离谱的异常值不画,避免把坐标轴拉飞;但轻微异常保留以便观察 */
+    var setKey = state.assignment && state.assignment[r.id] ? state.assignment[r.id] : "none";
+    pts.push({x: x, y: y, set: setKey});
+  });
+  if(pts.length === 0){
+    scCtx.fillStyle = "#94a3b8";
+    scCtx.font = "14px sans-serif";
+    scCtx.fillText("没有可绘制的数据", w / 2 - 60, h / 2);
+    return;
+  }
+  var xs = pts.map(function(p){ return p.x; });
+  var ys = pts.map(function(p){ return p.y; });
+  var xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs);
+  var ymin = Math.min.apply(null, ys), ymax = Math.max.apply(null, ys);
+  if(xmax - xmin < 1){ xmax = xmin + 1; }
+  if(ymax - ymin < 1){ ymax = ymin + 1; }
+  var padX = (xmax - xmin) * 0.08, padY = (ymax - ymin) * 0.1;
+  xmin -= padX; xmax += padX; ymin -= padY; ymax += padY;
+  var L = 52, R = 14, T = 12, B = 36;
+  var sx = function(x){ return L + (x - xmin) / (xmax - xmin) * (w - L - R); };
+  var sy = function(y){ return h - B - (y - ymin) / (ymax - ymin) * (h - T - B); };
+  /* 网格与坐标轴 */
+  scCtx.strokeStyle = "#e2e8f0";
+  scCtx.fillStyle = "#64748b";
+  scCtx.font = "11px sans-serif";
+  var i, gx, gy;
+  for(i = 0; i <= 5; i++){
+    gx = xmin + (xmax - xmin) * i / 5;
+    scCtx.beginPath(); scCtx.moveTo(sx(gx), T); scCtx.lineTo(sx(gx), h - B); scCtx.stroke();
+    scCtx.textAlign = "center";
+    scCtx.fillText(gx.toFixed(1), sx(gx), h - B + 16);
+    gy = ymin + (ymax - ymin) * i / 5;
+    scCtx.beginPath(); scCtx.moveTo(L, sy(gy)); scCtx.lineTo(w - R, sy(gy)); scCtx.stroke();
+    scCtx.textAlign = "right";
+    scCtx.fillText(gy.toFixed(0), L - 6, sy(gy) + 4);
+  }
+  scCtx.strokeStyle = "#94a3b8";
+  scCtx.beginPath(); scCtx.moveTo(L, T); scCtx.lineTo(L, h - B); scCtx.lineTo(w - R, h - B); scCtx.stroke();
+  scCtx.textAlign = "center";
+  scCtx.fillStyle = "#475569";
+  scCtx.fillText(FEAT_NAMES[feat] + "(cm)", (L + w - R) / 2, h - 6);
+  /* 数据点 */
+  pts.forEach(function(p){
+    scCtx.beginPath();
+    scCtx.arc(sx(p.x), sy(p.y), 5, 0, Math.PI * 2);
+    scCtx.fillStyle = SET_COLORS[p.set];
+    scCtx.globalAlpha = 0.85;
+    scCtx.fill();
+    scCtx.globalAlpha = 1;
+  });
+  scCtx.textAlign = "left";
+}
+$("scFeat").addEventListener("change", drawScatter);
+
+/* ================= 模块3:数据集划分 ================= */
+function splitSumUpdate(){
+  var t = parseInt($("spTrain").value, 10);
+  var v = parseInt($("spVal").value, 10);
+  var s = parseInt($("spTest").value, 10);
+  $("spTrainVal").textContent = t + "%";
+  $("spValVal").textContent = v + "%";
+  $("spTestVal").textContent = s + "%";
+  var sum = t + v + s;
+  $("spSum").textContent = sum + "%";
+  $("spSumMark").innerHTML = (sum === 100)
+    ? '<span style="color:var(--ok)">✔ 可以划分</span>'
+    : '<span style="color:var(--bad)">✘ 必须等于100%</span>';
+  return {t: t, v: v, s: s, sum: sum};
+}
+["spTrain", "spVal", "spTest"].forEach(function(id){
+  $(id).addEventListener("input", splitSumUpdate);
+});
+function doSplit(fromOpt){
+  var p = splitSumUpdate();
+  var fb = fromOpt ? $("optfb") : $("spfb");
+  if(p.sum !== 100){
+    showFb(fb, "bad", "三个比例之和是 " + p.sum + "%,必须调整为 100% 才能划分。");
+    return false;
+  }
+  var clean = state.rows.filter(rowIsClean);
+  if(clean.length < 10){
+    showFb(fb, "bad", "干净的数据只有 " + clean.length + " 条,太少了(至少需要 10 条)。请回到第 2 步整理数据或添加数据。");
+    return false;
+  }
+  var seed = parseInt($("spSeed").value, 10) || 1;
+  var rng = mulberry32(seed);
+  var idx = clean.map(function(r){ return r.id; });
+  for(var i = idx.length - 1; i > 0; i--){
+    var j = Math.floor(rng() * (i + 1));
+    var tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp;
+  }
+  var n = idx.length;
+  var nTrain = Math.max(1, Math.round(n * p.t / 100));
+  var nVal = Math.max(1, Math.round(n * p.v / 100));
+  if(nTrain + nVal >= n){ nTrain = Math.max(1, n - nVal - 1); }
+  var assignment = {};
+  idx.forEach(function(id, k){
+    if(k < nTrain){ assignment[id] = "train"; }
+    else if(k < nTrain + nVal){ assignment[id] = "val"; }
+    else{ assignment[id] = "test"; }
+  });
+  state.assignment = assignment;
+  state.split = {train: p.t, val: p.v, test: p.s, seed: seed};
+  state.pendingActions.push("重新划分(" + p.t + "/" + p.v + "/" + p.s + ",种子" + seed + ")");
+  saveState();
+  renderTable();
+  renderSplitCounts();
+  var c = splitCounts();
+  showFb(fb, "ok", "✅ 随机划分完成(种子 " + seed + "):训练集 <b>" + c.train + "</b> 条 / 验证集 <b>" + c.val +
+    "</b> 条 / 测试集 <b>" + c.test + "</b> 条,共 " + n + " 条干净数据参与。上方数据表和散点图已用三种颜色标出归属。");
+  return true;
+}
+function splitCounts(){
+  var c = {train: 0, val: 0, test: 0};
+  if(state.assignment){
+    for(var id in state.assignment){ c[state.assignment[id]]++; }
+  }
+  return c;
+}
+function renderSplitCounts(){
+  var c = splitCounts();
+  var has = state.assignment !== null;
+  $("spNTrain").textContent = has ? String(c.train) : "—";
+  $("spNVal").textContent = has ? String(c.val) : "—";
+  $("spNTest").textContent = has ? String(c.test) : "—";
+  $("spNBad").textContent = String(badRowCount());
+}
+$("spRun").addEventListener("click", function(){ doSplit(false); });
+bindHints("spHint1", "spHint2", "spHintmsg1", "spHintmsg2");
+
+/* ================= 机器学习算法(纯JS实现) ================= */
+function solveLinearSystem(A, b){
+  var n = b.length, i, j, k;
+  var M = [];
+  for(i = 0; i < n; i++){ M.push(A[i].slice().concat([b[i]])); }
+  for(i = 0; i < n; i++){
+    var maxRow = i;
+    for(k = i + 1; k < n; k++){
+      if(Math.abs(M[k][i]) > Math.abs(M[maxRow][i])){ maxRow = k; }
+    }
+    var tmp = M[i]; M[i] = M[maxRow]; M[maxRow] = tmp;
+    if(Math.abs(M[i][i]) < 1e-10){ return null; }
+    for(k = i + 1; k < n; k++){
+      var f = M[k][i] / M[i][i];
+      for(j = i; j <= n; j++){ M[k][j] -= f * M[i][j]; }
+    }
+  }
+  var x = new Array(n).fill(0);
+  for(i = n - 1; i >= 0; i--){
+    var s = M[i][n];
+    for(j = i + 1; j < n; j++){ s -= M[i][j] * x[j]; }
+    x[i] = s / M[i][i];
+  }
+  return x;
+}
+function enabledFeats(){
+  return FEATS.filter(function(f){ return state.featsEnabled[f]; });
+}
+function rowsOfSet(setKey){
+  if(!state.assignment){ return []; }
+  return state.rows.filter(function(r){
+    return state.assignment[r.id] === setKey && rowIsClean(r);
+  });
+}
+/* --- 线性回归(最小二乘) --- */
+function trainLinear(trainRows, feats){
+  var m = feats.length + 1;
+  var A = [], b = [], i, j, k;
+  for(i = 0; i < m; i++){ A.push(new Array(m).fill(0)); b.push(0); }
+  trainRows.forEach(function(r){
+    var x = [1].concat(feats.map(function(f){ return r[f]; }));
+    for(i = 0; i < m; i++){
+      for(j = 0; j < m; j++){ A[i][j] += x[i] * x[j]; }
+      b[i] += x[i] * r.height;
+    }
+  });
+  var w = solveLinearSystem(A, b);
+  if(!w){ return null; }
+  var predict = function(vals){
+    var y = w[0];
+    feats.forEach(function(f, fi){ y += w[fi + 1] * vals[f]; });
+    return y;
+  };
+  var lines = ["线性回归(最小二乘法)", "预测身高 ="];
+  feats.forEach(function(f, fi){
+    lines.push("  " + (fi === 0 ? "  " : "+ ") + w[fi + 1].toFixed(3) + " × " + FEAT_NAMES[f]);
+  });
+  lines.push("  " + (w[0] >= 0 ? "+ " : "- ") + Math.abs(w[0]).toFixed(3) + "(截距)");
+  return {predict: predict, paramsText: lines.join("\n"), hyperText: "无超参数"};
+}
+/* --- K近邻回归 --- */
+function trainKNN(trainRows, feats, K){
+  var stats = {};
+  feats.forEach(function(f){
+    var vals = trainRows.map(function(r){ return r[f]; });
+    var mean = vals.reduce(function(a, b2){ return a + b2; }, 0) / vals.length;
+    var sd = Math.sqrt(vals.reduce(function(a, b2){ return a + (b2 - mean) * (b2 - mean); }, 0) / vals.length) || 1;
+    stats[f] = {mean: mean, sd: sd};
+  });
+  var pts = trainRows.map(function(r){
+    var p = {h: r.height};
+    feats.forEach(function(f){ p[f] = (r[f] - stats[f].mean) / stats[f].sd; });
+    return p;
+  });
+  var kk = Math.min(K, pts.length);
+  var predict = function(vals){
+    var ds = pts.map(function(p){
+      var d = 0;
+      feats.forEach(function(f){
+        var z = (vals[f] - stats[f].mean) / stats[f].sd;
+        d += (z - p[f]) * (z - p[f]);
+      });
+      return {d: d, h: p.h};
+    });
+    ds.sort(function(a, b2){ return a.d - b2.d; });
+    var s = 0;
+    for(var i = 0; i < kk; i++){ s += ds[i].h; }
+    return s / kk;
+  };
+  var lines = ["K近邻回归(KNN)", "K = " + kk + "(取最近 " + kk + " 个邻居身高的平均)",
+    "训练样本数 = " + pts.length, "距离度量 = 标准化后的欧氏距离", "特征标准化参数:"];
+  feats.forEach(function(f){
+    lines.push("  " + FEAT_NAMES[f] + ": 均值 " + stats[f].mean.toFixed(2) + " / 标准差 " + stats[f].sd.toFixed(2));
+  });
+  return {predict: predict, paramsText: lines.join("\n"), hyperText: "K=" + kk};
+}
+/* --- 决策树回归(CART,限制深度) --- */
+function treeVariance(rows2){
+  if(rows2.length === 0){ return 0; }
+  var mean = rows2.reduce(function(a, r){ return a + r.height; }, 0) / rows2.length;
+  return rows2.reduce(function(a, r){ return a + (r.height - mean) * (r.height - mean); }, 0);
+}
+function buildTree(rows2, feats, depth, maxDepth){
+  var mean = rows2.reduce(function(a, r){ return a + r.height; }, 0) / rows2.length;
+  if(depth >= maxDepth || rows2.length < 4 || treeVariance(rows2) < 1e-6){
+    return {leaf: true, value: mean, n: rows2.length};
+  }
+  var baseSSE = treeVariance(rows2);
+  var best = null;
+  feats.forEach(function(f){
+    var vals = rows2.map(function(r){ return r[f]; }).sort(function(a, b2){ return a - b2; });
+    var cands = [];
+    for(var i = 1; i < vals.length; i++){
+      if(vals[i] !== vals[i - 1]){ cands.push((vals[i] + vals[i - 1]) / 2); }
+    }
+    if(cands.length > 24){
+      var step2 = Math.floor(cands.length / 24);
+      cands = cands.filter(function(_, i2){ return i2 % step2 === 0; });
+    }
+    cands.forEach(function(thr){
+      var Lrows = rows2.filter(function(r){ return r[f] <= thr; });
+      var Rrows = rows2.filter(function(r){ return r[f] > thr; });
+      if(Lrows.length < 2 || Rrows.length < 2){ return; }
+      var sse = treeVariance(Lrows) + treeVariance(Rrows);
+      if(best === null || sse < best.sse){
+        best = {feat: f, thr: thr, sse: sse, L: Lrows, R: Rrows};
+      }
+    });
+  });
+  if(!best || best.sse >= baseSSE - 1e-9){
+    return {leaf: true, value: mean, n: rows2.length};
+  }
+  return {
+    leaf: false, feat: best.feat, thr: best.thr, n: rows2.length,
+    left: buildTree(best.L, feats, depth + 1, maxDepth),
+    right: buildTree(best.R, feats, depth + 1, maxDepth)
+  };
+}
+function treePredict(node, vals){
+  while(!node.leaf){
+    node = (vals[node.feat] <= node.thr) ? node.left : node.right;
+  }
+  return node.value;
+}
+function treeToText(node, indent){
+  var pad = new Array(indent + 1).join("  ");
+  if(node.leaf){
+    return pad + "→ 预测身高 " + node.value.toFixed(1) + " cm(" + node.n + " 条样本的平均)";
+  }
+  return pad + "如果 " + FEAT_NAMES[node.feat] + " <= " + node.thr.toFixed(2) + ":\n" +
+    treeToText(node.left, indent + 1) + "\n" +
+    pad + "否则(" + FEAT_NAMES[node.feat] + " > " + node.thr.toFixed(2) + "):\n" +
+    treeToText(node.right, indent + 1);
+}
+function trainTree(trainRows, feats, maxDepth){
+  var root = buildTree(trainRows, feats, 0, maxDepth);
+  var predict = function(vals){ return treePredict(root, vals); };
+  var text = "决策树回归(CART,最大深度 " + maxDepth + ")\n" + treeToText(root, 0);
+  return {predict: predict, paramsText: text, hyperText: "最大深度=" + maxDepth};
+}
+/* --- 评估指标 --- */
+function evalOn(predict, rows2, feats){
+  if(rows2.length === 0){ return {r2: null, mae: null}; }
+  var preds = rows2.map(function(r){
+    var vals = {};
+    feats.forEach(function(f){ vals[f] = r[f]; });
+    return predict(vals);
+  });
+  var ys = rows2.map(function(r){ return r.height; });
+  var mean = ys.reduce(function(a, b2){ return a + b2; }, 0) / ys.length;
+  var sse = 0, sst = 0, mae = 0;
+  for(var i = 0; i < ys.length; i++){
+    sse += (ys[i] - preds[i]) * (ys[i] - preds[i]);
+    sst += (ys[i] - mean) * (ys[i] - mean);
+    mae += Math.abs(ys[i] - preds[i]);
+  }
+  return {
+    r2: sst < 1e-9 ? 0 : 1 - sse / sst,
+    mae: mae / ys.length
+  };
+}
+
+/* ================= 模块4:模型训练 ================= */
+$("trAlgo").addEventListener("change", function(){
+  $("trKnnCtl").style.display = (this.value === "knn") ? "block" : "none";
+  $("trTreeCtl").style.display = (this.value === "tree") ? "block" : "none";
+});
+$("trK").addEventListener("input", function(){
+  $("trKVal").textContent = this.value;
+  state.K = parseInt(this.value, 10);
+  $("optK").value = this.value;
+  $("optKVal").textContent = this.value;
+  saveState();
+});
+$("trDepth").addEventListener("input", function(){
+  $("trDepthVal").textContent = this.value;
+  state.depth = parseInt(this.value, 10);
+  $("optDepth").value = this.value;
+  $("optDepthVal").textContent = this.value;
+  saveState();
+});
+function featsText(){
+  var fs = enabledFeats();
+  return fs.length ? fs.map(function(f){ return FEAT_NAMES[f]; }).join(" + ") : "(未选择任何特征!)";
+}
+function refreshFeatShow(){ $("trFeatShow").textContent = featsText(); }
+/* 核心:训练一个算法,返回训练结果对象(不含动画) */
+function coreTrain(algo){
+  var feats = enabledFeats();
+  if(feats.length === 0){ return {err: "没有勾选任何输入特征,请在第 6 步至少保留 1 个特征。"}; }
+  if(!state.assignment){ return {err: "还没有划分数据集——请先完成第 3 步「执行随机划分」。"}; }
+  var trainRows = rowsOfSet("train");
+  var valRows = rowsOfSet("val");
+  var testRows = rowsOfSet("test");
+  if(trainRows.length < 4){ return {err: "训练集只有 " + trainRows.length + " 条,不足以训练,请检查数据与划分。"}; }
+  var t0 = performance.now();
+  var model = null;
+  if(algo === "linear"){ model = trainLinear(trainRows, feats); }
+  else if(algo === "knn"){ model = trainKNN(trainRows, feats, state.K); }
+  else{ model = trainTree(trainRows, feats, state.depth); }
+  if(!model){ return {err: "训练失败(数值问题),请检查数据后重试。"}; }
+  var t1 = performance.now();
+  var metrics = {
+    train: evalOn(model.predict, trainRows, feats),
+    val: evalOn(model.predict, valRows, feats),
+    test: evalOn(model.predict, testRows, feats)
+  };
+  runtime[algo] = {predict: model.predict, feats: feats.slice()};
+  state.models[algo] = {
+    name: ALGO_NAMES[algo],
+    hyperText: model.hyperText,
+    featsText: feats.map(function(f){ return FEAT_NAMES[f]; }).join("+"),
+    feats: feats.slice(),
+    metrics: metrics,
+    paramsText: model.paramsText,
+    time: Math.max(1, Math.round((t1 - t0) * 10) / 10)
+  };
+  return {ok: true, algo: algo, model: model, metrics: metrics, valRows: valRows, feats: feats};
+}
+function fmt(x, d){
+  if(x === null || x === undefined || isNaN(x)){ return "—"; }
+  return x.toFixed(d === undefined ? 3 : d);
+}
+var trBusy = false;
+$("trRun").addEventListener("click", function(){
+  if(trBusy){ return; }
+  var algo = $("trAlgo").value;
+  hideFb($("trfb"));
+  var res = coreTrain(algo);
+  if(res.err){
+    showFb($("trfb"), "bad", res.err);
+    return;
+  }
+  /* 进度条动画:分阶段展示 */
+  trBusy = true;
+  $("trRun").disabled = true;
+  $("trProgOuter").classList.add("show");
+  var stages = [
+    [12, "读取训练集(" + rowsOfSet("train").length + " 条)…"],
+    [34, "算法:" + ALGO_NAMES[algo] + "(" + state.models[algo].hyperText + ")"],
+    [58, "拟合参数中…"],
+    [80, "在验证集上评估(" + res.valRows.length + " 条)…"],
+    [100, "完成 ✔"]
+  ];
+  var si = 0;
+  var timer = setInterval(function(){
+    var st = stages[si];
+    $("trProg").style.width = st[0] + "%";
+    $("trProg").textContent = st[0] + "%";
+    $("trStage").textContent = "[" + (si + 1) + "/" + stages.length + "] " + st[1];
+    si++;
+    if(si >= stages.length){
+      clearInterval(timer);
+      trBusy = false;
+      $("trRun").disabled = false;
+      showTrainResult(algo, res);
+    }
+  }, 260);
+});
+function showTrainResult(algo, res){
+  var m = state.models[algo];
+  $("trParams").textContent = m.paramsText + "\n\n使用特征:" + m.featsText + "\n训练耗时:" + m.time + " ms";
+  $("trR2").textContent = fmt(m.metrics.val.r2);
+  $("trMAE").textContent = fmt(m.metrics.val.mae, 2);
+  $("trR2t").textContent = fmt(m.metrics.train.r2);
+  $("trTime").textContent = String(m.time);
+  /* 验证集逐条预测表 */
+  var body = $("trPredBody");
+  var feats = res.feats;
+  if(res.valRows.length === 0){
+    body.innerHTML = '<tr><td colspan="7">验证集为空,请调整划分比例</td></tr>';
+  }else{
+    body.innerHTML = res.valRows.map(function(r){
+      var vals = {};
+      feats.forEach(function(f){ vals[f] = r[f]; });
+      var pred = runtime[algo].predict(vals);
+      var errv = pred - r.height;
+      var color = Math.abs(errv) <= 3 ? "var(--ok)" : (Math.abs(errv) <= 6 ? "var(--warn)" : "var(--bad)");
+      return "<tr><td>" + r.id + "</td><td>" + fmt(r.foot, 1) + "</td><td>" + fmt(r.width, 1) + "</td><td>" + fmt(r.step, 1) +
+        "</td><td>" + fmt(r.height, 1) + "</td><td>" + pred.toFixed(1) +
+        "</td><td style='color:" + color + ";font-weight:bold'>" + (errv >= 0 ? "+" : "") + errv.toFixed(1) + "</td></tr>";
+    }).join("");
+  }
+  var vr2 = m.metrics.val.r2;
+  var judge;
+  if(vr2 === null){ judge = "没有验证集,无法评估泛化能力"; }
+  else if(vr2 >= 0.85){ judge = "非常不错!"; }
+  else if(vr2 >= 0.6){ judge = "教材说 R² 在 0.6 左右「在很多实际情况下也算不错」。"; }
+  else{ judge = "偏低——试试第 6 步的优化手段。"; }
+  showFb($("trfb"), "ok", "✅ " + ALGO_NAMES[algo] + " 训练完成:验证集 R² = <b>" + fmt(vr2) +
+    "</b>,MAE = <b>" + fmt(m.metrics.val.mae, 2) + " cm</b>。" + judge +
+    (Object.keys(state.models).length < 3 ? "<br>换一种算法再训练,才能进行第 5 步比较!" : "<br>三种算法都已训练,去第 5 步比较吧!"));
+  saveState();
+  renderCompare();
+  refreshAppModels();
+}
+bindHints("trHint1", "trHint2", "trHintmsg1", "trHintmsg2");
+
+/* ================= 模块5:算法比较 ================= */
+function renderCompare(){
+  var algos = Object.keys(state.models);
+  var body = $("cmpBody");
+  if(algos.length === 0){
+    body.innerHTML = '<tr><td colspan="8">还没有训练任何模型——请先回到第 4 步训练至少 2 种算法</td></tr>';
+    drawBars($("cmpR2Canvas"), [], "r2");
+    drawBars($("cmpMaeCanvas"), [], "mae");
+    renderBestOpts();
+    return;
+  }
+  var bestValR2 = null, bestValMae = null;
+  algos.forEach(function(a){
+    var mm = state.models[a].metrics;
+    if(mm.val.r2 !== null && (bestValR2 === null || mm.val.r2 > bestValR2)){ bestValR2 = mm.val.r2; }
+    if(mm.val.mae !== null && (bestValMae === null || mm.val.mae < bestValMae)){ bestValMae = mm.val.mae; }
+  });
+  body.innerHTML = algos.map(function(a){
+    var m = state.models[a];
+    var mm = m.metrics;
+    var c1 = (mm.val.r2 !== null && mm.val.r2 === bestValR2) ? " class='best'" : "";
+    var c2 = (mm.val.mae !== null && mm.val.mae === bestValMae) ? " class='best'" : "";
+    return "<tr><td>" + m.name + "</td><td>" + m.hyperText + " · " + m.featsText + "</td>" +
+      "<td>" + fmt(mm.train.r2) + "</td><td" + c1 + ">" + fmt(mm.val.r2) + "</td><td>" + fmt(mm.test.r2) + "</td>" +
+      "<td>" + fmt(mm.train.mae, 2) + "</td><td" + c2 + ">" + fmt(mm.val.mae, 2) + "</td><td>" + fmt(mm.test.mae, 2) + "</td></tr>";
+  }).join("");
+  drawBars($("cmpR2Canvas"), algos, "r2");
+  drawBars($("cmpMaeCanvas"), algos, "mae");
+  renderBestOpts();
+}
+function drawBars(cv, algos, kind){
+  var ctx = cv.getContext("2d");
+  var w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+  if(algos.length === 0){
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "14px sans-serif";
+    ctx.fillText("训练模型后自动绘制", w / 2 - 66, h / 2);
+    return;
+  }
+  var series = ["train", "val", "test"];
+  var colors = ["#93c5fd", "#2563eb", "#7c3aed"];
+  var maxV = 0;
+  algos.forEach(function(a){
+    series.forEach(function(s){
+      var v = state.models[a].metrics[s][kind];
+      if(v !== null && v > maxV){ maxV = v; }
+    });
+  });
+  if(kind === "r2"){ maxV = Math.max(1, maxV); }
+  else{ maxV = Math.max(1, maxV * 1.15); }
+  var L = 44, B = 40, T = 14;
+  var plotW = w - L - 14, plotH = h - T - B;
+  /* 刻度 */
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.fillStyle = "#64748b";
+  ctx.font = "11px sans-serif";
+  ctx.textAlign = "right";
+  for(var i = 0; i <= 4; i++){
+    var gv = maxV * i / 4;
+    var gy = h - B - plotH * i / 4;
+    ctx.beginPath(); ctx.moveTo(L, gy); ctx.lineTo(w - 14, gy); ctx.stroke();
+    ctx.fillText(gv.toFixed(kind === "r2" ? 2 : 1), L - 6, gy + 4);
+  }
+  var groupW = plotW / algos.length;
+  var barW = Math.min(34, groupW / 4.4);
+  algos.forEach(function(a, ai){
+    var cx = L + groupW * ai + groupW / 2;
+    series.forEach(function(s, si){
+      var v = state.models[a].metrics[s][kind];
+      if(v === null){ return; }
+      var bh = Math.max(2, (Math.max(0, v) / maxV) * plotH);
+      var bx = cx + (si - 1) * (barW + 4) - barW / 2;
+      ctx.fillStyle = colors[si];
+      ctx.fillRect(bx, h - B - bh, barW, bh);
+      ctx.fillStyle = "#475569";
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(v.toFixed(2), bx + barW / 2, h - B - bh - 4);
+    });
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(state.models[a].name, cx, h - B + 18);
+  });
+  ctx.textAlign = "left";
+}
+function renderBestOpts(){
+  var wrap = $("bestOpts");
+  var algos = Object.keys(state.models);
+  if(algos.length === 0){
+    wrap.innerHTML = '<span style="font-size:13px;color:var(--muted)">训练模型后这里会出现候选项</span>';
+    return;
+  }
+  wrap.innerHTML = algos.map(function(a){
+    var checked = (state.bestModel === a) ? " checked" : "";
+    return '<label><input type="radio" name="bestPick" value="' + a + '"' + checked + '>' +
+      state.models[a].name + '(验证R² ' + fmt(state.models[a].metrics.val.r2) + ')</label>';
+  }).join("");
+}
+$("bestSave").addEventListener("click", function(){
+  var picked = document.querySelector('input[name="bestPick"]:checked');
+  if(!picked){
+    showFb($("bestfb"), "info", "请先在上面选择一个模型。");
+    return;
+  }
+  var reason = $("bestReason").value.trim();
+  if(reason.length < 10){
+    showFb($("bestfb"), "bad", "选择理由是必填项,而且要写清楚(至少 10 个字)。想想:验证集 R² 和 MAE 说明了什么?");
+    return;
+  }
+  state.bestModel = picked.value;
+  state.bestReason = reason;
+  saveState();
+  var m = state.models[picked.value];
+  /* 检查是否真的选了验证集表现最好的(不强制,但给出思考提示) */
+  var algos = Object.keys(state.models);
+  var bestA = algos[0];
+  algos.forEach(function(a){
+    var r2a = state.models[a].metrics.val.r2;
+    var r2b = state.models[bestA].metrics.val.r2;
+    if(r2a !== null && (r2b === null || r2a > r2b)){ bestA = a; }
+  });
+  var extra = (bestA !== picked.value)
+    ? "<br>💭 思考:按验证集 R²,「" + state.models[bestA].name + "」似乎更高——如果你有别的理由(如 MAE、可解释性),写在理由里就很棒!"
+    : "";
+  showFb($("bestfb"), "ok", "🏅 已记录:最佳模型 = <b>" + m.name + "</b>(验证R² " + fmt(m.metrics.val.r2) +
+    ", MAE " + fmt(m.metrics.val.mae, 2) + "cm)。理由已计入项目报告。" + extra);
+  refreshAppModels();
+});
+bindHints("cmpHint1", "cmpHint2", "cmpHintmsg1", "cmpHintmsg2");
+
+/* ================= 模块6:模型优化 ================= */
+document.querySelectorAll("#optFeats input").forEach(function(cb){
+  cb.addEventListener("change", function(){
+    var f = cb.dataset.feat;
+    var next = {};
+    FEATS.forEach(function(ff){ next[ff] = state.featsEnabled[ff]; });
+    next[f] = cb.checked;
+    if(!next.foot && !next.width && !next.step){
+      cb.checked = true;
+      showFb($("optfb"), "bad", "至少要保留 1 个输入特征,否则模型没有任何依据做预测。");
+      return;
+    }
+    state.featsEnabled = next;
+    state.pendingActions.push((cb.checked ? "启用" : "停用") + "特征「" + FEAT_NAMES[f] + "」");
+    saveState();
+    refreshFeatShow();
+    showFb($("optfb"), "info", "特征组合已改为:" + featsText() + "。点击「⚡ 重新训练并对比」查看指标变化。");
+  });
+});
+$("optK").addEventListener("input", function(){
+  $("optKVal").textContent = this.value;
+  state.K = parseInt(this.value, 10);
+  $("trK").value = this.value;
+  $("trKVal").textContent = this.value;
+  state.pendingActions.push("调整K=" + this.value);
+  saveState();
+});
+$("optDepth").addEventListener("input", function(){
+  $("optDepthVal").textContent = this.value;
+  state.depth = parseInt(this.value, 10);
+  $("trDepth").value = this.value;
+  $("trDepthVal").textContent = this.value;
+  state.pendingActions.push("调整树深度=" + this.value);
+  saveState();
+});
+$("optDelBad").addEventListener("click", function(){
+  var bad = state.rows.filter(function(r){ return !rowIsClean(r); });
+  if(bad.length === 0){
+    showFb($("optfb"), "info", "当前没有问题行——数据已经是干净的了。");
+    return;
+  }
+  var ids = bad.map(function(r){ return r.id; });
+  state.rows = state.rows.filter(rowIsClean);
+  state.assignment = null;
+  state.dtChecked = true;
+  state.pendingActions.push("删除问题行(第" + ids.join("、") + "行)");
+  saveState();
+  renderTable();
+  renderSplitCounts();
+  showFb($("optfb"), "ok", "已删除 " + ids.length + " 个问题行(第 " + ids.join("、") + " 行)。数据变了,已自动清空旧划分——请点「按当前滑块重新划分」再重新训练。");
+});
+$("optReSplit").addEventListener("click", function(){ doSplit(true); });
+function metricsSnapshot(){
+  var snap = {};
+  Object.keys(state.models).forEach(function(a){
+    snap[a] = {
+      r2: state.models[a].metrics.val.r2,
+      mae: state.models[a].metrics.val.mae
+    };
+  });
+  return snap;
+}
+$("optRetrain").addEventListener("click", function(){
+  if(!state.assignment){
+    showFb($("optfb"), "bad", "还没有有效的数据集划分。请先点击「按当前滑块重新划分」(或到第 3 步划分)。");
+    return;
+  }
+  var before = metricsSnapshot();
+  var actions = state.pendingActions.length ? state.pendingActions.slice() : ["(未记录到新的优化操作,直接重训)"];
+  var errs = [];
+  ["linear", "knn", "tree"].forEach(function(a){
+    var res = coreTrain(a);
+    if(res.err){ errs.push(ALGO_NAMES[a] + ":" + res.err); }
+  });
+  if(errs.length > 0){
+    showFb($("optfb"), "bad", "部分算法训练失败:<br>" + errs.join("<br>"));
+    return;
+  }
+  var after = metricsSnapshot();
+  /* 生成对比文字 */
+  var deltas = [];
+  ["linear", "knn", "tree"].forEach(function(a){
+    var b = before[a], f = after[a];
+    if(!f){ return; }
+    if(!b || b.r2 === null || f.r2 === null){
+      deltas.push(ALGO_NAMES[a] + ":验证R² " + fmt(f.r2) + " / MAE " + fmt(f.mae, 2));
+    }else{
+      var d = f.r2 - b.r2;
+      var cls = d >= 0.0005 ? "delta-up" : (d <= -0.0005 ? "delta-down" : "");
+      var arrow = d >= 0.0005 ? "↑" : (d <= -0.0005 ? "↓" : "→");
+      deltas.push(ALGO_NAMES[a] + ":R² " + fmt(b.r2) + " → <span class='" + cls + "'>" + fmt(f.r2) + " " + arrow +
+        "</span>,MAE " + fmt(b.mae, 2) + " → " + fmt(f.mae, 2));
+    }
+  });
+  state.optLog.push({
+    time: new Date().toLocaleTimeString(),
+    action: actions.join(";"),
+    detail: deltas.join("<br>")
+  });
+  state.pendingActions = [];
+  saveState();
+  renderOptLog();
+  renderCompare();
+  refreshAppModels();
+  showFb($("optfb"), "ok", "⚡ 三种算法已按当前数据和参数重新训练完毕,前后指标对比已写入优化日志(见下方)。也可回到第 5 步重新选择最佳模型。");
+});
+function renderOptLog(){
+  var ul = $("optLog");
+  if(state.optLog.length === 0){
+    ul.innerHTML = '<li><span class="t">—</span>暂无记录。执行一次优化操作后,这里会记录指标的前后变化。</li>';
+    return;
+  }
+  ul.innerHTML = state.optLog.map(function(e, i){
+    return '<li><span class="t">#' + (i + 1) + " " + e.time + '</span><div><b>操作:</b>' + e.action +
+      '<br>' + e.detail + '</div></li>';
+  }).join("");
+}
+bindHints("optHint1", "optHint2", "optHintmsg1", "optHintmsg2");
+
+/* ================= 模块7:身高推断应用 ================= */
+function refreshAppModels(){
+  var sel = $("appModel");
+  var algos = Object.keys(state.models).filter(function(a){ return runtime[a]; });
+  var cur = sel.value;
+  if(algos.length === 0){
+    sel.innerHTML = '<option value="">(请先在第 4 步训练模型)</option>';
+    return;
+  }
+  sel.innerHTML = algos.map(function(a){
+    var star = (state.bestModel === a) ? " ★我的最佳模型" : "";
+    return '<option value="' + a + '">' + state.models[a].name + "(验证MAE " + fmt(state.models[a].metrics.val.mae, 2) + "cm)" + star + '</option>';
+  }).join("");
+  if(algos.indexOf(cur) >= 0){ sel.value = cur; }
+  else if(state.bestModel && algos.indexOf(state.bestModel) >= 0){ sel.value = state.bestModel; }
+  syncAppFields();
+}
+function syncAppFields(){
+  var a = $("appModel").value;
+  var feats = (a && runtime[a]) ? runtime[a].feats : FEATS;
+  $("appFoot").style.display = feats.indexOf("foot") >= 0 ? "block" : "none";
+  $("appWidth").style.display = feats.indexOf("width") >= 0 ? "block" : "none";
+  $("appStep").style.display = feats.indexOf("step") >= 0 ? "block" : "none";
+}
+$("appModel").addEventListener("change", syncAppFields);
+$("appRun").addEventListener("click", function(){
+  var a = $("appModel").value;
+  $("appResult").classList.remove("show");
+  if(!a || !runtime[a]){
+    showFb($("appfb"), "info", "还没有可用的模型。请先在第 4 步训练模型(刷新页面后模型需要重新训练)。");
+    return;
+  }
+  var feats = runtime[a].feats;
+  var ins = {foot: "appFootIn", width: "appWidthIn", step: "appStepIn"};
+  var vals = {}, missing = [], outRange = [];
+  feats.forEach(function(f){
+    var raw = $(ins[f]).value.trim();
+    if(raw === ""){ missing.push(FEAT_NAMES[f]); return; }
+    var v = parseFloat(raw);
+    if(isNaN(v)){ missing.push(FEAT_NAMES[f]); return; }
+    vals[f] = v;
+    if(v < RANGES[f][0] || v > RANGES[f][1]){ outRange.push(FEAT_NAMES[f] + "=" + v + "cm"); }
+  });
+  if(missing.length > 0){
+    showFb($("appfb"), "bad", "请填写:" + missing.join("、") + "(必须是数字)。");
+    return;
+  }
+  hideFb($("appfb"));
+  var pred = runtime[a].predict(vals);
+  var mae = state.models[a].metrics.val.mae;
+  var maeText = (mae === null) ? "?" : mae.toFixed(1);
+  $("appHeight").textContent = pred.toFixed(1) + " cm";
+  $("appRange").textContent = "(约 " + (pred - (mae || 0)).toFixed(1) + " ~ " + (pred + (mae || 0)).toFixed(1) + " cm)";
+  var metaLines = [
+    "所用模型:" + state.models[a].name + "(" + state.models[a].hyperText + ",特征:" + state.models[a].featsText + ")",
+    "误差范围提示:该模型在验证集上的平均绝对误差约 ±" + maeText + " cm,单次预测偏差可能更大",
+    "不确定性说明:模型只从 " + rowsCleanCount() + " 条合成数据中学习了大致规律,结果是估计值,不保证准确;超出训练数据范围时更不可靠",
+    "⚠️ 本工具只用于机器学习教学,不能用于医学、健康或个体评价"
+  ];
+  if(outRange.length > 0){
+    metaLines.unshift("⚠️ 注意:输入的 " + outRange.join("、") + " 超出了训练数据的参考范围,此预测属于「外推」,可信度显著降低!");
+  }
+  $("appMeta").innerHTML = metaLines.join("<br>");
+  $("appResult").classList.add("show");
+  state.appCount++;
+  saveState();
+});
+function rowsCleanCount(){
+  return state.rows.filter(rowIsClean).length;
+}
+bindHints("appHint1", "appHint2", "appHintmsg1", "appHintmsg2");
+
+/* ================= 模块8:项目成果 ================= */
+function buildReport(){
+  var mBest = state.bestModel ? state.models[state.bestModel] : null;
+  var algoRows = Object.keys(state.models).map(function(a){
+    var m = state.models[a];
+    return {
+      算法: m.name, 参数: m.hyperText, 特征: m.featsText,
+      训练R2: fmt(m.metrics.train.r2), 验证R2: fmt(m.metrics.val.r2), 测试R2: fmt(m.metrics.test.r2),
+      验证MAE: fmt(m.metrics.val.mae, 2), 测试MAE: fmt(m.metrics.test.mae, 2)
+    };
+  });
+  var c = splitCounts();
+  return {
+    应用名称: "简易身高推断系统(教学模拟)",
+    问题说明: "根据脚长、脚宽、步长推断身高,属于监督学习中的回归任务(参照教材第1单元项目)",
+    数据说明: {
+      收集方式: "内置合成匿名数据(模拟在线问卷收集),可编辑",
+      涉及的变量: "脚长cm、脚宽cm、步长cm(特征);身高cm(标签)",
+      数据量: state.rows.length + " 行(其中干净数据 " + rowsCleanCount() + " 行)",
+      划分比例: state.assignment
+        ? (state.split.train + "/" + state.split.val + "/" + state.split.test + ",随机种子 " + state.split.seed +
+           "(训练" + c.train + "条/验证" + c.val + "条/测试" + c.test + "条)")
+        : "尚未划分"
+    },
+    问题分析得分: state.analysis.score === null ? "未完成" : state.analysis.score + " / 5",
+    已训练算法: algoRows,
+    选择的最佳模型: mBest ? mBest.name + "(" + mBest.hyperText + ")" : "尚未选择",
+    选择理由: state.bestReason || "(未填写)",
+    优化记录: state.optLog.map(function(e, i){
+      return "#" + (i + 1) + " [" + e.time + "] " + e.action + " → " + e.detail.replace(/<[^>]+>/g, "");
+    }),
+    应用体验次数: state.appCount,
+    项目小结: state.projSummary || "(未填写)",
+    模型应用工具: "本教学网页内置的模拟推断界面(模仿 PyWebIO 应用)",
+    声明: "本报告来自教学模拟器,使用合成匿名数据,结果仅用于学习,不能用于医学、健康或个体评价"
+  };
+}
+function renderDoneList(){
+  var items = [
+    ["模块1 问题分析", state.analysis.score !== null, state.analysis.score === null ? "未提交" : "得分 " + state.analysis.score + "/5"],
+    ["模块2 数据整理", state.dtChecked && badRowCount() === 0, state.dtChecked ? (badRowCount() === 0 ? "数据已全部干净" : "仍有 " + badRowCount() + " 个问题行") : "尚未检查数据"],
+    ["模块3 数据集划分", !!state.assignment, state.assignment ? state.split.train + "/" + state.split.val + "/" + state.split.test + " · 种子" + state.split.seed : "未划分"],
+    ["模块4 模型训练", Object.keys(state.models).length > 0, "已训练 " + Object.keys(state.models).length + "/3 种算法"],
+    ["模块5 算法比较与选择", !!(state.bestModel && state.bestReason), state.bestModel ? "已选 " + state.models[state.bestModel].name : "未选择最佳模型"],
+    ["模块6 模型优化", state.optLog.length > 0, "优化日志 " + state.optLog.length + " 条"],
+    ["模块7 应用体验", state.appCount > 0, "推断了 " + state.appCount + " 次"],
+    ["模块8 项目小结", state.projSummary.trim().length >= 10, state.projSummary.trim().length >= 10 ? "已填写" : "未填写(至少10字)"]
+  ];
+  $("doneList").innerHTML = items.map(function(it){
+    return "<li><span class='" + (it[1] ? "cd'>✔" : "cu'>◻") + "</span> " + it[0] +
+      " <span style='color:var(--muted);font-size:12.5px'>—— " + it[2] + "</span></li>";
+  }).join("");
+}
+function renderReport(){
+  var r = buildReport();
+  var algoTable = "";
+  if(r.已训练算法.length > 0){
+    algoTable = "<table><tr><td>算法</td><td>" + r.已训练算法.map(function(x){ return x.算法; }).join("</td><td>") + "</td></tr>" +
+      "<tr><td>验证 R²</td><td>" + r.已训练算法.map(function(x){ return x.验证R2; }).join("</td><td>") + "</td></tr>" +
+      "<tr><td>验证 MAE</td><td>" + r.已训练算法.map(function(x){ return x.验证MAE; }).join("</td><td>") + "</td></tr>" +
+      "<tr><td>测试 R²</td><td>" + r.已训练算法.map(function(x){ return x.测试R2; }).join("</td><td>") + "</td></tr></table>";
+  }else{
+    algoTable = "<p class='mono' style='color:var(--muted)'>(尚未训练任何模型)</p>";
+  }
+  var optHtml = state.optLog.length
+    ? "<ol style='padding-left:20px'>" + state.optLog.map(function(e){
+        return "<li style='margin-bottom:4px'><b>" + e.action + "</b><br><span class='mono' style='font-size:12px'>" + e.detail + "</span></li>";
+      }).join("") + "</ol>"
+    : "<p style='color:var(--muted)'>(暂无优化记录)</p>";
+  $("reportWrap").innerHTML =
+    '<div class="report-card" id="reportCard">' +
+      '<h3>📇 模型卡 + 项目报告(对照教材表 1.4.1)</h3>' +
+      '<table>' +
+        '<tr><td>应用名称</td><td>' + r.应用名称 + '</td></tr>' +
+        '<tr><td>问题说明</td><td>' + r.问题说明 + '</td></tr>' +
+        '<tr><td>收集方式</td><td>' + r.数据说明.收集方式 + '</td></tr>' +
+        '<tr><td>涉及的变量</td><td class="mono">' + r.数据说明.涉及的变量 + '</td></tr>' +
+        '<tr><td>数据量</td><td class="mono">' + r.数据说明.数据量 + '</td></tr>' +
+        '<tr><td>划分比例</td><td class="mono">' + r.数据说明.划分比例 + '</td></tr>' +
+        '<tr><td>选择的算法</td><td><b>' + r.选择的最佳模型 + '</b><br>理由:' + r.选择理由 + '</td></tr>' +
+        '<tr><td>模型应用工具</td><td>' + r.模型应用工具 + '</td></tr>' +
+      '</table>' +
+      '<h3 style="font-size:15px">评估指标一览</h3>' + algoTable +
+      '<h3 style="font-size:15px">优化记录</h3>' + optHtml +
+      '<h3 style="font-size:15px">项目小结</h3><p>' + (r.项目小结 === "(未填写)" ? "<span style='color:var(--muted)'>(未填写)</span>" : r.项目小结) + '</p>' +
+      '<p style="font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:8px">' + r.声明 + '</p>' +
+    '</div>';
+  renderDoneList();
+}
+$("repSaveSum").addEventListener("click", function(){
+  state.projSummary = $("projSummary").value;
+  saveState();
+  renderDoneList();
+  showFb($("repfb"), "ok", "项目小结已保存到本机浏览器。");
+});
+$("repRefresh").addEventListener("click", function(){
+  state.projSummary = $("projSummary").value;
+  saveState();
+  renderReport();
+  showFb($("repfb"), "ok", "报告已根据最新项目状态刷新(见下方预览)。");
+});
+$("repJson").addEventListener("click", function(){
+  state.projSummary = $("projSummary").value;
+  saveState();
+  var data = {
+    工具: "第1单元第4节《用机器学习解决问题》项目工作台",
+    教材: "清华大学出版社《信息科技》八年级下册 P29—P38",
+    导出时间: new Date().toLocaleString(),
+    报告: buildReport()
+  };
+  download("第4节_身高推断项目报告.json", JSON.stringify(data, null, 2), "application/json;charset=utf-8");
+  showFb($("repfb"), "ok", "JSON 项目报告已生成并开始下载。");
+});
+$("repTxt").addEventListener("click", function(){
+  state.projSummary = $("projSummary").value;
+  saveState();
+  var r = buildReport();
+  var lines = [];
+  lines.push("========== 项目报告:简易身高推断系统(教学模拟) ==========");
+  lines.push("教材:清华大学出版社《信息科技》八年级下册 第1单元第4节(P29—P38)");
+  lines.push("导出时间:" + new Date().toLocaleString());
+  lines.push("");
+  lines.push("[问题说明] " + r.问题说明);
+  lines.push("[问题分析得分] " + r.问题分析得分);
+  lines.push("[收集方式] " + r.数据说明.收集方式);
+  lines.push("[涉及的变量] " + r.数据说明.涉及的变量);
+  lines.push("[数据量] " + r.数据说明.数据量);
+  lines.push("[划分比例] " + r.数据说明.划分比例);
+  lines.push("");
+  lines.push("[已训练算法与指标]");
+  if(r.已训练算法.length === 0){ lines.push("  (无)"); }
+  r.已训练算法.forEach(function(x){
+    lines.push("  - " + x.算法 + "(" + x.参数 + ",特征:" + x.特征 + ")" +
+      " 训练R2=" + x.训练R2 + " 验证R2=" + x.验证R2 + " 测试R2=" + x.测试R2 +
+      " 验证MAE=" + x.验证MAE + " 测试MAE=" + x.测试MAE);
+  });
+  lines.push("");
+  lines.push("[最佳模型] " + r.选择的最佳模型);
+  lines.push("[选择理由] " + r.选择理由);
+  lines.push("");
+  lines.push("[优化记录]");
+  if(r.优化记录.length === 0){ lines.push("  (无)"); }
+  r.优化记录.forEach(function(x){ lines.push("  " + x); });
+  lines.push("");
+  lines.push("[应用体验次数] " + r.应用体验次数);
+  lines.push("[项目小结]");
+  lines.push(r.项目小结);
+  lines.push("");
+  lines.push(r.声明);
+  download("第4节_身高推断项目报告.txt", lines.join("\n"));
+  showFb($("repfb"), "ok", "文本项目报告已生成并开始下载。");
+});
+var clearArmed = false;
+$("repClear").addEventListener("click", function(){
+  if(!clearArmed){
+    clearArmed = true;
+    showFb($("repfb"), "info", "再点一次「清除本机学习数据」将删除本页保存的全部项目数据并恢复初始状态(不可恢复)。");
+    setTimeout(function(){ clearArmed = false; }, 4000);
+    return;
+  }
+  clearArmed = false;
+  try{ localStorage.removeItem(LS + "state"); }catch(e){}
+  state = {
+    rows: genDefaultRows(), nextId: 34, dtChecked: false,
+    analysis: {score: null, answers: null},
+    split: {train: 60, val: 20, test: 20, seed: 8},
+    assignment: null,
+    featsEnabled: {foot: true, width: true, step: true},
+    K: 3, depth: 3, models: {}, bestModel: "", bestReason: "",
+    optLog: [], pendingActions: [], appCount: 0, projSummary: ""
+  };
+  runtime = {};
+  initUI();
+  showFb($("repfb"), "ok", "本机学习数据已清除,项目已恢复初始状态,可以重新开始。");
+});
+
+/* ================= 步骤导航状态 ================= */
+function updateStepper(){
+  var done = {
+    1: state.analysis.score !== null && state.analysis.score >= 4,
+    2: state.dtChecked && badRowCount() === 0,
+    3: !!state.assignment,
+    4: Object.keys(state.models).length > 0,
+    5: !!(state.bestModel && state.bestReason),
+    6: state.optLog.length > 0,
+    7: state.appCount > 0,
+    8: state.projSummary.trim().length >= 10
+  };
+  for(var i = 1; i <= 8; i++){
+    var el = $("nav" + i);
+    if(done[i]){ el.classList.add("done"); }
+    else{ el.classList.remove("done"); }
+  }
+}
+
+/* ================= 初始化 ================= */
+function initUI(){
+  /* 模块2/3 */
+  renderTable();
+  $("spTrain").value = state.split.train;
+  $("spVal").value = state.split.val;
+  $("spTest").value = state.split.test;
+  $("spSeed").value = state.split.seed;
+  splitSumUpdate();
+  renderSplitCounts();
+  /* 模块4/6 参数同步 */
+  $("trK").value = state.K; $("trKVal").textContent = String(state.K);
+  $("optK").value = state.K; $("optKVal").textContent = String(state.K);
+  $("trDepth").value = state.depth; $("trDepthVal").textContent = String(state.depth);
+  $("optDepth").value = state.depth; $("optDepthVal").textContent = String(state.depth);
+  document.querySelectorAll("#optFeats input").forEach(function(cb){
+    cb.checked = !!state.featsEnabled[cb.dataset.feat];
+  });
+  refreshFeatShow();
+  /* 模块1 已有得分回显 */
+  if(state.analysis.score !== null){ $("m1score").textContent = String(state.analysis.score); }
+  /* 模块5/6/7/8 */
+  renderCompare();
+  renderOptLog();
+  if(state.bestReason){ $("bestReason").value = state.bestReason; }
+  refreshAppModels();
+  syncAppFields();
+  $("projSummary").value = state.projSummary || "";
+  renderReport();
+  updateStepper();
+  /* 刷新后运行时模型丢失的提醒 */
+  if(Object.keys(state.models).length > 0 && Object.keys(runtime).length === 0){
+    showFb($("trfb"), "info", "检测到上次的训练指标记录(已在第 5 步表格中保留)。由于模型参数需要重新计算,若要继续使用第 7 步应用,请重新点击「开始训练」。");
+  }
+}
+initUI();
+</script>
+</body>
+</html>

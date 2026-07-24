@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第2节 机器学习初体验 · 虚拟实验室</title>
+<style>
+/* ============ 主题:机器学习虚拟实验室 ============ */
+:root{
+  --bg:#eef6f4;
+  --panel:#ffffff;
+  --ink:#123332;
+  --ink-soft:#4c6b69;
+  --teal:#0f766e;
+  --teal-deep:#0b4f4a;
+  --teal-dark:#062f2c;
+  --cyan:#22d3ee;
+  --amber:#d97706;
+  --amber-soft:#fde9c8;
+  --line:#bcd9d4;
+  --ok:#15803d;
+  --ok-bg:#e5f5e9;
+  --bad:#b91c1c;
+  --bad-bg:#fdeaea;
+  --info-bg:#e8f1fb;
+  --hint-bg:#fff8e6;
+  --radius:14px;
+  --shadow:0 4px 16px rgba(11,79,74,.14);
+  --mono:"Consolas","Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:17px;}
+body{
+  background:var(--bg);
+  background-image:
+    linear-gradient(rgba(15,118,110,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(15,118,110,.05) 1px,transparent 1px);
+  background-size:28px 28px;
+  color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  line-height:1.7;
+}
+/* ---- 实验室页头 ---- */
+header.lab-head{
+  background:var(--teal-dark);
+  color:#d8f3ef;
+  padding:22px 5vw 16px;
+  border-bottom:4px solid var(--cyan);
+}
+.lab-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;}
+.lab-crumbs{font-size:.93rem;opacity:.9;}
+.lab-crumbs a{color:#7ee8dc;text-decoration:none;border-bottom:1px dashed #7ee8dc;}
+.lab-crumbs a:hover{color:#fff;}
+.lab-badge{
+  font-family:var(--mono);font-size:.86rem;background:rgba(34,211,238,.15);
+  border:1px solid var(--cyan);border-radius:8px;padding:3px 12px;color:#9ff1e6;
+}
+header.lab-head h1{font-size:1.95rem;letter-spacing:2px;margin-top:8px;}
+header.lab-head h1 .blink{color:var(--cyan);animation:blink 1.4s step-end infinite;}
+@keyframes blink{50%{opacity:0;}}
+header.lab-head .sub{font-family:var(--mono);font-size:.95rem;color:#8fd8ce;margin-top:4px;}
+/* ---- 实验站选项卡 ---- */
+nav.stations{
+  position:sticky;top:0;z-index:60;background:var(--teal-deep);
+  display:flex;flex-wrap:wrap;gap:6px;padding:9px 5vw;box-shadow:0 3px 8px rgba(0,0,0,.2);
+}
+nav.stations button{
+  font-family:inherit;font-size:.92rem;cursor:pointer;color:#cdeeea;
+  background:rgba(255,255,255,.06);border:1px solid rgba(125,232,220,.35);
+  border-radius:9px;padding:6px 13px;transition:all .18s;
+}
+nav.stations button:hover{background:rgba(34,211,238,.18);}
+nav.stations button.active{background:var(--cyan);color:var(--teal-dark);font-weight:bold;border-color:var(--cyan);}
+nav.stations .bdg{font-size:.75rem;border-radius:7px;padding:0 5px;margin-left:5px;vertical-align:1px;}
+.bdg.s0{background:#e5e7eb;color:#6b7280;}
+.bdg.s1{background:var(--amber-soft);color:var(--amber);}
+.bdg.s2{background:#bbf7d0;color:var(--ok);}
+/* ---- 实验站面板 ---- */
+main{max-width:1120px;margin:0 auto;padding:24px 3.5vw 44px;}
+section.station{display:none;}
+section.station.active{display:block;animation:stIn .3s ease;}
+@keyframes stIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--teal);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 24px;margin-bottom:22px;
+}
+.st-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+.st-icon{
+  font-size:1.5rem;background:var(--teal);color:#fff;width:46px;height:46px;
+  border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;
+}
+.st-head h2{font-size:1.32rem;color:var(--teal-deep);}
+.st-tag{font-size:.8rem;background:var(--amber-soft);color:var(--amber);border-radius:6px;padding:2px 9px;}
+.mission{
+  background:var(--info-bg);border-left:4px solid #2563eb;border-radius:0 10px 10px 0;
+  padding:10px 14px;margin:10px 0 16px;font-size:.97rem;
+}
+.mission b{color:#1d4ed8;}
+/* ---- 通用控件 ---- */
+.btn{
+  display:inline-block;border:none;cursor:pointer;font-size:.97rem;font-family:inherit;
+  padding:8px 19px;border-radius:9px;background:var(--teal);color:#fff;
+  box-shadow:0 2px 5px rgba(11,79,74,.3);transition:transform .12s,box-shadow .12s;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 9px rgba(11,79,74,.35);}
+.btn.amber{background:var(--amber);}
+.btn.ghost{background:#fff;color:var(--teal-deep);border:1.5px solid var(--teal);box-shadow:none;}
+.btn.warn{background:var(--bad);}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px;align-items:center;}
+.fb{border-radius:10px;padding:10px 15px;margin-top:12px;font-size:.97rem;display:none;}
+.fb.show{display:block;animation:stIn .3s;}
+.fb.ok{background:var(--ok-bg);border:1.5px solid #86c99a;color:var(--ok);}
+.fb.bad{background:var(--bad-bg);border:1.5px solid #e3a5a5;color:var(--bad);}
+.fb.info{background:var(--info-bg);border:1.5px solid #a9c4e8;color:#1d4ed8;}
+.hintbox{background:var(--hint-bg);border:1.5px dashed var(--amber);border-radius:10px;padding:9px 14px;margin-top:10px;font-size:.94rem;color:#92610a;display:none;}
+.hintbox.show{display:block;animation:stIn .3s;}
+/* ---- 站A 配对 ---- */
+.match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:780px){.match-wrap{grid-template-columns:1fr;}}
+.match-col h3{font-size:1rem;color:var(--teal-deep);margin-bottom:8px;text-align:center;}
+.mcard{
+  border:2px solid var(--line);border-radius:10px;background:#fff;padding:9px 13px;
+  margin-bottom:9px;cursor:pointer;font-size:.95rem;transition:all .15s;user-select:none;position:relative;
+}
+.mcard:hover{border-color:var(--teal);}
+.mcard.picked{border-color:var(--amber);background:var(--amber-soft);}
+.mcard.paired{border-style:solid;}
+.mcard .pairtag{
+  position:absolute;right:8px;top:6px;font-family:var(--mono);font-size:.8rem;
+  border-radius:6px;padding:0 7px;color:#fff;display:none;
+}
+.mcard.paired .pairtag{display:inline-block;}
+.mcard.mright{border-color:var(--ok);background:var(--ok-bg);}
+.mcard.mwrong{border-color:var(--bad);background:var(--bad-bg);}
+/* ---- 站B 流程排序 ---- */
+.flow-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:820px){.flow-wrap{grid-template-columns:1fr;}}
+.flow-box{border:1.5px solid var(--line);border-radius:12px;padding:14px;background:#f7fbfa;}
+.flow-box h3{text-align:center;font-size:1.02rem;color:var(--teal-deep);border-bottom:2px dashed var(--line);padding-bottom:6px;margin-bottom:10px;}
+.fpool{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+.fstep{
+  border:1.5px solid var(--teal);border-radius:9px;background:#fff;padding:7px 11px;
+  font-size:.92rem;cursor:pointer;transition:all .15s;user-select:none;
+}
+.fstep:hover{background:#d9f2ee;}
+.fslots{display:flex;flex-direction:column;gap:7px;}
+.fslot{
+  display:flex;gap:9px;align-items:center;border:1.5px dashed var(--line);border-radius:9px;
+  min-height:42px;padding:5px 10px;background:#fff;font-size:.92rem;
+}
+.fslot .fno{
+  font-family:var(--mono);background:var(--teal);color:#fff;border-radius:7px;
+  width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:none;font-size:.85rem;
+}
+.fslot .ftxt{flex:1;}
+.fslot .ftxt .fph{color:#9db8b4;font-style:italic;}
+.fslot .ftxt .fpicked{cursor:pointer;font-weight:bold;color:var(--teal-deep);}
+.fslot .ftxt .fpicked:hover{color:var(--bad);text-decoration:line-through;}
+.fslot.right{border-color:var(--ok);background:var(--ok-bg);border-style:solid;}
+.fslot.wrong{border-color:var(--bad);background:var(--bad-bg);border-style:solid;}
+/* ---- 站C 数据表 ---- */
+table.dt{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.95rem;}
+table.dt th,table.dt td{border:1px solid var(--line);padding:6px 10px;text-align:center;}
+table.dt th{background:#d9f2ee;color:var(--teal-deep);font-family:inherit;}
+table.dt input{
+  width:110px;font-family:var(--mono);font-size:.95rem;text-align:center;
+  border:1px solid var(--line);border-radius:6px;padding:4px 6px;
+}
+table.dt input:focus{outline:2px solid var(--cyan);}
+table.dt tr.flagged td{background:var(--bad-bg);}
+table.dt .rowdel{cursor:pointer;color:var(--bad);font-weight:bold;background:none;border:none;font-size:1rem;}
+.dt-note{font-size:.88rem;color:var(--ink-soft);margin-top:8px;}
+/* ---- 站D 训练台 ---- */
+.train-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;}
+@media(max-width:920px){.train-grid{grid-template-columns:1fr;}}
+canvas{max-width:100%;border:1.5px solid var(--line);border-radius:10px;background:#fff;display:block;}
+.readout{
+  font-family:var(--mono);background:var(--teal-dark);color:#7ee8dc;border-radius:10px;
+  padding:12px 16px;font-size:.98rem;line-height:1.9;
+}
+.readout .big{color:#fff;font-size:1.12rem;}
+.readout .warm{color:#ffd166;}
+.sliders label{display:block;font-weight:bold;color:var(--teal-deep);margin:10px 0 2px;}
+.sliders .v{font-family:var(--mono);color:var(--amber);}
+input[type=range]{width:100%;accent-color:var(--teal);height:26px;cursor:pointer;}
+input[type=number],input[type=text]{
+  font-family:var(--mono);font-size:.98rem;padding:6px 10px;border:1.5px solid var(--line);
+  border-radius:8px;max-width:100%;
+}
+input[type=number]:focus{outline:2px solid var(--cyan);}
+/* ---- 站F 闯关 ---- */
+.gate-track{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.gate-node{
+  flex:1 1 140px;text-align:center;border:2px solid var(--line);border-radius:11px;
+  padding:9px 6px;font-size:.9rem;background:#fff;color:var(--ink-soft);position:relative;
+}
+.gate-node.now{border-color:var(--amber);background:var(--amber-soft);color:var(--amber);font-weight:bold;}
+.gate-node.done{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);}
+.quiz-opt{
+  display:block;width:100%;text-align:left;font-family:inherit;font-size:.96rem;cursor:pointer;
+  border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:9px 14px;margin-bottom:8px;transition:all .15s;
+}
+.quiz-opt:hover:not(:disabled){border-color:var(--teal);background:#eafaf7;}
+.quiz-opt.right{border-color:var(--ok);background:var(--ok-bg);}
+.quiz-opt.wrong{border-color:var(--bad);background:var(--bad-bg);}
+.quiz-opt:disabled{cursor:default;}
+/* ---- 记录站 ---- */
+table.rec{width:100%;border-collapse:collapse;font-size:.93rem;}
+table.rec th,table.rec td{border:1px solid var(--line);padding:7px 11px;text-align:left;}
+table.rec th{background:#d9f2ee;color:var(--teal-deep);}
+table.rec td.mono{font-family:var(--mono);font-size:.87rem;}
+textarea{
+  width:100%;min-height:90px;font-family:inherit;font-size:.95rem;padding:10px;
+  border:1.5px solid var(--line);border-radius:10px;resize:vertical;
+}
+textarea:focus{outline:2px solid var(--cyan);}
+footer{
+  background:var(--teal-dark);color:#8fd8ce;text-align:center;padding:16px 5vw;
+  font-size:.87rem;line-height:1.9;border-top:3px solid var(--cyan);
+}
+code,.mono{font-family:var(--mono);}
+.codebox{
+  font-family:var(--mono);font-size:.9rem;background:var(--teal-dark);color:#c9f7ef;
+  border-radius:10px;padding:12px 16px;overflow-x:auto;line-height:1.7;margin:8px 0;
+}
+.codebox .kw{color:#7ee8dc;}
+.codebox .cm{color:#7d9b96;}
+</style>
+</head>
+<body>
+
+<header class="lab-head">
+  <div class="lab-top">
+    <div class="lab-crumbs">《信息科技》八年级下册 · 第1单元 神机妙算:机器能预测 · <a href="./index.html">返回目录</a></div>
+    <div class="lab-badge">教材 P11—P18</div>
+  </div>
+  <h1>第2节 机器学习初体验 <span class="blink">▌</span></h1>
+  <div class="sub">ML-LAB 虚拟实验室 // 任务:不给公式,让机器自己从数据中"学"出 摄氏→华氏 的转换规律</div>
+</header>
+
+<nav class="stations">
+  <button data-st="sta" class="active">A 学习是什么<span class="bdg s0" id="bdg-sta">未开始</span></button>
+  <button data-st="stb">B 两种编程<span class="bdg s0" id="bdg-stb">未开始</span></button>
+  <button data-st="stc">C 数据准备台<span class="bdg s0" id="bdg-stc">未开始</span></button>
+  <button data-st="std">D 模型训练台<span class="bdg s0" id="bdg-std">未开始</span></button>
+  <button data-st="ste">E 预测应用台<span class="bdg s0" id="bdg-ste">未开始</span></button>
+  <button data-st="stf">F 流程闯关<span class="bdg s0" id="bdg-stf">未开始</span></button>
+  <button data-st="stg">G 实验记录<span class="bdg s0" id="bdg-stg">未开始</span></button>
+</nav>
+
+<main>
+
+<!-- ============ 实验站A:人类学习与机器学习 ============ -->
+<section class="station active" id="sta">
+  <div class="panel">
+    <div class="st-head">
+      <div class="st-icon">🐶</div>
+      <h2>实验站A · 从「学习」到「机器学习」:AI小狗配对实验</h2>
+      <span class="st-tag">配对练习 · 即时反馈</span>
+    </div>
+    <div class="mission">
+      <b>任务说明:</b>教材用「教 AI 小狗认主人」类比机器学习:凡是接受外界信息刺激后能形成经验反应、影响日后行为的过程,都可称为「学习」。请把左列<b>小狗的故事</b>与右列<b>机器学习术语</b>配对:先点击左边一张卡片,再点击右边对应术语,即可连成一对(点击已配对的卡片可拆开)。全部配好后点「提交判分」。
+    </div>
+    <div class="match-wrap">
+      <div class="match-col"><h3>🐕 AI小狗的故事</h3><div id="mLeft"></div></div>
+      <div class="match-col"><h3>⚙️ 机器学习术语</h3><div id="mRight"></div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="mSubmit">提交判分</button>
+      <button class="btn ghost" id="mReset">全部拆开重来</button>
+      <button class="btn amber" id="mHint1">提示1</button>
+      <button class="btn amber" id="mHint2">提示2</button>
+    </div>
+    <div class="hintbox" id="mHintBox1">提示1:教材原话——这里的「调教」,在机器学习中被称为「<b>训练</b>」;而「学习」的结果,就是具备了某种「智能」的<b>模型</b>。</div>
+    <div class="hintbox" id="mHintBox2">提示2:小狗「见过的人」相当于喂给机器的<b>数据</b>;「考一考认人准不准」对应<b>评估</b>;「以后见到陌生人会叫」是把学到的本领用起来,对应<b>推理(应用)</b>。</div>
+    <div class="fb" id="mFb"></div>
+  </div>
+  <div class="panel">
+    <div class="st-head"><div class="st-icon">📖</div><h2>知识加油站</h2></div>
+    <p style="font-size:.95rem;">1997年,「机器学习之父」汤姆·米切尔提出:<b>机器学习是对能通过经验自动改进的计算机算法的研究</b>。李宏毅博士则通俗地总结:机器学习就是找到一个<b>函数</b>——一段支持数据输入和输出的程序,通过大量数据训练,学习总结出输入数据(X)和输出数据(Y)之间的映射关系。1952年,塞缪尔的西洋跳棋程序在对弈中自行总结赢棋策略,最终打败了作者本人——这是第一个机器学习程序。</p>
+  </div>
+</section>
+
+<!-- ============ 实验站B:两种编程流程排序 ============ -->
+<section class="station" id="stb">
+  <div class="panel">
+    <div class="st-head">
+      <div class="st-icon">🔀</div>
+      <h2>实验站B · 传统编程 vs 机器学习:两条流程各自排序</h2>
+      <span class="st-tag">流程排序 · 自动判分</span>
+    </div>
+    <div class="mission">
+      <b>任务说明:</b>同样是「摄氏→华氏」转换,传统编程和机器学习走的是两条完全不同的路。两个流程的步骤都被打乱了:请分别<b>按先后顺序点击步骤卡片</b>,放入编号槽位(点击已放入的步骤可退回),然后点「提交判分」。
+    </div>
+    <div class="codebox"><span class="cm"># 传统编程:公式是人写进程序的</span><br><span class="kw">def</span> celsius_to_fahrenheit(celsius):<br>&nbsp;&nbsp;&nbsp;&nbsp;fahrenheit = celsius * 9/5 + 32<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> fahrenheit <span class="cm"># 输入25 → 输出77.0</span></div>
+    <div class="flow-wrap">
+      <div class="flow-box">
+        <h3>🧾 传统编程流程</h3>
+        <div class="fpool" id="fPoolT"></div>
+        <div class="fslots" id="fSlotsT"></div>
+      </div>
+      <div class="flow-box">
+        <h3>🤖 机器学习流程</h3>
+        <div class="fpool" id="fPoolM"></div>
+        <div class="fslots" id="fSlotsM"></div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="fSubmit">提交判分</button>
+      <button class="btn ghost" id="fReset">重新开始</button>
+      <button class="btn amber" id="fHint1">提示1</button>
+      <button class="btn amber" id="fHint2">提示2</button>
+    </div>
+    <div class="hintbox" id="fHintBox1">提示1:传统编程是「<b>人为设定规则</b> → 程序执行」;机器学习是「<b>基于数据自动推导规则</b>」。想想哪一步必须最先发生。</div>
+    <div class="hintbox" id="fHintBox2">提示2:教材图1.2.3给出典型机器学习流程:<b>数据准备 → 模型搭建 → 模型训练与评估 → 模型应用</b>。传统编程则要先由人找出公式。</div>
+    <div class="fb" id="fFb"></div>
+  </div>
+</section>
+
+<!-- ============ 实验站C:数据准备台 ============ -->
+<section class="station" id="stc">
+  <div class="panel">
+    <div class="st-head">
+      <div class="st-icon">📋</div>
+      <h2>实验站C · 数据准备台:可编辑的训练数据集</h2>
+      <span class="st-tag">数据任务 · 异常检查</span>
+    </div>
+    <div class="mission">
+      <b>任务说明:</b>要训练怎样的模型,就要准备怎样的数据。下表是教材「摄氏温度和华氏温度对应表」数据集,<b>可直接修改、增删样本</b>。请完成:① 点「新增样本」补充至少2条数据(如 50℃→122℉);② 故意改错一条数据,点「检查数据质量」看看能否被找出来;③ 修好数据再检查一次。这里的数据会实时同步到 D 站的训练台!
+    </div>
+    <table class="dt">
+      <thead><tr><th>#</th><th>摄氏温度 /℃(输入X)</th><th>华氏温度 /℉(输出Y)</th><th>删除</th></tr></thead>
+      <tbody id="dtBody"></tbody>
+    </table>
+    <div class="btn-row">
+      <button class="btn" id="dtAdd">➕ 新增样本</button>
+      <button class="btn amber" id="dtCheck">🔍 检查数据质量</button>
+      <button class="btn ghost" id="dtRestore">恢复教材数据</button>
+    </div>
+    <div class="dt-note">「从三到万」的启示:数据的<b>质量</b>(准确性、完整性)非常重要——如果训练数据有错误,训练出来的模型肯定错误百出;数据还要有一定的<b>规模</b>,只有几条数据训练不出好模型。</div>
+    <div class="fb" id="dtFb"></div>
+  </div>
+</section>
+
+<!-- ============ 实验站D:模型训练台 ============ -->
+<section class="station" id="std">
+  <div class="panel">
+    <div class="st-head">
+      <div class="st-icon">📈</div>
+      <h2>实验站D · 模型训练台:先手调,再自动训练</h2>
+      <span class="st-tag">动态模拟 · 线性回归</span>
+    </div>
+    <div class="mission">
+      <b>任务说明:</b>我们的模型是一条直线 <code>y = k·x + b</code>(线性回归)。<b>第一步:</b>拖动 k、b 两个滑块,手动把直线「贴」到数据点上,让 MAE(平均绝对误差)尽量小,虚线段表示每个点的误差;<b>第二步:</b>点「▶ 运行训练」,看机器如何用「梯度下降」一轮一轮自动调整 k 和 b,并观察下方损失曲线不断下降。支持 运行 / 暂停 / 单步 / 重置。
+    </div>
+    <div class="train-grid">
+      <div>
+        <canvas id="cvFit" width="720" height="400"></canvas>
+        <p style="font-family:var(--mono);font-size:.85rem;color:var(--ink-soft);margin-top:4px;">损失曲线(每轮的 MAE):</p>
+        <canvas id="cvLoss" width="720" height="170"></canvas>
+      </div>
+      <div>
+        <div class="sliders">
+          <label>斜率 k = <span class="v" id="kVal">1.00</span></label>
+          <input type="range" id="kRange" min="0" max="3" step="0.01" value="1">
+          <label>截距 b = <span class="v" id="bVal">0.0</span></label>
+          <input type="range" id="bRange" min="-20" max="60" step="0.5" value="0">
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="trRun">▶ 运行训练</button>
+          <button class="btn ghost" id="trStep">单步(1轮)</button>
+          <button class="btn warn" id="trReset">⟲ 重置</button>
+        </div>
+        <div class="readout" id="trReadout">
+          当前模型:y = 1.00·x + 0.0<br>
+          训练轮次:0<br>
+          MAE 损失:—<br>
+          训练数据:5 条
+        </div>
+        <div class="hintbox show" id="trTip">观察要点:训练收敛后,k 是否接近 <b>1.8</b>、b 是否接近 <b>32</b>?(真实公式 ℉=℃×9/5+32 —— 机器可不知道它,全靠数据「学」!)试着回到 C 站增删样本,再回来看直线怎么变。</div>
+      </div>
+    </div>
+    <div class="fb" id="trFb"></div>
+  </div>
+</section>
+
+<!-- ============ 实验站E:预测应用台 ============ -->
+<section class="station" id="ste">
+  <div class="panel">
+    <div class="st-head">
+      <div class="st-icon">🔮</div>
+      <h2>实验站E · 预测应用台:用你训练的模型做推理</h2>
+      <span class="st-tag">模型应用 · 误差对比</span>
+    </div>
+    <div class="mission">
+      <b>任务说明:</b>模型训练好之后就进入<b>推理阶段</b>:输入一组新数据,输出预测结果。请输入一个摄氏温度(建议试试训练数据里<b>没有</b>的值,如 37、-10、60),对比「模型预测值」与「真实公式值」,观察误差有多大。至少完成 3 次预测。若误差太大,回到 D 站继续训练!
+    </div>
+    <div class="btn-row">
+      <label style="font-weight:bold;">输入摄氏温度:</label>
+      <input type="number" id="pdIn" value="37" step="any" style="width:130px;">
+      <button class="btn" id="pdRun">开始预测 ▶</button>
+    </div>
+    <div class="readout" id="pdOut">// 预测结果将显示在这里……</div>
+    <table class="rec" style="margin-top:14px;">
+      <thead><tr><th>输入 ℃</th><th>模型预测 ℉</th><th>真实公式 ℉</th><th>误差</th></tr></thead>
+      <tbody id="pdLog"></tbody>
+    </table>
+    <div class="fb" id="pdFb"></div>
+    <div class="hintbox show">思考:如果要训练「华氏温度→摄氏温度」的模型,该怎么做?(把数据表的输入和输出对调,重新训练即可——试着说给同桌听。)</div>
+  </div>
+</section>
+
+<!-- ============ 实验站F:流程闯关 ============ -->
+<section class="station" id="stf">
+  <div class="panel">
+    <div class="st-head">
+      <div class="st-icon">🏁</div>
+      <h2>实验站F · 机器学习流程四关挑战</h2>
+      <span class="st-tag">即时反馈练习 · 闯关</span>
+    </div>
+    <div class="mission">
+      <b>任务说明:</b>典型的机器学习流程分为<b>数据准备 → 模型搭建 → 模型训练与评估 → 模型应用</b>四个环节。每一关一道情境题,答对才能进入下一关;答错会给出解释,可以重选。卡住了就点「提示1 / 提示2」。
+    </div>
+    <div class="gate-track">
+      <div class="gate-node" id="gn0">① 数据准备</div>
+      <div class="gate-node" id="gn1">② 模型搭建</div>
+      <div class="gate-node" id="gn2">③ 训练与评估</div>
+      <div class="gate-node" id="gn3">④ 模型应用</div>
+    </div>
+    <div id="gateBody"></div>
+    <div class="btn-row">
+      <button class="btn ghost" id="gateRestart">从第一关重新开始</button>
+      <button class="btn amber" id="gateHint1">提示1</button>
+      <button class="btn amber" id="gateHint2">提示2</button>
+    </div>
+    <div class="hintbox" id="gateHintBox1"></div>
+    <div class="hintbox" id="gateHintBox2"></div>
+    <div class="fb" id="gateFb"></div>
+  </div>
+</section>
+
+<!-- ============ 实验站G:实验记录 ============ -->
+<section class="station" id="stg">
+  <div class="panel">
+    <div class="st-head">
+      <div class="st-icon">🗂️</div>
+      <h2>实验站G · 实验记录与学习小结</h2>
+      <span class="st-tag">成果输出 · 可下载</span>
+    </div>
+    <div class="mission">
+      <b>任务说明:</b>下表自动汇总了你在各实验站的完成情况和训练结果(数据保存在本机浏览器)。请写一段实验小结(例如:传统编程与机器学习的区别是什么?你训练出的 k、b 是多少?),然后导出实验报告。
+    </div>
+    <table class="rec">
+      <thead><tr><th style="width:24%">实验站</th><th style="width:16%">状态</th><th>结果摘要</th></tr></thead>
+      <tbody id="recBody"></tbody>
+    </table>
+    <p style="margin-top:14px;font-weight:bold;color:var(--teal-deep);">🧪 实验小结(自动保存):</p>
+    <textarea id="recNote" placeholder="例如:传统编程是人为设定规则,机器学习是基于数据自动推导规则;我训练的模型是 y=1.80x+32.0,MAE≈0.1……"></textarea>
+    <div class="btn-row">
+      <button class="btn" id="recJson">⬇ 下载实验报告(JSON)</button>
+      <button class="btn" id="recTxt">⬇ 下载实验报告(文本)</button>
+      <button class="btn warn" id="recClear">清除本机学习数据</button>
+    </div>
+    <div class="fb" id="recFb"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  本页面为教学模拟器,结果仅用于学习,不代表真实系统;数据仅保存在本机浏览器。<br>
+  配套教材:清华大学出版社《信息科技》八年级下册 · 第1单元 第2节(P11—P18)
+</footer>
+
+<script>
+"use strict";
+/* =====================================================
+   第2节 机器学习初体验 · 虚拟实验室脚本
+   localStorage 前缀:ai8x_u1l2_
+===================================================== */
+var PRE = "ai8x_u1l2_";
+function $(id){ return document.getElementById(id); }
+function save(k, v){ try{ localStorage.setItem(PRE + k, JSON.stringify(v)); }catch(e){} }
+function load(k, d){ try{ var s = localStorage.getItem(PRE + k); return s ? JSON.parse(s) : d; }catch(e){ return d; } }
+function showFb(id, cls, html){
+  var box = $(id);
+  box.className = "fb show " + cls;
+  box.innerHTML = html;
+}
+function toggleHint(id){ $(id).classList.toggle("show"); }
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* ---------- 记录中心 ---------- */
+var STATIONS = [
+  ["sta", "A 学习是什么(配对)"],
+  ["stb", "B 两种编程(流程排序)"],
+  ["stc", "C 数据准备台"],
+  ["std", "D 模型训练台"],
+  ["ste", "E 预测应用台"],
+  ["stf", "F 流程闯关"],
+  ["stg", "G 实验小结"]
+];
+var rec = load("record", {});
+STATIONS.forEach(function(s){
+  if(!rec[s[0]]) rec[s[0]] = { status: "未开始", detail: "—", attempts: 0 };
+});
+function setRec(st, status, detail, addAttempt){
+  var r = rec[st];
+  r.status = status;
+  if(detail !== undefined) r.detail = detail;
+  if(addAttempt) r.attempts = (r.attempts || 0) + 1;
+  r.time = new Date().toLocaleString();
+  save("record", rec);
+  renderRec();
+}
+function stCls(s){ return s === "已完成" ? "s2" : (s === "未开始" ? "s0" : "s1"); }
+function renderRec(){
+  var tb = $("recBody");
+  tb.innerHTML = "";
+  STATIONS.forEach(function(s){
+    var r = rec[s[0]];
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + s[1] + "</td>" +
+      "<td><span class='bdg " + stCls(r.status) + "'>" + r.status + "</span></td>" +
+      "<td class='mono'>" + (r.detail || "—") + (r.attempts ? "(尝试" + r.attempts + "次)" : "") + "</td>";
+    tb.appendChild(tr);
+    var b = $("bdg-" + s[0]);
+    if(b){ b.textContent = r.status; b.className = "bdg " + stCls(r.status); }
+  });
+}
+
+/* ---------- 实验站切换 ---------- */
+(function(){
+  var navBtns = document.querySelectorAll("nav.stations button");
+  for(var i = 0; i < navBtns.length; i++){
+    navBtns[i].onclick = function(){
+      var target = this.getAttribute("data-st");
+      for(var j = 0; j < navBtns.length; j++){ navBtns[j].classList.remove("active"); }
+      this.classList.add("active");
+      var secs = document.querySelectorAll("section.station");
+      for(var k = 0; k < secs.length; k++){ secs[k].classList.remove("active"); }
+      $(target).classList.add("active");
+      if(target === "std"){ trDrawAll(); }
+      window.scrollTo(0, 0);
+    };
+  }
+})();
+
+/* =====================================================
+   实验站A:AI小狗配对
+===================================================== */
+var M_PAIRS = [
+  { l: "你对AI小狗的一次次「调教」", r: "训练", w: "教材原话:这里的「调教」,在机器学习中被称为「训练」。" },
+  { l: "小狗见过的主人和陌生人(它的「经历」)", r: "数据", w: "机器要从大量「经历」中学习——这些经历就是喂给机器的数据。" },
+  { l: "小狗练成的「分辨主人与陌生人」的本领", r: "模型", w: "「学习」的结果,就是具备了某种「智能」的模型。" },
+  { l: "考一考小狗:认人到底准不准", r: "评估", w: "训练好后要评估推理能力,就像学完课程要做测试题。" },
+  { l: "小狗以后见到陌生人就会汪汪叫", r: "推理(应用)", w: "把学到的本领用于新情况,对应模型的推理(应用)阶段。" }
+];
+var M_COLORS = ["#0f766e", "#d97706", "#2563eb", "#9333ea", "#db2777"];
+var mLeftOrder = shuffle(M_PAIRS.map(function(p, i){ return i; }));
+var mRightOrder = shuffle(M_PAIRS.map(function(p, i){ return i; }));
+var mPicked = null;          // 当前选中的左卡索引
+var mPairs = {};             // leftIdx -> rightIdx
+function mRender(){
+  var lbox = $("mLeft"), rbox = $("mRight");
+  lbox.innerHTML = ""; rbox.innerHTML = "";
+  mLeftOrder.forEach(function(li){
+    var d = document.createElement("div");
+    d.className = "mcard";
+    d.innerHTML = M_PAIRS[li].l + "<span class='pairtag'></span>";
+    if(mPicked === li) d.classList.add("picked");
+    if(mPairs[li] !== undefined){
+      d.classList.add("paired");
+      var tag = d.querySelector(".pairtag");
+      tag.textContent = "对" + (li + 1);
+      tag.style.background = M_COLORS[li];
+      d.style.borderColor = M_COLORS[li];
+    }
+    d.onclick = function(){
+      if(mPairs[li] !== undefined){ delete mPairs[li]; mPicked = null; }
+      else { mPicked = (mPicked === li ? null : li); }
+      mRender();
+    };
+    lbox.appendChild(d);
+  });
+  mRightOrder.forEach(function(ri){
+    var d = document.createElement("div");
+    d.className = "mcard";
+    d.innerHTML = "<b>" + M_PAIRS[ri].r + "</b><span class='pairtag'></span>";
+    var owner = null;
+    Object.keys(mPairs).forEach(function(k){ if(mPairs[k] === ri) owner = parseInt(k, 10); });
+    if(owner !== null){
+      d.classList.add("paired");
+      var tag = d.querySelector(".pairtag");
+      tag.textContent = "对" + (owner + 1);
+      tag.style.background = M_COLORS[owner];
+      d.style.borderColor = M_COLORS[owner];
+    }
+    d.onclick = function(){
+      if(owner !== null){ delete mPairs[owner]; mPicked = null; mRender(); return; }
+      if(mPicked === null){
+        showFb("mFb", "info", "请先在左列点击一张「小狗的故事」卡片,再点击右列术语完成配对。");
+        return;
+      }
+      mPairs[mPicked] = ri;
+      mPicked = null;
+      $("mFb").className = "fb";
+      mRender();
+      var n = Object.keys(mPairs).length;
+      setRec("sta", "进行中", "已配对 " + n + "/" + M_PAIRS.length);
+    };
+    rbox.appendChild(d);
+  });
+}
+$("mSubmit").onclick = function(){
+  var n = Object.keys(mPairs).length;
+  if(n < M_PAIRS.length){
+    showFb("mFb", "info", "还有 " + (M_PAIRS.length - n) + " 对没有连上,请先完成全部配对。");
+    return;
+  }
+  var right = 0, wrongMsg = [];
+  var lcards = $("mLeft").children;
+  var order = {};
+  mLeftOrder.forEach(function(li, pos){ order[li] = pos; });
+  Object.keys(mPairs).forEach(function(k){
+    var li = parseInt(k, 10);
+    var ok = (mPairs[li] === li);
+    var card = lcards[order[li]];
+    card.classList.add(ok ? "mright" : "mwrong");
+    if(ok) right++;
+    else wrongMsg.push("「" + M_PAIRS[li].l + "」应配「" + M_PAIRS[li].r + "」——" + M_PAIRS[li].w);
+  });
+  if(right === M_PAIRS.length){
+    showFb("mFb", "ok", "🎉 " + right + "/" + M_PAIRS.length + " 全部配对正确!机器学习 = 编写一段具备学习能力的程序,然后通过训练使其得到某种智能。");
+    setRec("sta", "已完成", right + "/" + M_PAIRS.length + " 全对", true);
+  } else {
+    showFb("mFb", "bad", "配对正确 " + right + "/" + M_PAIRS.length + "。<br>" + wrongMsg.join("<br>") + "<br>点击标红卡片可拆开重连,再次提交。");
+    setRec("sta", "进行中", "最近一次 " + right + "/" + M_PAIRS.length, true);
+  }
+};
+$("mReset").onclick = function(){
+  mPairs = {}; mPicked = null;
+  $("mFb").className = "fb";
+  mRender();
+};
+$("mHint1").onclick = function(){ toggleHint("mHintBox1"); };
+$("mHint2").onclick = function(){ toggleHint("mHintBox2"); };
+mRender();
+
+/* =====================================================
+   实验站B:两种编程流程排序
+===================================================== */
+var F_TRAD = [
+  "人分析问题,自己找出转换公式(规则):℉=℃×9/5+32",
+  "把公式写进程序代码",
+  "运行程序,输入摄氏温度",
+  "程序按公式计算,直接输出华氏温度"
+];
+var F_ML = [
+  "数据准备:收集大量「摄氏—华氏」对应数据",
+  "模型搭建:选择合适的算法(如线性回归)",
+  "模型训练与评估:从数据中自动找规律,并检验效果",
+  "模型应用:输入新的摄氏温度,输出预测值"
+];
+var fState = {
+  T: { steps: F_TRAD, pool: shuffle([0,1,2,3]), placed: [] },
+  M: { steps: F_ML,   pool: shuffle([0,1,2,3]), placed: [] }
+};
+function fRender(which){
+  var st = fState[which];
+  var pool = $("fPool" + which), slots = $("fSlots" + which);
+  pool.innerHTML = ""; slots.innerHTML = "";
+  st.pool.forEach(function(idx){
+    if(st.placed.indexOf(idx) >= 0) return;
+    var d = document.createElement("div");
+    d.className = "fstep";
+    d.textContent = st.steps[idx];
+    d.onclick = function(){
+      if(st.placed.length >= st.steps.length) return;
+      st.placed.push(idx);
+      fRender(which);
+      fProgress();
+    };
+    pool.appendChild(d);
+  });
+  for(var i = 0; i < st.steps.length; i++){
+    var s = document.createElement("div");
+    s.className = "fslot";
+    var inner = "<div class='fno'>" + (i + 1) + "</div><div class='ftxt'>";
+    if(st.placed[i] !== undefined){
+      inner += "<span class='fpicked' data-i='" + i + "'>" + st.steps[st.placed[i]] + "</span>";
+    } else {
+      inner += "<span class='fph'>第 " + (i + 1) + " 步……</span>";
+    }
+    inner += "</div>";
+    s.innerHTML = inner;
+    slots.appendChild(s);
+  }
+  var picks = slots.querySelectorAll(".fpicked");
+  for(var p = 0; p < picks.length; p++){
+    picks[p].onclick = function(){
+      var i = parseInt(this.getAttribute("data-i"), 10);
+      st.placed.splice(i, 1);
+      fRender(which);
+    };
+  }
+}
+function fProgress(){
+  var n = fState.T.placed.length + fState.M.placed.length;
+  if(n > 0 && rec.stb.status !== "已完成"){
+    setRec("stb", "进行中", "已放置 " + n + "/8 个步骤");
+  }
+}
+$("fSubmit").onclick = function(){
+  if(fState.T.placed.length < 4 || fState.M.placed.length < 4){
+    showFb("fFb", "info", "两条流程都要排满4步才能判分(传统编程 " + fState.T.placed.length + "/4,机器学习 " + fState.M.placed.length + "/4)。");
+    return;
+  }
+  var right = 0;
+  ["T", "M"].forEach(function(w){
+    var st = fState[w];
+    var slots = $("fSlots" + w).children;
+    for(var i = 0; i < 4; i++){
+      var ok = (st.placed[i] === i);
+      slots[i].classList.remove("right", "wrong");
+      slots[i].classList.add(ok ? "right" : "wrong");
+      if(ok) right++;
+    }
+  });
+  if(right === 8){
+    showFb("fFb", "ok", "🎉 两条流程全部正确(8/8)!总结:传统编程<b>基于人为设定的规则</b>实现功能;机器学习<b>基于数据自动推导规则</b>——这就是二者的根本区别。");
+    setRec("stb", "已完成", "8/8 全对", true);
+  } else {
+    showFb("fFb", "bad", "答对 " + right + "/8 步。红色步骤位置不对:点击该步骤退回卡片池,调整后再提交。需要帮助就点「提示1」「提示2」。");
+    setRec("stb", "进行中", "最近一次 " + right + "/8", true);
+  }
+};
+$("fReset").onclick = function(){
+  fState.T.placed = []; fState.M.placed = [];
+  fState.T.pool = shuffle([0,1,2,3]); fState.M.pool = shuffle([0,1,2,3]);
+  $("fFb").className = "fb";
+  fRender("T"); fRender("M");
+};
+$("fHint1").onclick = function(){ toggleHint("fHintBox1"); };
+$("fHint2").onclick = function(){ toggleHint("fHintBox2"); };
+fRender("T");
+fRender("M");
+
+/* =====================================================
+   实验站C:训练数据表(与D站共享)
+===================================================== */
+var DT_DEFAULT = [
+  { c: 0,   f: 32.0 },
+  { c: 25,  f: 77.0 },
+  { c: 27,  f: 80.6 },
+  { c: 29,  f: 84.2 },
+  { c: 100, f: 212.0 }
+];
+var dataRows = load("data", null) || DT_DEFAULT.map(function(r){ return { c: r.c, f: r.f }; });
+function dtValidRows(){
+  return dataRows.filter(function(r){
+    return typeof r.c === "number" && typeof r.f === "number" && isFinite(r.c) && isFinite(r.f);
+  });
+}
+function dtRender(){
+  var tb = $("dtBody");
+  tb.innerHTML = "";
+  dataRows.forEach(function(row, i){
+    var tr = document.createElement("tr");
+    tr.id = "dtRow" + i;
+    tr.innerHTML = "<td>" + (i + 1) + "</td>" +
+      "<td><input data-i='" + i + "' data-k='c' value='" + (row.c === null ? "" : row.c) + "'></td>" +
+      "<td><input data-i='" + i + "' data-k='f' value='" + (row.f === null ? "" : row.f) + "'></td>" +
+      "<td><button class='rowdel' data-i='" + i + "' title='删除本行'>✖</button></td>";
+    tb.appendChild(tr);
+  });
+  var inputs = tb.querySelectorAll("input");
+  for(var j = 0; j < inputs.length; j++){
+    inputs[j].onchange = function(){
+      var i = parseInt(this.getAttribute("data-i"), 10);
+      var k = this.getAttribute("data-k");
+      var v = parseFloat(this.value);
+      dataRows[i][k] = isFinite(v) ? v : null;
+      save("data", dataRows);
+      dtAfterEdit();
+    };
+  }
+  var dels = tb.querySelectorAll(".rowdel");
+  for(var d = 0; d < dels.length; d++){
+    dels[d].onclick = function(){
+      var i = parseInt(this.getAttribute("data-i"), 10);
+      dataRows.splice(i, 1);
+      save("data", dataRows);
+      dtRender();
+      dtAfterEdit();
+    };
+  }
+}
+function dtAfterEdit(){
+  trDrawAll();
+  var n = dtValidRows().length;
+  var changed = (dataRows.length !== DT_DEFAULT.length);
+  setRec("stc", changed ? "进行中" : rec.stc.status, "当前 " + n + " 条有效样本" + (rec.stc.detail && rec.stc.detail.indexOf("质量检查") >= 0 ? ",已做过质量检查" : ""));
+}
+$("dtAdd").onclick = function(){
+  dataRows.push({ c: null, f: null });
+  save("data", dataRows);
+  dtRender();
+  showFb("dtFb", "info", "已新增一行空样本:请填入一对「摄氏,华氏」值(如 50 和 122)。填完可点「检查数据质量」。新样本会立即参与 D 站的训练——这就是「新增样本后观察模型变化」。");
+  setRec("stc", "进行中", "新增样本中,共 " + dataRows.length + " 行");
+};
+$("dtRestore").onclick = function(){
+  dataRows = DT_DEFAULT.map(function(r){ return { c: r.c, f: r.f }; });
+  save("data", dataRows);
+  dtRender();
+  trDrawAll();
+  showFb("dtFb", "ok", "已恢复为教材原始数据(5条)。");
+};
+function fitLeastSquares(rows){
+  var n = rows.length;
+  if(n < 2) return null;
+  var sx = 0, sy = 0, sxx = 0, sxy = 0;
+  rows.forEach(function(r){ sx += r.c; sy += r.f; sxx += r.c * r.c; sxy += r.c * r.f; });
+  var denom = n * sxx - sx * sx;
+  if(Math.abs(denom) < 1e-9) return null;
+  var k = (n * sxy - sx * sy) / denom;
+  var b = (sy - k * sx) / n;
+  return { k: k, b: b };
+}
+$("dtCheck").onclick = function(){
+  // 清除旧标记
+  dataRows.forEach(function(r, i){
+    var tr = $("dtRow" + i);
+    if(tr) tr.classList.remove("flagged");
+  });
+  var problems = [];
+  var valid = [];
+  dataRows.forEach(function(r, i){
+    if(r.c === null || r.f === null || !isFinite(r.c) || !isFinite(r.f)){
+      problems.push("第 " + (i + 1) + " 行:数据不完整或不是数字(完整性问题)");
+      var tr = $("dtRow" + i);
+      if(tr) tr.classList.add("flagged");
+    } else {
+      valid.push({ i: i, c: r.c, f: r.f });
+    }
+  });
+  if(valid.length < 3){
+    showFb("dtFb", "bad", "有效样本只有 " + valid.length + " 条,太少了!就像「从三到万」的故事——只学过「一、二、三」推不出「万」。请补充数据。" + (problems.length ? "<br>" + problems.join("<br>") : ""));
+    setRec("stc", "进行中", "质量检查:样本不足(" + valid.length + "条)", true);
+    return;
+  }
+  var fit = fitLeastSquares(valid);
+  var outliers = [];
+  if(fit){
+    valid.forEach(function(v){
+      var res = Math.abs(fit.k * v.c + fit.b - v.f);
+      if(res > 6){
+        outliers.push("第 " + (v.i + 1) + " 行:(" + v.c + "℃, " + v.f + "℉)明显偏离整体规律,疑似记录错误(准确性问题)");
+        var tr = $("dtRow" + v.i);
+        if(tr) tr.classList.add("flagged");
+      }
+    });
+  }
+  if(problems.length === 0 && outliers.length === 0){
+    showFb("dtFb", "ok", "✔ 质量检查通过!" + valid.length + " 条有效样本,未发现异常值。数据整体符合线性规律(拟合参考:k≈" + fit.k.toFixed(2) + ",b≈" + fit.b.toFixed(1) + ")。可以去 D 站训练了!");
+    setRec("stc", "已完成", valid.length + " 条样本,质量检查通过", true);
+  } else {
+    var all = problems.concat(outliers);
+    showFb("dtFb", "bad", "发现 " + all.length + " 个数据质量问题(标红行):<br>" + all.join("<br>") + "<br>数据的「质量」指准确性、完整性——修正后再检查一次。");
+    setRec("stc", "进行中", "质量检查:发现" + all.length + "个问题", true);
+  }
+};
+dtRender();
+
+/* =====================================================
+   实验站D:模型训练台(手调 + 梯度下降)
+===================================================== */
+var model = load("model", { k: 1.0, b: 0.0 });
+var trEpoch = 0;
+var trLosses = [];
+var trTimer = null;
+var trManualBest = load("manual_best", null);
+var trTrainedOnce = load("trained_once", false);
+
+var cvF = $("cvFit"), ctxF = cvF.getContext("2d");
+var cvL = $("cvLoss"), ctxL = cvL.getContext("2d");
+var PLOT = { L: 60, R: 18, T: 18, B: 42, xmin: -10, xmax: 110, ymin: -10, ymax: 240 };
+function px(x){ return PLOT.L + (x - PLOT.xmin) / (PLOT.xmax - PLOT.xmin) * (cvF.width - PLOT.L - PLOT.R); }
+function py(y){ return cvF.height - PLOT.B - (y - PLOT.ymin) / (PLOT.ymax - PLOT.ymin) * (cvF.height - PLOT.T - PLOT.B); }
+function calcMAE(k, b){
+  var rows = dtValidRows();
+  if(rows.length === 0) return null;
+  var s = 0;
+  rows.forEach(function(r){ s += Math.abs(k * r.c + b - r.f); });
+  return s / rows.length;
+}
+function trDrawFit(){
+  var w = cvF.width, h = cvF.height;
+  ctxF.clearRect(0, 0, w, h);
+  // 坐标网格与轴
+  ctxF.font = "13px Consolas, monospace";
+  ctxF.strokeStyle = "#dbe9e6";
+  ctxF.fillStyle = "#4c6b69";
+  ctxF.lineWidth = 1;
+  for(var gx = 0; gx <= 100; gx += 20){
+    ctxF.beginPath(); ctxF.moveTo(px(gx), py(PLOT.ymin)); ctxF.lineTo(px(gx), py(PLOT.ymax)); ctxF.stroke();
+    ctxF.fillText(gx + "", px(gx) - 8, h - PLOT.B + 18);
+  }
+  for(var gy = 0; gy <= 240; gy += 40){
+    ctxF.beginPath(); ctxF.moveTo(px(PLOT.xmin), py(gy)); ctxF.lineTo(px(PLOT.xmax), py(gy)); ctxF.stroke();
+    ctxF.fillText(gy + "", 14, py(gy) + 4);
+  }
+  ctxF.strokeStyle = "#4c6b69";
+  ctxF.lineWidth = 1.5;
+  ctxF.beginPath(); ctxF.moveTo(px(PLOT.xmin), py(0)); ctxF.lineTo(px(PLOT.xmax), py(0)); ctxF.stroke();
+  ctxF.beginPath(); ctxF.moveTo(px(0), py(PLOT.ymin)); ctxF.lineTo(px(0), py(PLOT.ymax)); ctxF.stroke();
+  ctxF.fillStyle = "#123332";
+  ctxF.fillText("摄氏温度 ℃ (输入X)", w / 2 - 50, h - 8);
+  ctxF.save();
+  ctxF.translate(16, h / 2 + 60);
+  ctxF.rotate(-Math.PI / 2);
+  ctxF.fillText("华氏温度 ℉ (输出Y)", 0, 0);
+  ctxF.restore();
+  var rows = dtValidRows();
+  // 误差虚线
+  ctxF.strokeStyle = "#b91c1c";
+  ctxF.lineWidth = 1;
+  ctxF.setLineDash([4, 4]);
+  rows.forEach(function(r){
+    var yhat = model.k * r.c + model.b;
+    ctxF.beginPath(); ctxF.moveTo(px(r.c), py(r.f)); ctxF.lineTo(px(r.c), py(yhat)); ctxF.stroke();
+  });
+  ctxF.setLineDash([]);
+  // 拟合直线
+  ctxF.strokeStyle = "#d97706";
+  ctxF.lineWidth = 3;
+  ctxF.beginPath();
+  ctxF.moveTo(px(PLOT.xmin), py(model.k * PLOT.xmin + model.b));
+  ctxF.lineTo(px(PLOT.xmax), py(model.k * PLOT.xmax + model.b));
+  ctxF.stroke();
+  // 数据点
+  rows.forEach(function(r){
+    ctxF.beginPath();
+    ctxF.arc(px(r.c), py(r.f), 6, 0, Math.PI * 2);
+    ctxF.fillStyle = "#0f766e";
+    ctxF.fill();
+    ctxF.strokeStyle = "#fff";
+    ctxF.lineWidth = 2;
+    ctxF.stroke();
+  });
+  // 标题
+  var mae = calcMAE(model.k, model.b);
+  ctxF.fillStyle = "#0b4f4a";
+  ctxF.font = "bold 15px Consolas, monospace";
+  ctxF.fillText("y = " + model.k.toFixed(2) + "x + " + model.b.toFixed(1) + "   MAE = " + (mae === null ? "—" : mae.toFixed(2)), PLOT.L + 8, 24);
+}
+function trDrawLoss(){
+  var w = cvL.width, h = cvL.height;
+  ctxL.clearRect(0, 0, w, h);
+  ctxL.font = "12px Consolas, monospace";
+  ctxL.fillStyle = "#4c6b69";
+  if(trLosses.length < 2){
+    ctxL.fillText("(点「运行训练」或「单步」后,这里绘制每一轮的损失)", 20, h / 2);
+    return;
+  }
+  var maxL = Math.max.apply(null, trLosses);
+  var minL = Math.min.apply(null, trLosses);
+  if(maxL - minL < 1e-9) maxL = minL + 1;
+  var L = 52, R = 12, T = 12, B = 26;
+  function lx(i){ return L + i / (trLosses.length - 1) * (w - L - R); }
+  function ly(v){ return h - B - (v - minL) / (maxL - minL) * (h - T - B); }
+  ctxL.strokeStyle = "#dbe9e6";
+  ctxL.beginPath(); ctxL.moveTo(L, T); ctxL.lineTo(L, h - B); ctxL.lineTo(w - R, h - B); ctxL.stroke();
+  ctxL.fillText(maxL.toFixed(1), 6, T + 10);
+  ctxL.fillText(minL.toFixed(1), 6, h - B);
+  ctxL.fillText("轮次 0 → " + (trLosses.length - 1), w / 2 - 40, h - 6);
+  ctxL.strokeStyle = "#0f766e";
+  ctxL.lineWidth = 2;
+  ctxL.beginPath();
+  trLosses.forEach(function(v, i){
+    if(i === 0) ctxL.moveTo(lx(i), ly(v));
+    else ctxL.lineTo(lx(i), ly(v));
+  });
+  ctxL.stroke();
+}
+function trReadout(){
+  var mae = calcMAE(model.k, model.b);
+  $("trReadout").innerHTML =
+    "当前模型:<span class='big'>y = " + model.k.toFixed(2) + "·x + " + model.b.toFixed(1) + "</span><br>" +
+    "训练轮次:<span class='warm'>" + trEpoch + "</span><br>" +
+    "MAE 损失:<span class='warm'>" + (mae === null ? "—(无有效数据)" : mae.toFixed(3)) + "</span><br>" +
+    "训练数据:" + dtValidRows().length + " 条(来自C站,可增删)";
+  $("kVal").textContent = model.k.toFixed(2);
+  $("bVal").textContent = model.b.toFixed(1);
+}
+function trSyncSliders(){
+  $("kRange").value = Math.min(3, Math.max(0, model.k));
+  $("bRange").value = Math.min(60, Math.max(-20, model.b));
+}
+function trDrawAll(){
+  trDrawFit();
+  trDrawLoss();
+  trReadout();
+}
+$("kRange").oninput = function(){
+  model.k = parseFloat(this.value);
+  trManualUpdate();
+};
+$("bRange").oninput = function(){
+  model.b = parseFloat(this.value);
+  trManualUpdate();
+};
+function trManualUpdate(){
+  save("model", model);
+  trDrawFit();
+  trReadout();
+  var mae = calcMAE(model.k, model.b);
+  if(mae !== null){
+    if(trManualBest === null || mae < trManualBest){
+      trManualBest = mae;
+      save("manual_best", trManualBest);
+    }
+    if(mae < 3){
+      showFb("trFb", "ok", "👍 手动调得不错!MAE 已低于 3。不过手一抖就偏了——现在点「▶ 运行训练」,看机器怎么自动调参数,比人又快又稳。");
+    }
+    trRecUpdate();
+  }
+}
+function trRecUpdate(){
+  var mae = calcMAE(model.k, model.b);
+  var detail = "y=" + model.k.toFixed(2) + "x+" + model.b.toFixed(1) + ",MAE=" + (mae === null ? "—" : mae.toFixed(2)) + ",轮次" + trEpoch;
+  var done = trTrainedOnce && mae !== null && mae < 3;
+  setRec("std", done ? "已完成" : "进行中", detail);
+}
+/* 梯度下降:内部对 x 做标准化,保证稳定收敛 */
+function trOneEpoch(){
+  var rows = dtValidRows();
+  if(rows.length < 2){
+    showFb("trFb", "bad", "有效训练数据不足2条,无法训练!请先到 C 站「数据准备台」补充数据。");
+    trPause();
+    return false;
+  }
+  var n = rows.length;
+  var mx = 0, sx = 0;
+  rows.forEach(function(r){ mx += r.c; });
+  mx /= n;
+  rows.forEach(function(r){ sx += (r.c - mx) * (r.c - mx); });
+  sx = Math.sqrt(sx / n) || 1;
+  // 标准化空间中的参数
+  var a = model.k * sx;
+  var c = model.k * mx + model.b;
+  var ga = 0, gc = 0;
+  rows.forEach(function(r){
+    var xs = (r.c - mx) / sx;
+    var err = a * xs + c - r.f;
+    ga += 2 * err * xs / n;
+    gc += 2 * err / n;
+  });
+  var lr = 0.1;
+  a -= lr * ga;
+  c -= lr * gc;
+  model.k = a / sx;
+  model.b = c - a * mx / sx;
+  trEpoch++;
+  var mae = calcMAE(model.k, model.b);
+  trLosses.push(mae);
+  save("model", model);
+  return true;
+}
+function trTick(){
+  var moved = false;
+  for(var i = 0; i < 2; i++){
+    if(!trOneEpoch()){ return; }
+    moved = true;
+  }
+  if(moved){
+    trSyncSliders();
+    trDrawAll();
+    trRecUpdate();
+  }
+  if(trEpoch >= 400 || (trLosses.length > 12 && Math.abs(trLosses[trLosses.length - 1] - trLosses[trLosses.length - 11]) < 1e-4)){
+    trPause();
+    trTrainedOnce = true;
+    save("trained_once", true);
+    var mae = calcMAE(model.k, model.b);
+    showFb("trFb", "ok", "✔ 训练收敛!经过 <b>" + trEpoch + "</b> 轮,模型学到 y = <b>" + model.k.toFixed(3) + "</b>·x + <b>" + model.b.toFixed(2) + "</b>,MAE=" + mae.toFixed(3) +
+      "。对比真实公式 ℉=1.8×℃+32 —— 机器没见过公式,只「看」数据,就把规律找出来了!这个「从一组数据中总结出公式」的做法,数学上称为<b>回归分析</b>。现在去 E 站试试预测吧。");
+    trRecUpdate();
+  }
+}
+function trPause(){
+  if(trTimer){ clearInterval(trTimer); trTimer = null; }
+  $("trRun").textContent = "▶ 运行训练";
+}
+$("trRun").onclick = function(){
+  if(trTimer){ trPause(); return; }
+  if(dtValidRows().length < 2){
+    showFb("trFb", "bad", "有效训练数据不足2条,无法训练!请先到 C 站补充数据。");
+    return;
+  }
+  $("trFb").className = "fb";
+  this.textContent = "⏸ 暂停";
+  trTimer = setInterval(trTick, 50);
+  setRec("std", "进行中", "自动训练中……");
+};
+$("trStep").onclick = function(){
+  trPause();
+  if(trOneEpoch()){
+    trSyncSliders();
+    trDrawAll();
+    trTrainedOnce = true;
+    save("trained_once", true);
+    trRecUpdate();
+    showFb("trFb", "info", "已执行 1 轮梯度下降:机器根据当前误差,把 k、b 各自朝「让损失变小」的方向挪了一小步。多点几次,观察损失曲线。");
+  }
+};
+$("trReset").onclick = function(){
+  trPause();
+  model = { k: 1.0, b: 0.0 };
+  trEpoch = 0;
+  trLosses = [];
+  save("model", model);
+  trSyncSliders();
+  trDrawAll();
+  showFb("trFb", "info", "已重置:k=1.00,b=0.0,轮次归零,损失曲线清空。可以重新手调或重新训练。");
+};
+trSyncSliders();
+trDrawAll();
+
+/* =====================================================
+   实验站E:预测应用台
+===================================================== */
+var pdCount = load("pd_count", 0);
+$("pdRun").onclick = function(){
+  var v = parseFloat($("pdIn").value);
+  if(!isFinite(v)){
+    showFb("pdFb", "info", "请输入一个有效的摄氏温度数字(可以是负数或小数)。");
+    return;
+  }
+  var pred = model.k * v + model.b;
+  var real = v * 9 / 5 + 32;
+  var err = pred - real;
+  $("pdOut").innerHTML =
+    "输入:<span class='big'>" + v + " ℃</span><br>" +
+    "模型预测:<span class='big'>" + pred.toFixed(2) + " ℉</span>(y = " + model.k.toFixed(2) + "×" + v + " + " + model.b.toFixed(1) + ")<br>" +
+    "真实公式:" + real.toFixed(2) + " ℉(℉=℃×9/5+32)<br>" +
+    "误差:<span class='warm'>" + (err >= 0 ? "+" : "") + err.toFixed(2) + " ℉</span>";
+  var tr = document.createElement("tr");
+  tr.innerHTML = "<td class='mono'>" + v + "</td><td class='mono'>" + pred.toFixed(2) + "</td><td class='mono'>" + real.toFixed(2) + "</td><td class='mono'>" + (err >= 0 ? "+" : "") + err.toFixed(2) + "</td>";
+  $("pdLog").insertBefore(tr, $("pdLog").firstChild);
+  pdCount++;
+  save("pd_count", pdCount);
+  var absErr = Math.abs(err);
+  if(absErr < 2){
+    showFb("pdFb", "ok", "✔ 误差只有 " + absErr.toFixed(2) + " ℉,模型推理效果很好!当模型训练好之后,应用它解决问题,跟传统编程就没有什么区别了——输入数据,输出结果。");
+  } else if(absErr < 10){
+    showFb("pdFb", "info", "误差 " + absErr.toFixed(2) + " ℉,还可以但不够精确。回到 D 站多训练几轮,或检查 C 站数据质量,再来预测。");
+  } else {
+    showFb("pdFb", "bad", "误差高达 " + absErr.toFixed(2) + " ℉!模型显然还没学好——「如果推理效果不好,那么就需要重新检查数据和模型,再次训练」。去 D 站训练后再来。");
+  }
+  setRec("ste", pdCount >= 3 ? "已完成" : "进行中", "已预测" + pdCount + "次,最近误差" + (err >= 0 ? "+" : "") + err.toFixed(2) + "℉", true);
+};
+
+/* =====================================================
+   实验站F:流程四关挑战
+===================================================== */
+var GATES = [
+  {
+    name: "① 数据准备",
+    q: "要训练「摄氏→华氏」转换模型,下面哪份数据准备得最好?",
+    opts: [
+      "5条数据,其中一条被抄错成(25℃, 770℉)",
+      "只有1条数据:(0℃, 32℉)",
+      "足够多条、且都准确的「摄氏—华氏」对应数据",
+      "100条「身高—体重」对应数据"
+    ],
+    ans: 2,
+    why: "要训练怎样的模型,就要准备怎样的数据;数据要「质量」好(准确、完整),还要有一定「规模」。抄错的数据会让模型错误百出,1条数据太少,「身高—体重」则和任务无关。",
+    h1: "提示1:回想「从三到万」的故事——数据太少学不出规律;再想想数据「质量」指什么。",
+    h2: "提示2:排除法——选项里既要「和任务相关」,又要「准确」,还要「够多」,只有一个全满足。"
+  },
+  {
+    name: "② 模型搭建",
+    q: "把「摄氏—华氏」数据画成散点图后,点几乎排成一条直线。搭建模型时应选择哪种算法?",
+    opts: [
+      "图像分类算法",
+      "线性回归",
+      "语音合成算法",
+      "哪种都行,随便选"
+    ],
+    ans: 1,
+    why: "「线性回归」的核心思想是找到一条能表示数据关系的直线,再借助这条直线预测数据——正适合呈直线分布的温度数据。Python 的机器学习库内置了各种优秀算法,按需选择即可完成模型搭建。",
+    h1: "提示1:数据点「几乎排成一条直线」,哪个算法名字里就带着「直线」的意思?",
+    h2: "提示2:「从一组数据中总结出公式的做法,在数学上称为回归分析」,线性回归是其中最简单的一种。"
+  },
+  {
+    name: "③ 训练与评估",
+    q: "训练出三个模型,评估得到的 R平方值分别如下,哪个模型误差最小?",
+    opts: [
+      "模型甲:R平方值 = 0.32",
+      "模型乙:R平方值 = 0.85",
+      "模型丙:R平方值 = 0.99",
+      "R平方值和误差没有关系"
+    ],
+    ans: 2,
+    why: "R平方值在0和1之间:数值越接近1,误差越小;为0时模型与实际数据没有相关性。就像射箭——全部正中靶心,R平方值就是1。所以0.99的模型丙误差最小。",
+    h1: "提示1:R平方值像「射箭的准头」,箭都射中靶心时是多少?",
+    h2: "提示2:教材原话——「数值越接近1,说明存在误差越小;反之,说明存在误差越大」。"
+  },
+  {
+    name: "④ 模型应用",
+    q: "模型评估表现不错,接下来正确的做法是?",
+    opts: [
+      "把模型删掉,从头再来一遍才保险",
+      "保存模型文件,输入新数据就能输出预测结果",
+      "不再需要评估指标,直接说模型100%准确",
+      "把真实公式手工写进模型里替代训练结果"
+    ],
+    ans: 1,
+    why: "评估表现不错就可以保存模型了。保存的模型文件可以直接导入使用或供其他程序使用——只要输入一组新数据,就能输出预测结果。(反之,若效果不好,则要重新检查数据和模型,再次训练。)",
+    h1: "提示1:「学成」之后的模型像一件工具——工具做好了该怎么处理?",
+    h2: "提示2:教材第4环节「模型应用」:保存的模型文件,可以直接导入使用或供其他程序使用。"
+  }
+];
+var gateNow = load("gate_now", 0);
+var gateDone = load("gate_done", false);
+function gateRender(){
+  for(var i = 0; i < 4; i++){
+    var node = $("gn" + i);
+    node.className = "gate-node";
+    if(gateDone || i < gateNow) node.classList.add("done");
+    else if(i === gateNow) node.classList.add("now");
+  }
+  var body = $("gateBody");
+  if(gateDone){
+    body.innerHTML = "<p style='font-size:1.05rem;color:var(--ok);font-weight:bold;'>🏆 四关全部通过!机器学习流程:数据准备 → 模型搭建 → 模型训练与评估 → 模型应用,你已经完整走了一遍。</p>";
+    $("gateHintBox1").classList.remove("show");
+    $("gateHintBox2").classList.remove("show");
+    return;
+  }
+  var g = GATES[gateNow];
+  var html = "<p style='font-weight:bold;font-size:1.02rem;margin-bottom:10px;'>【" + g.name + "】" + g.q + "</p>";
+  g.opts.forEach(function(o, i){
+    html += "<button class='quiz-opt' data-i='" + i + "'>" + "ABCD".charAt(i) + ". " + o + "</button>";
+  });
+  body.innerHTML = html;
+  $("gateHintBox1").innerHTML = g.h1;
+  $("gateHintBox2").innerHTML = g.h2;
+  $("gateHintBox1").classList.remove("show");
+  $("gateHintBox2").classList.remove("show");
+  var opts = body.querySelectorAll(".quiz-opt");
+  for(var j = 0; j < opts.length; j++){
+    opts[j].onclick = function(){
+      var pick = parseInt(this.getAttribute("data-i"), 10);
+      if(pick === g.ans){
+        this.classList.add("right");
+        for(var x = 0; x < opts.length; x++){ opts[x].disabled = true; }
+        gateNow++;
+        if(gateNow >= 4){
+          gateDone = true;
+          save("gate_done", true);
+          showFb("gateFb", "ok", "✔ 回答正确!" + g.why + "<br><b>🏆 恭喜,四关全部通过!</b>");
+          setRec("stf", "已完成", "四关全部通过", true);
+        } else {
+          showFb("gateFb", "ok", "✔ 回答正确!" + g.why + "<br>进入下一关……");
+          setRec("stf", "进行中", "已通过 " + gateNow + "/4 关", true);
+        }
+        save("gate_now", gateNow);
+        setTimeout(gateRender, 1600);
+      } else {
+        this.classList.add("wrong");
+        this.disabled = true;
+        showFb("gateFb", "bad", "✘ 再想想。" + g.why.split("。")[0] + "。可以点「提示1」「提示2」,然后重新选择。");
+        setRec("stf", "进行中", "第" + (gateNow + 1) + "关答错,可重试", true);
+      }
+    };
+  }
+}
+$("gateRestart").onclick = function(){
+  gateNow = 0;
+  gateDone = false;
+  save("gate_now", 0);
+  save("gate_done", false);
+  $("gateFb").className = "fb";
+  gateRender();
+};
+$("gateHint1").onclick = function(){ if(!gateDone) toggleHint("gateHintBox1"); };
+$("gateHint2").onclick = function(){ if(!gateDone) toggleHint("gateHintBox2"); };
+gateRender();
+
+/* =====================================================
+   实验站G:实验记录与导出
+===================================================== */
+$("recNote").value = load("note", "");
+$("recNote").oninput = function(){
+  save("note", this.value);
+  var n = this.value.trim().length;
+  if(n >= 10) setRec("stg", "已完成", "小结 " + n + " 字");
+  else if(n > 0) setRec("stg", "进行中", "小结 " + n + " 字(建议不少于10字)");
+};
+function buildExport(){
+  var mae = calcMAE(model.k, model.b);
+  return {
+    unit: "第1单元 神机妙算:机器能预测",
+    lesson: "第2节 机器学习初体验(教材P11—P18)",
+    exportTime: new Date().toLocaleString(),
+    stations: STATIONS.map(function(s){
+      var r = rec[s[0]];
+      return { station: s[1], status: r.status, result: r.detail, attempts: r.attempts || 0, lastTime: r.time || "—" };
+    }),
+    dataset: dtValidRows(),
+    trainedModel: {
+      formula: "y = " + model.k.toFixed(4) + " * x + " + model.b.toFixed(4),
+      k: +model.k.toFixed(4),
+      b: +model.b.toFixed(4),
+      epoch: trEpoch,
+      MAE: mae === null ? null : +mae.toFixed(4),
+      trueFormula: "F = 1.8 * C + 32"
+    },
+    predictions: pdCount,
+    note: $("recNote").value || "(未填写)"
+  };
+}
+function downloadFile(name, content, mime){
+  var blob = new Blob([content], { type: mime });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+$("recJson").onclick = function(){
+  downloadFile("第2节_机器学习初体验_实验报告.json", JSON.stringify(buildExport(), null, 2), "application/json");
+  showFb("recFb", "ok", "✔ JSON 实验报告已生成并开始下载(包含数据集、训练出的模型参数与各站记录)。");
+};
+$("recTxt").onclick = function(){
+  var d = buildExport();
+  var lines = [];
+  lines.push("====== 实验报告 ======");
+  lines.push(d.unit);
+  lines.push(d.lesson);
+  lines.push("导出时间:" + d.exportTime);
+  lines.push("");
+  d.stations.forEach(function(r){
+    lines.push("【" + r.station + "】 状态:" + r.status + " | 结果:" + r.result + " | 尝试:" + r.attempts + "次");
+  });
+  lines.push("");
+  lines.push("训练数据集(" + d.dataset.length + "条):");
+  d.dataset.forEach(function(r){ lines.push("  " + r.c + " ℃ → " + r.f + " ℉"); });
+  lines.push("");
+  lines.push("训练出的模型:" + d.trainedModel.formula + "(轮次" + d.trainedModel.epoch + ",MAE=" + d.trainedModel.MAE + ")");
+  lines.push("真实公式对照:" + d.trainedModel.trueFormula);
+  lines.push("完成预测次数:" + d.predictions);
+  lines.push("实验小结:" + d.note);
+  lines.push("");
+  lines.push("(本报告由教学模拟器生成,仅用于学习)");
+  downloadFile("第2节_机器学习初体验_实验报告.txt", lines.join("\n"), "text/plain;charset=utf-8");
+  showFb("recFb", "ok", "✔ 文本实验报告已生成并开始下载。");
+};
+var clearArmed = false;
+$("recClear").onclick = function(){
+  if(!clearArmed){
+    clearArmed = true;
+    this.textContent = "再次点击,确认清除!";
+    showFb("recFb", "info", "⚠ 此操作将删除本机浏览器中保存的本节全部学习数据(数据集、模型、闯关进度等,不可恢复)。若确认,请在5秒内再点一次红色按钮。");
+    var self = this;
+    setTimeout(function(){
+      clearArmed = false;
+      self.textContent = "清除本机学习数据";
+    }, 5000);
+    return;
+  }
+  var keys = [];
+  for(var i = 0; i < localStorage.length; i++){
+    var k = localStorage.key(i);
+    if(k && k.indexOf(PRE) === 0) keys.push(k);
+  }
+  keys.forEach(function(k){ localStorage.removeItem(k); });
+  rec = {};
+  STATIONS.forEach(function(s){ rec[s[0]] = { status: "未开始", detail: "—", attempts: 0 }; });
+  dataRows = DT_DEFAULT.map(function(r){ return { c: r.c, f: r.f }; });
+  model = { k: 1.0, b: 0.0 };
+  trEpoch = 0;
+  trLosses = [];
+  trManualBest = null;
+  trTrainedOnce = false;
+  pdCount = 0;
+  gateNow = 0;
+  gateDone = false;
+  $("recNote").value = "";
+  $("pdLog").innerHTML = "";
+  $("pdOut").innerHTML = "// 预测结果将显示在这里……";
+  trPause();
+  dtRender();
+  trSyncSliders();
+  trDrawAll();
+  gateRender();
+  renderRec();
+  clearArmed = false;
+  this.textContent = "清除本机学习数据";
+  showFb("recFb", "ok", "✔ 本机学习数据已全部清除,实验室已恢复出厂状态。");
+};
+renderRec();
+</script>
+</body>
+</html>

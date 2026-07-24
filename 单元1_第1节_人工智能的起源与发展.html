@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第1节 人工智能的起源与发展 · 互动学习工具</title>
+<style>
+/* ============ 主题:历史长卷 · 时间轴风格 ============ */
+:root{
+  --bg:#f6f1e4;
+  --card:#fffdf6;
+  --ink:#33291c;
+  --ink-soft:#6b5d47;
+  --brown:#6b4a2b;
+  --gold:#b8860b;
+  --gold-soft:#e8d9a8;
+  --indigo:#3b4a6b;
+  --indigo-deep:#26314a;
+  --line:#dccfa9;
+  --ok:#2e7d32;
+  --ok-bg:#e8f3e6;
+  --bad:#b03a2e;
+  --bad-bg:#fbeae7;
+  --info-bg:#eef2f8;
+  --hint-bg:#fdf6df;
+  --radius:16px;
+  --shadow:0 4px 14px rgba(60,42,20,.12);
+  --mono:"Consolas","Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:17px;}
+body{
+  background:var(--bg);
+  background-image:repeating-linear-gradient(0deg,rgba(107,74,43,.03) 0 2px,transparent 2px 46px);
+  color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  line-height:1.7;
+}
+/* ---- 页头 ---- */
+header.page-head{
+  background:linear-gradient(135deg,var(--indigo-deep) 0%,var(--indigo) 55%,var(--brown) 100%);
+  color:#f7f0dd;
+  padding:26px 5vw 20px;
+  border-bottom:5px solid var(--gold);
+  box-shadow:0 3px 12px rgba(0,0,0,.25);
+}
+.head-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;}
+.crumbs{font-size:.95rem;opacity:.92;letter-spacing:1px;}
+.crumbs a{color:#ffe9ad;text-decoration:none;border-bottom:1px dashed #ffe9ad;}
+.crumbs a:hover{color:#fff;}
+header.page-head h1{
+  font-family:Georgia,"STSong","SimSun",serif;
+  font-size:2.05rem;margin-top:8px;letter-spacing:2px;
+}
+header.page-head .sub{margin-top:6px;font-size:1.02rem;opacity:.9;}
+.page-badge{
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,233,173,.6);
+  padding:4px 14px;border-radius:999px;font-size:.9rem;white-space:nowrap;
+}
+/* ---- 导航 ---- */
+nav.mod-nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(246,241,228,.96);backdrop-filter:blur(4px);
+  border-bottom:2px solid var(--line);
+  padding:10px 5vw;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+}
+nav.mod-nav a{
+  text-decoration:none;color:var(--brown);font-size:.92rem;
+  border:1.5px solid var(--line);border-radius:999px;padding:4px 13px;
+  background:var(--card);transition:all .2s;
+}
+nav.mod-nav a:hover{border-color:var(--gold);background:var(--gold-soft);}
+nav.mod-nav .st{font-size:.78rem;margin-left:4px;border-radius:8px;padding:0 5px;}
+.st.s0{background:#eee;color:#888;}
+.st.s1{background:#fdf0cf;color:#96700a;}
+.st.s2{background:var(--ok-bg);color:var(--ok);}
+/* ---- 主体与卡片 ---- */
+main{max-width:1080px;margin:0 auto;padding:26px 4vw 40px;}
+section.mod{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);margin-bottom:34px;padding:24px 26px 26px;
+  position:relative;overflow:hidden;
+}
+section.mod::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:7px;
+  background:linear-gradient(180deg,var(--gold),var(--brown));
+}
+.mod-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px dotted var(--line);padding-bottom:10px;margin-bottom:14px;}
+.mod-no{
+  font-family:Georgia,serif;font-size:1.5rem;color:var(--gold);
+  background:var(--indigo-deep);width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;flex:none;align-self:center;
+}
+.mod-head h2{font-size:1.35rem;color:var(--indigo-deep);letter-spacing:1px;}
+.mod-tag{font-size:.8rem;color:#fff;background:var(--brown);border-radius:6px;padding:2px 9px;}
+.task-note{
+  background:var(--info-bg);border-left:4px solid var(--indigo);
+  padding:10px 14px;border-radius:0 10px 10px 0;margin-bottom:14px;font-size:.98rem;
+}
+.task-note b{color:var(--indigo-deep);}
+/* ---- 按钮 ---- */
+.btn{
+  display:inline-block;border:none;cursor:pointer;font-size:.98rem;
+  padding:8px 20px;border-radius:10px;font-family:inherit;
+  background:var(--indigo);color:#fff;transition:transform .12s,box-shadow .12s;
+  box-shadow:0 2px 5px rgba(38,49,74,.3);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 9px rgba(38,49,74,.35);}
+.btn:active{transform:translateY(0);}
+.btn.gold{background:var(--gold);color:#fff;}
+.btn.ghost{background:var(--card);color:var(--brown);border:1.5px solid var(--brown);box-shadow:none;}
+.btn.warn{background:var(--bad);}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px;align-items:center;}
+/* ---- 反馈框 ---- */
+.fb{border-radius:10px;padding:10px 15px;margin-top:12px;font-size:.98rem;display:none;}
+.fb.show{display:block;animation:fadeUp .3s ease;}
+.fb.ok{background:var(--ok-bg);border:1.5px solid #9cc79a;color:var(--ok);}
+.fb.bad{background:var(--bad-bg);border:1.5px solid #e0a9a1;color:var(--bad);}
+.fb.info{background:var(--info-bg);border:1.5px solid #b9c6dd;color:var(--indigo-deep);}
+.hintbox{background:var(--hint-bg);border:1.5px dashed var(--gold);border-radius:10px;padding:9px 14px;margin-top:10px;font-size:.95rem;color:#7a5b06;display:none;}
+.hintbox.show{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+/* ---- 模块1 时间轴排序 ---- */
+.pool{display:flex;flex-wrap:wrap;gap:10px;padding:14px;border:2px dashed var(--line);border-radius:12px;min-height:64px;background:#faf6ea;}
+.evcard{
+  background:#fff;border:1.5px solid var(--brown);border-radius:10px;
+  padding:8px 13px;cursor:pointer;font-size:.95rem;max-width:340px;
+  box-shadow:0 2px 4px rgba(60,42,20,.15);transition:all .15s;user-select:none;
+}
+.evcard:hover{background:var(--gold-soft);transform:translateY(-2px);}
+.evcard .evt{font-weight:bold;color:var(--indigo-deep);}
+.evcard .evd{font-size:.83rem;color:var(--ink-soft);display:block;}
+.slots{margin-top:16px;display:flex;flex-direction:column;gap:8px;}
+.slot{
+  display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);
+  border-radius:10px;padding:7px 12px;background:#fff;min-height:48px;
+}
+.slot .no{
+  font-family:Georgia,serif;color:#fff;background:var(--brown);
+  width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-size:.95rem;
+}
+.slot .content{flex:1;font-size:.95rem;}
+.slot .content .placeholder{color:#b6a888;font-style:italic;}
+.slot .content .picked{cursor:pointer;color:var(--indigo-deep);font-weight:bold;}
+.slot .content .picked:hover{text-decoration:line-through;color:var(--bad);}
+.slot.right{border-color:var(--ok);background:var(--ok-bg);}
+.slot.wrong{border-color:var(--bad);background:var(--bad-bg);}
+.slot .mark{font-size:1.15rem;width:26px;text-align:center;}
+/* 正确时间轴动画 */
+.axis{position:relative;margin:18px 0 6px;padding-left:34px;display:none;}
+.axis.show{display:block;}
+.axis::before{content:"";position:absolute;left:12px;top:6px;bottom:6px;width:4px;background:linear-gradient(180deg,var(--gold),var(--brown));border-radius:2px;}
+.axis .node{
+  position:relative;margin-bottom:14px;opacity:0;transform:translateX(24px);
+  animation:slideIn .55s ease forwards;
+}
+.axis .node::before{
+  content:"";position:absolute;left:-29px;top:9px;width:14px;height:14px;border-radius:50%;
+  background:var(--gold);border:3px solid var(--brown);
+}
+.axis .node .yr{font-family:Georgia,serif;font-weight:bold;color:var(--brown);font-size:1.05rem;}
+.axis .node .tt{font-weight:bold;color:var(--indigo-deep);}
+.axis .node .dd{font-size:.88rem;color:var(--ink-soft);}
+@keyframes slideIn{to{opacity:1;transform:none;}}
+/* ---- 模块2 三段论 ---- */
+.syl-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:760px){.syl-grid{grid-template-columns:1fr;}}
+.syl-box{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;background:#fbf8ef;}
+.syl-box h3{font-size:1.02rem;color:var(--brown);margin-bottom:8px;}
+select,input[type=text]{
+  font-family:inherit;font-size:.96rem;padding:7px 10px;border:1.5px solid var(--line);
+  border-radius:8px;background:#fff;color:var(--ink);max-width:100%;
+}
+select:focus,input[type=text]:focus{outline:2px solid var(--gold);}
+.syl-stage{
+  margin-top:14px;border:2px solid var(--indigo);border-radius:12px;background:var(--indigo-deep);
+  color:#f2ecd9;padding:16px 20px;font-family:var(--mono);font-size:1.02rem;min-height:130px;
+}
+.syl-stage .ln{opacity:0;transform:translateY(8px);transition:all .5s;margin:4px 0;}
+.syl-stage .ln.on{opacity:1;transform:none;}
+.syl-stage .concl{color:#ffd76e;font-weight:bold;}
+.syl-stage .tagg{display:inline-block;font-size:.78rem;background:rgba(255,255,255,.15);border-radius:6px;padding:0 8px;margin-left:10px;}
+/* ---- 模块3 图灵测试 ---- */
+.qbank{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+.qbank button{
+  font-family:inherit;font-size:.9rem;padding:6px 12px;border-radius:999px;cursor:pointer;
+  border:1.5px solid var(--indigo);background:#fff;color:var(--indigo-deep);transition:all .15s;
+}
+.qbank button:hover:not(:disabled){background:var(--indigo);color:#fff;}
+.qbank button:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through;}
+.chat-wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;}
+@media(max-width:760px){.chat-wrap{grid-template-columns:1fr;}}
+.chat{
+  border:1.5px solid var(--line);border-radius:12px;background:#fff;display:flex;flex-direction:column;
+  min-height:230px;max-height:330px;
+}
+.chat .ttl{
+  background:linear-gradient(90deg,var(--indigo),var(--indigo-deep));color:#ffe9ad;
+  border-radius:11px 11px 0 0;padding:7px 14px;font-weight:bold;letter-spacing:2px;
+}
+.chat .log{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;}
+.bubble{max-width:92%;border-radius:12px;padding:7px 12px;font-size:.92rem;animation:fadeUp .3s;}
+.bubble.q{align-self:flex-end;background:var(--gold-soft);border:1px solid var(--gold);}
+.bubble.a{align-self:flex-start;background:var(--info-bg);border:1px solid #b9c6dd;}
+.bubble.typing{align-self:flex-start;color:#999;font-style:italic;background:none;border:none;}
+.judge-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;align-items:center;}
+.turing-score{font-size:.92rem;color:var(--ink-soft);}
+/* ---- 模块4 流派配对 ---- */
+.case-item{
+  border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px;background:#fff;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+}
+.case-item .txt{flex:1 1 380px;font-size:.96rem;}
+.case-item .opts{display:flex;gap:7px;flex-wrap:wrap;}
+.case-item .opts button{
+  font-family:inherit;font-size:.88rem;padding:5px 13px;border-radius:999px;cursor:pointer;
+  border:1.5px solid var(--brown);background:#fff;color:var(--brown);transition:all .15s;
+}
+.case-item .opts button.sel{background:var(--brown);color:#fff;}
+.case-item.right{border-color:var(--ok);background:var(--ok-bg);}
+.case-item.wrong{border-color:var(--bad);background:var(--bad-bg);}
+.case-item .why{width:100%;font-size:.86rem;color:var(--ink-soft);display:none;}
+.case-item .why.show{display:block;}
+/* ---- 模块5 三要素 ---- */
+.fac-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:820px){.fac-grid{grid-template-columns:1fr;}}
+.fac-sliders label{display:block;margin:12px 0 4px;font-weight:bold;color:var(--brown);}
+input[type=range]{width:100%;accent-color:var(--gold);height:26px;cursor:pointer;}
+.fac-val{font-family:var(--mono);color:var(--indigo-deep);}
+.fac-view{border:1.5px solid var(--line);border-radius:12px;background:#fbf8ef;padding:16px;text-align:center;}
+.cap-bar-wrap{background:#e8e0cb;border-radius:999px;height:34px;overflow:hidden;margin:12px 0;border:1px solid var(--line);}
+.cap-bar{
+  height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,#c9a227,#e07b39,#b03a2e);
+  transition:width .7s cubic-bezier(.2,.8,.3,1);display:flex;align-items:center;justify-content:flex-end;
+  color:#fff;font-family:var(--mono);font-size:.9rem;padding-right:10px;min-width:0;
+}
+.cap-level{font-size:1.3rem;font-weight:bold;color:var(--indigo-deep);letter-spacing:2px;}
+.brainy{font-size:2.6rem;transition:transform .5s;display:inline-block;}
+.bottleneck{margin-top:10px;font-size:.93rem;text-align:left;background:var(--hint-bg);border-radius:10px;padding:9px 13px;border:1px dashed var(--gold);}
+/* ---- 模块6 应用判断 ---- */
+.app-item{
+  border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px;background:#fff;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+}
+.app-item .txt{flex:1 1 380px;font-size:.96rem;}
+.app-item .opts button{
+  font-family:inherit;font-size:.9rem;padding:5px 15px;border-radius:999px;cursor:pointer;margin-left:6px;
+  border:1.5px solid var(--indigo);background:#fff;color:var(--indigo-deep);transition:all .15s;
+}
+.app-item.right{border-color:var(--ok);background:var(--ok-bg);}
+.app-item.wrong{border-color:var(--bad);background:var(--bad-bg);}
+.app-item .why{width:100%;font-size:.86rem;color:var(--ink-soft);display:none;}
+.app-item .why.show{display:block;}
+.app-item .opts button:disabled{opacity:.5;cursor:not-allowed;}
+/* ---- 模块7 记录 ---- */
+table.rec{width:100%;border-collapse:collapse;font-size:.94rem;margin-top:8px;}
+table.rec th,table.rec td{border:1px solid var(--line);padding:7px 11px;text-align:left;}
+table.rec th{background:var(--gold-soft);color:var(--brown);}
+table.rec td.mono{font-family:var(--mono);font-size:.88rem;}
+textarea{
+  width:100%;min-height:90px;font-family:inherit;font-size:.95rem;padding:10px;border:1.5px solid var(--line);
+  border-radius:10px;resize:vertical;background:#fff;color:var(--ink);
+}
+textarea:focus{outline:2px solid var(--gold);}
+/* ---- 页脚 ---- */
+footer{
+  background:var(--indigo-deep);color:#cfc8b4;text-align:center;
+  padding:18px 5vw;font-size:.88rem;line-height:1.9;border-top:4px solid var(--gold);
+}
+.score-line{font-family:var(--mono);font-size:1rem;color:var(--brown);margin-top:8px;}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="head-top">
+    <div class="crumbs">《信息科技》八年级下册 · 第1单元 神机妙算:机器能预测 · <a href="./index.html">返回目录</a></div>
+    <div class="page-badge">教材 P4—P10</div>
+  </div>
+  <h1>第1节 人工智能的起源与发展</h1>
+  <div class="sub">从古希腊「三段论」到今天的大模型 —— 亲手操作,走完人工智能的漫长征途</div>
+</header>
+
+<nav class="mod-nav">
+  <a href="#m1">① 时间轴排序<span class="st s0" id="nav-m1">未开始</span></a>
+  <a href="#m2">② 三段论推理器<span class="st s0" id="nav-m2">未开始</span></a>
+  <a href="#m3">③ 图灵测试模拟<span class="st s0" id="nav-m3">未开始</span></a>
+  <a href="#m4">④ 三大流派配对<span class="st s0" id="nav-m4">未开始</span></a>
+  <a href="#m5">⑤ 三要素实验台<span class="st s0" id="nav-m5">未开始</span></a>
+  <a href="#m6">⑥ 智能判断官<span class="st s0" id="nav-m6">未开始</span></a>
+  <a href="#m7">⑦ 学习记录<span class="st s0" id="nav-m7">未开始</span></a>
+</nav>
+
+<main>
+
+<!-- ============ 模块1:时间轴排序 ============ -->
+<section class="mod" id="m1">
+  <div class="mod-head">
+    <div class="mod-no">Ⅰ</div>
+    <h2>把历史摆正:人工智能发展时间轴</h2>
+    <span class="mod-tag">原理可视化 + 即时判分</span>
+  </div>
+  <div class="task-note">
+    <b>任务说明:</b>下面的事件卡片被打乱了顺序。请<b>按发生时间从早到晚</b>,依次点击卡片,把它们放入时间轴的 1—8 号位置(点错了可以点击已放入的事件把它退回卡片池)。全部放好后点击「提交判分」。卡片上故意隐藏了年份——要靠你对教材内容的理解来排序!
+  </div>
+  <div class="pool" id="tlPool"></div>
+  <div class="slots" id="tlSlots"></div>
+  <div class="btn-row">
+    <button class="btn" id="tlSubmit">提交判分</button>
+    <button class="btn ghost" id="tlReset">重新开始</button>
+    <button class="btn gold" id="tlHint1">提示1</button>
+    <button class="btn gold" id="tlHint2">提示2</button>
+  </div>
+  <div class="hintbox" id="tlHintBox1">提示1:最早的事件在两千多年前的古希腊;「图灵测试」(1950年)提出之后,人工智能才在一次著名会议上「正式诞生」(1956年)。</div>
+  <div class="hintbox" id="tlHintBox2">提示2:两次「低谷」都发生在20世纪;新一代人工智能的三件大事顺序是:深度学习突破(2013)→ AlphaGo(2016)→ ChatGPT(2022)。</div>
+  <div class="fb" id="tlFb"></div>
+  <div class="axis" id="tlAxis"></div>
+</section>
+
+<!-- ============ 模块2:三段论推理器 ============ -->
+<section class="mod" id="m2">
+  <div class="mod-head">
+    <div class="mod-no">Ⅱ</div>
+    <h2>三段论推理器:体验符号主义的「机械推理」</h2>
+    <span class="mod-tag">动态模拟 + 自编规则</span>
+  </div>
+  <div class="task-note">
+    <b>任务说明:</b>人工智能的起源可以追溯到古希腊亚里士多德的「三段论」——一种<b>形式化、机械化</b>的论证方法。请先选择一个大前提和一个小前提,点击「开始推理」,观察机器如何一步步推出结论;再试试选一个「不匹配」的小前提,看看会发生什么;最后自己编一条规则让机器推理。
+  </div>
+  <div class="syl-grid">
+    <div class="syl-box">
+      <h3>甲 · 选择前提</h3>
+      <p style="margin:6px 0 2px;">大前提(规则):</p>
+      <select id="sylMajor" style="width:100%"></select>
+      <p style="margin:10px 0 2px;">小前提(事实):</p>
+      <select id="sylMinor" style="width:100%"></select>
+      <div class="btn-row"><button class="btn" id="sylRun">开始推理 ▶</button></div>
+    </div>
+    <div class="syl-box">
+      <h3>乙 · 自己编一条规则</h3>
+      <p style="font-size:.9rem;color:var(--ink-soft);">格式:所有【A】都是【B】;【X】是【A】。</p>
+      <p style="margin:6px 0 2px;">A(类别):<input type="text" id="cusA" placeholder="例如:哺乳动物" style="width:58%"></p>
+      <p style="margin:6px 0 2px;">B(性质):<input type="text" id="cusB" placeholder="例如:恒温的" style="width:58%"></p>
+      <p style="margin:6px 0 2px;">X(个体):<input type="text" id="cusX" placeholder="例如:鲸鱼" style="width:58%"></p>
+      <div class="btn-row"><button class="btn gold" id="cusRun">用我的规则推理 ▶</button></div>
+    </div>
+  </div>
+  <div class="syl-stage" id="sylStage">
+    <div style="color:#9fb0d0;">// 推理过程将显示在这里……</div>
+  </div>
+  <div class="fb" id="sylFb"></div>
+  <div class="hintbox" id="sylNote" style="display:block;">想一想:三段论「逐步发展为逻辑学」,数学家用逻辑符号描述知识——电子计算机出现后,人们想到「既然计算过程可以自动化,那是不是就能实现人工智能了?」这正是<b>符号主义(也称逻辑主义)</b>的核心理念。</div>
+</section>
+
+<!-- ============ 模块3:图灵测试模拟 ============ -->
+<section class="mod" id="m3">
+  <div class="mod-head">
+    <div class="mod-no">Ⅲ</div>
+    <h2>「机器会思考吗?」—— 图灵测试情境模拟</h2>
+    <span class="mod-tag">情境体验 + 即时反馈</span>
+  </div>
+  <div class="task-note">
+    <b>任务说明:</b>1950年,图灵在论文《计算机器与智能》中提出了著名的「图灵测试」。现在<b>你就是裁判</b>:隔着屏幕与「对话者甲」「对话者乙」交谈——其中一个是人,一个是机器(每轮随机)。请从题库中<b>至少提出3个问题</b>(每个问题会同时发给两位对话者),对比回答后判断谁是机器。
+  </div>
+  <p style="font-weight:bold;color:var(--brown);">问题库(点击提问,每题限用一次):</p>
+  <div class="qbank" id="tuQbank"></div>
+  <div class="chat-wrap">
+    <div class="chat"><div class="ttl">对话者 甲</div><div class="log" id="tuLogA"></div></div>
+    <div class="chat"><div class="ttl">对话者 乙</div><div class="log" id="tuLogB"></div></div>
+  </div>
+  <div class="judge-row">
+    <span style="font-weight:bold;">你的判断:</span>
+    <button class="btn" id="tuJudgeA" disabled>甲是机器</button>
+    <button class="btn" id="tuJudgeB" disabled>乙是机器</button>
+    <button class="btn ghost" id="tuNext">再来一轮</button>
+    <span class="turing-score" id="tuScore"></span>
+  </div>
+  <div class="fb" id="tuFb"></div>
+  <div class="hintbox" id="tuTip" style="display:block;">裁判小贴士:注意观察——回答是否<b>过分精确、像说明书</b>?有没有<b>个人经历、情绪和小差错</b>?这些都是线索。至少问3个问题后,判断按钮才会亮起。</div>
+</section>
+
+<!-- ============ 模块4:三大流派配对 ============ -->
+<section class="mod" id="m4">
+  <div class="mod-head">
+    <div class="mod-no">Ⅳ</div>
+    <h2>流派侦查科:符号主义 · 联结主义 · 行为主义</h2>
+    <span class="mod-tag">即时反馈练习</span>
+  </div>
+  <div class="task-note">
+    <b>任务说明:</b>达特茅斯会议之后,不同学科背景的学者形成了不同学术流派,以<b>符号主义、联结主义、行为主义</b>为代表。请给下面每个案例选择它最能体现的流派,全部选完后点击「提交判分」。答错的条目会给出解释,可修改后重试。
+  </div>
+  <div id="schList"></div>
+  <div class="btn-row">
+    <button class="btn" id="schSubmit">提交判分</button>
+    <button class="btn ghost" id="schReset">清空重做</button>
+    <button class="btn gold" id="schHint1">提示1</button>
+    <button class="btn gold" id="schHint2">提示2</button>
+  </div>
+  <div class="hintbox" id="schHintBox1">提示1:辛顿总结了两种范式——「逻辑启发式(设计派)」认为智能是<b>人为设计</b>出来的,典型代表是<b>符号主义</b>;「生物启发式(学习派)」认为智能<b>因学习而来</b>,典型代表是<b>联结主义</b>。</div>
+  <div class="hintbox" id="schHintBox2">提示2:看到「规则、逻辑、推理、专家系统」→ 符号主义;看到「神经网络、大量数据、映射关系」→ 联结主义;看到「与环境互动、试错、感知—行动」→ 行为主义。</div>
+  <div class="fb" id="schFb"></div>
+</section>
+
+<!-- ============ 模块5:三要素实验台 ============ -->
+<section class="mod" id="m5">
+  <div class="mod-head">
+    <div class="mod-no">Ⅴ</div>
+    <h2>数据 · 算法 · 算力:模型能力实验台</h2>
+    <span class="mod-tag">原理可视化 · 动态模拟</span>
+  </div>
+  <div class="task-note">
+    <b>任务说明:</b>教材指出,2012年人工智能突飞猛进,「得益于<b>数据</b>技术的发展、<b>算法</b>的突破和计算机性能(<b>算力</b>)的提升」。请拖动三个滑块,观察「模型能力」如何变化;再点击三个历史时期按钮,理解人工智能为什么会经历高峰与低谷。
+  </div>
+  <div class="fac-grid">
+    <div class="fac-sliders">
+      <label>📊 数据 <span class="fac-val" id="facDv">50</span>/100</label>
+      <input type="range" id="facD" min="5" max="100" value="50">
+      <label>🧮 算法 <span class="fac-val" id="facAv">50</span>/100</label>
+      <input type="range" id="facA" min="5" max="100" value="50">
+      <label>⚡ 算力 <span class="fac-val" id="facPv">50</span>/100</label>
+      <input type="range" id="facP" min="5" max="100" value="50">
+      <div class="btn-row">
+        <button class="btn ghost" id="facEra1">1956—70年代</button>
+        <button class="btn ghost" id="facEra2">20世纪80年代</button>
+        <button class="btn ghost" id="facEra3">2012年以后</button>
+      </div>
+    </div>
+    <div class="fac-view">
+      <div class="brainy" id="facBrain">🤖</div>
+      <div class="cap-level" id="facLevel">——</div>
+      <div class="cap-bar-wrap"><div class="cap-bar" id="facBar"></div></div>
+      <div style="font-size:.9rem;color:var(--ink-soft);">模型能力 ≈ 三要素共同决定,任何一项「拖后腿」都会形成瓶颈</div>
+      <div class="bottleneck" id="facWhy"></div>
+    </div>
+  </div>
+  <div class="fb" id="facFb"></div>
+</section>
+
+<!-- ============ 模块6:智能判断官 ============ -->
+<section class="mod" id="m6">
+  <div class="mod-head">
+    <div class="mod-no">Ⅵ</div>
+    <h2>智能判断官:这是人工智能应用吗?</h2>
+    <span class="mod-tag">即时反馈练习</span>
+  </div>
+  <div class="task-note">
+    <b>任务说明:</b>教材的「问题讨论」提出:在很多方面,「非智能」的机器已经远比人类聪明,比如计算很大数字的乘积、一眼辨认出二维码——但我们只说它算得「正确」,不说它「聪明」。请判断下列应用<b>是否属于人工智能应用</b>,点击后立即查看对错与解释。
+  </div>
+  <div id="appList"></div>
+  <div class="btn-row">
+    <button class="btn ghost" id="appReset">全部重做</button>
+    <button class="btn gold" id="appHint1">提示1</button>
+    <button class="btn gold" id="appHint2">提示2</button>
+    <span class="score-line" id="appScore"></span>
+  </div>
+  <div class="hintbox" id="appHintBox1">提示1:「智能」通常指人类特有的那些能力——辨认熟悉的面孔、理解语言、写出流畅的文章;按<b>固定规则</b>机械执行的计算、解码,再快也不算「智能」。</div>
+  <div class="hintbox" id="appHintBox2">提示2:问自己一个问题——这个功能是靠<b>事先写死的规则</b>完成的,还是需要机器<b>识别、理解或生成</b>复杂的自然信息(语音、图像、文字)?后者才是人工智能应用。</div>
+  <div class="fb" id="appFb"></div>
+</section>
+
+<!-- ============ 模块7:学习记录 ============ -->
+<section class="mod" id="m7">
+  <div class="mod-head">
+    <div class="mod-no">Ⅶ</div>
+    <h2>我的学习档案:小结与实验记录导出</h2>
+    <span class="mod-tag">实验记录 · 成果输出</span>
+  </div>
+  <div class="task-note">
+    <b>任务说明:</b>下表自动汇总了你在本节各模块的完成情况(数据保存在本机浏览器中)。请在下方写一段学习小结(例如:人工智能的两种范式分别是什么?哪个模块最让你印象深刻?),然后导出你的学习记录。
+  </div>
+  <table class="rec">
+    <thead><tr><th style="width:26%">互动模块</th><th style="width:18%">状态</th><th>结果摘要</th></tr></thead>
+    <tbody id="recBody"></tbody>
+  </table>
+  <p style="margin-top:14px;font-weight:bold;color:var(--brown);">✍️ 学习小结(自动保存):</p>
+  <textarea id="recNote" placeholder="例如:我知道了人工智能1956年在达特茅斯会议上正式诞生;设计派认为智能是设计出来的,学习派认为智能因学习而来……"></textarea>
+  <div class="btn-row">
+    <button class="btn" id="recJson">⬇ 下载记录(JSON)</button>
+    <button class="btn" id="recTxt">⬇ 下载记录(文本)</button>
+    <button class="btn warn" id="recClear">清除本机学习数据</button>
+  </div>
+  <div class="fb" id="recFb"></div>
+</section>
+
+</main>
+
+<footer>
+  本页面为教学模拟器,结果仅用于学习,不代表真实系统;数据仅保存在本机浏览器。<br>
+  配套教材:清华大学出版社《信息科技》八年级下册 · 第1单元 第1节(P4—P10)
+</footer>
+
+<script>
+"use strict";
+/* =====================================================
+   第1节 人工智能的起源与发展 · 互动脚本
+   localStorage 前缀:ai8x_u1l1_
+===================================================== */
+var PRE = "ai8x_u1l1_";
+function $(id){ return document.getElementById(id); }
+function save(k, v){ try{ localStorage.setItem(PRE + k, JSON.stringify(v)); }catch(e){} }
+function load(k, d){ try{ var s = localStorage.getItem(PRE + k); return s ? JSON.parse(s) : d; }catch(e){ return d; } }
+function showFb(id, cls, html){
+  var box = $(id);
+  box.className = "fb show " + cls;
+  box.innerHTML = html;
+}
+function toggleHint(boxId){ $(boxId).classList.toggle("show"); }
+
+/* ---------- 学习记录中心 ---------- */
+var MODS = [
+  ["m1", "① 时间轴排序"],
+  ["m2", "② 三段论推理器"],
+  ["m3", "③ 图灵测试模拟"],
+  ["m4", "④ 三大流派配对"],
+  ["m5", "⑤ 三要素实验台"],
+  ["m6", "⑥ 智能判断官"],
+  ["m7", "⑦ 学习小结"]
+];
+var rec = load("record", {});
+MODS.forEach(function(m){
+  if(!rec[m[0]]) rec[m[0]] = { status: "未开始", detail: "—", attempts: 0 };
+});
+function setRec(mod, status, detail, addAttempt){
+  var r = rec[mod];
+  r.status = status;
+  if(detail !== undefined) r.detail = detail;
+  if(addAttempt) r.attempts = (r.attempts || 0) + 1;
+  r.time = new Date().toLocaleString();
+  save("record", rec);
+  renderRec();
+}
+function statusCls(s){ return s === "已完成" ? "s2" : (s === "未开始" ? "s0" : "s1"); }
+function renderRec(){
+  var tb = $("recBody");
+  tb.innerHTML = "";
+  MODS.forEach(function(m){
+    var r = rec[m[0]];
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + m[1] + "</td>" +
+      "<td><span class='st " + statusCls(r.status) + "'>" + r.status + "</span></td>" +
+      "<td class='mono'>" + (r.detail || "—") + (r.attempts ? "(尝试" + r.attempts + "次)" : "") + "</td>";
+    tb.appendChild(tr);
+    var nav = $("nav-" + m[0]);
+    if(nav){ nav.textContent = r.status; nav.className = "st " + statusCls(r.status); }
+  });
+}
+
+/* =====================================================
+   模块1:时间轴排序
+===================================================== */
+var TL_EVENTS = [
+  { id: "syll",  yr: "古希腊",        tt: "亚里士多德提出「三段论」",              dd: "形式化、机械化的论证方法,可根据前提推断结论,是人工智能思想的源头" },
+  { id: "turing",yr: "1950年",        tt: "图灵提出「图灵测试」",                  dd: "论文《计算机器与智能》开篇发问「机器会思考吗?」,并提出「学习机器」概念" },
+  { id: "dart",  yr: "1956年",        tt: "达特茅斯会议召开",                      dd: "麦卡锡、明斯基等研讨「让机器模拟智能的可能性」,标志人工智能正式诞生" },
+  { id: "low1",  yr: "20世纪70年代前后", tt: "第一次低谷",                         dd: "计算机性能差、数据严重缺失,预期迟迟无法实现,许多机构停止资助" },
+  { id: "low2",  yr: "20世纪80年代",  tt: "专家系统热潮与第二次低谷",              dd: "专家系统与人工神经网络快速发展;但规则定义费时费力,随后进入第二次低谷" },
+  { id: "deep",  yr: "2013年",        tt: "深度学习取得突破",                      dd: "在图像识别和语音识别领域取得突破,标志着人工智能实现了感知智能" },
+  { id: "ago",   yr: "2016年",        tt: "AlphaGo 横空出世",                      dd: "借助深度学习及先进搜索算法的强大威力,横扫围棋界" },
+  { id: "gpt",   yr: "2022年",        tt: "ChatGPT 发布",                          dd: "研究各种大模型应用成为主流方向,新一代人工智能浪潮兴起" }
+];
+var tlPlaced = [];
+var tlGraded = false;
+
+function tlShuffledPool(){
+  var pool = TL_EVENTS.map(function(e){ return e.id; });
+  for(var i = pool.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+  }
+  return pool;
+}
+var tlPool = tlShuffledPool();
+
+function tlFind(id){
+  for(var i = 0; i < TL_EVENTS.length; i++){ if(TL_EVENTS[i].id === id) return TL_EVENTS[i]; }
+  return null;
+}
+function tlRender(){
+  var poolBox = $("tlPool");
+  poolBox.innerHTML = "";
+  tlPool.forEach(function(id){
+    if(tlPlaced.indexOf(id) >= 0) return;
+    var ev = tlFind(id);
+    var card = document.createElement("div");
+    card.className = "evcard";
+    card.innerHTML = "<span class='evt'>" + ev.tt + "</span><span class='evd'>" + ev.dd + "</span>";
+    card.onclick = function(){
+      if(tlGraded) return;
+      if(tlPlaced.length >= 8) return;
+      tlPlaced.push(id);
+      tlRender();
+      setRec("m1", "进行中", "已放入 " + tlPlaced.length + "/8 个事件");
+    };
+    poolBox.appendChild(card);
+  });
+  if(poolBox.children.length === 0){
+    poolBox.innerHTML = "<span style='color:#b6a888;font-style:italic;'>卡片池已空 —— 检查顺序后点击「提交判分」</span>";
+  }
+  var slotBox = $("tlSlots");
+  slotBox.innerHTML = "";
+  for(var i = 0; i < 8; i++){
+    var slot = document.createElement("div");
+    slot.className = "slot";
+    var inner = "<div class='no'>" + (i + 1) + "</div><div class='content'>";
+    if(tlPlaced[i]){
+      var ev2 = tlFind(tlPlaced[i]);
+      inner += "<span class='picked' data-idx='" + i + "'>" + ev2.tt + "</span>";
+    } else {
+      inner += "<span class='placeholder'>点击上方卡片放入第 " + (i + 1) + " 位(1=最早)</span>";
+    }
+    inner += "</div><div class='mark'></div>";
+    slot.innerHTML = inner;
+    slotBox.appendChild(slot);
+  }
+  var picks = slotBox.querySelectorAll(".picked");
+  for(var p = 0; p < picks.length; p++){
+    picks[p].onclick = function(){
+      if(tlGraded) return;
+      var idx = parseInt(this.getAttribute("data-idx"), 10);
+      tlPlaced.splice(idx, 1);
+      tlRender();
+    };
+  }
+}
+$("tlSubmit").onclick = function(){
+  if(tlPlaced.length < 8){
+    showFb("tlFb", "info", "时间轴还有空位:目前只放入了 " + tlPlaced.length + "/8 个事件,请先把所有卡片放入时间轴。");
+    return;
+  }
+  var right = 0;
+  var slots = $("tlSlots").children;
+  for(var i = 0; i < 8; i++){
+    var ok = (tlPlaced[i] === TL_EVENTS[i].id);
+    slots[i].classList.remove("right", "wrong");
+    slots[i].classList.add(ok ? "right" : "wrong");
+    slots[i].querySelector(".mark").textContent = ok ? "✔" : "✘";
+    if(ok) right++;
+  }
+  tlGraded = true;
+  if(right === 8){
+    showFb("tlFb", "ok", "🎉 全部正确(8/8)!你已经理清了人工智能「几经波折」的发展脉络。下面播放正确时间轴动画——注意年份!");
+    tlShowAxis();
+    setRec("m1", "已完成", "8/8 全对", true);
+  } else {
+    showFb("tlFb", "bad", "答对 " + right + "/8。红色位置放错了——点击已放入的事件可退回卡片池,调整顺序再提交。想不起来?用「提示1」「提示2」。");
+    setRec("m1", "进行中", "最近一次 " + right + "/8", true);
+    tlGraded = false;
+  }
+};
+function tlShowAxis(){
+  var ax = $("tlAxis");
+  ax.innerHTML = "";
+  ax.classList.add("show");
+  TL_EVENTS.forEach(function(ev, i){
+    var node = document.createElement("div");
+    node.className = "node";
+    node.style.animationDelay = (i * 0.35) + "s";
+    node.innerHTML = "<span class='yr'>" + ev.yr + "</span> · <span class='tt'>" + ev.tt + "</span><div class='dd'>" + ev.dd + "</div>";
+    ax.appendChild(node);
+  });
+}
+$("tlReset").onclick = function(){
+  tlPlaced = [];
+  tlGraded = false;
+  tlPool = tlShuffledPool();
+  $("tlAxis").classList.remove("show");
+  $("tlFb").className = "fb";
+  tlRender();
+};
+$("tlHint1").onclick = function(){ toggleHint("tlHintBox1"); };
+$("tlHint2").onclick = function(){ toggleHint("tlHintBox2"); };
+tlRender();
+
+/* =====================================================
+   模块2:三段论推理器
+===================================================== */
+var SYL_MAJORS = [
+  { A: "贵州人", B: "好客的", label: "贵州人是好客的(教材原例)" },
+  { A: "鸟", B: "有羽毛的", label: "所有鸟都是有羽毛的" },
+  { A: "金属", B: "能导电的", label: "所有金属都是能导电的" },
+  { A: "八年级学生", B: "要学习信息科技的", label: "所有八年级学生都是要学习信息科技的" }
+];
+var SYL_SUBJECTS = ["我", "小清", "同学甲"];
+var SYL_TRAPS = [
+  { x: "这支铅笔", cat: "文具" },
+  { x: "这只小猫", cat: "动物" }
+];
+var sylRuns = load("syl_runs", 0);
+var sylTrapSeen = load("syl_trap", false);
+
+function sylFillMajor(){
+  var sel = $("sylMajor");
+  sel.innerHTML = "";
+  SYL_MAJORS.forEach(function(m, i){
+    var op = document.createElement("option");
+    op.value = i;
+    op.textContent = m.label;
+    sel.appendChild(op);
+  });
+}
+function sylFillMinor(){
+  var mi = parseInt($("sylMajor").value, 10) || 0;
+  var m = SYL_MAJORS[mi];
+  var sel = $("sylMinor");
+  sel.innerHTML = "";
+  var opts = [];
+  SYL_SUBJECTS.forEach(function(s){ opts.push({ x: s, cat: m.A }); });
+  SYL_TRAPS.forEach(function(t){ opts.push(t); });
+  opts.forEach(function(o){
+    var op = document.createElement("option");
+    op.textContent = o.x + "是" + o.cat;
+    op.setAttribute("data-x", o.x);
+    op.setAttribute("data-cat", o.cat);
+    sel.appendChild(op);
+  });
+}
+$("sylMajor").onchange = sylFillMinor;
+function sylStagePlay(majorText, minorText, match, concl){
+  var stage = $("sylStage");
+  stage.innerHTML =
+    "<div class='ln' id='sl1'>大前提:" + majorText + "<span class='tagg'>规则</span></div>" +
+    "<div class='ln' id='sl2'>小前提:" + minorText + "<span class='tagg'>事实</span></div>" +
+    "<div class='ln' id='sl3'>——— 机械推理中 ⚙ ———</div>" +
+    "<div class='ln concl' id='sl4'>∴ 结论:" + concl + "</div>";
+  setTimeout(function(){ $("sl1").classList.add("on"); }, 100);
+  setTimeout(function(){ $("sl2").classList.add("on"); }, 700);
+  setTimeout(function(){ $("sl3").classList.add("on"); }, 1300);
+  setTimeout(function(){
+    $("sl4").classList.add("on");
+    if(match){
+      showFb("sylFb", "ok", "推理成功!机器并不「理解」内容本身,它只是按<b>形式规则</b>机械地匹配:「X是A」+「所有A都是B」⇒「X是B」。这种推断机制类似人的思考,是一种智能行为的表现。");
+    } else {
+      showFb("sylFb", "bad", "推不出来!小前提中的类别与大前提中的「A」<b>对不上</b>,机械推理立即卡壳——这正暴露了符号主义的短板:规则之外的情况它一步也走不了,「牵一发而动全身」。");
+    }
+  }, 1900);
+}
+$("sylRun").onclick = function(){
+  var m = SYL_MAJORS[parseInt($("sylMajor").value, 10) || 0];
+  var minorSel = $("sylMinor");
+  var op = minorSel.options[minorSel.selectedIndex];
+  var x = op.getAttribute("data-x");
+  var cat = op.getAttribute("data-cat");
+  var match = (cat === m.A);
+  var concl = match ? (x + "是" + m.B) : "⚠ 无法必然推出(小前提与大前提没有共同的项)";
+  if(!match) sylTrapSeen = true;
+  sylRuns++;
+  save("syl_runs", sylRuns);
+  save("syl_trap", sylTrapSeen);
+  sylStagePlay("所有" + m.A + "都是" + m.B, x + "是" + cat, match, concl);
+  setRec("m2", sylTrapSeen && sylRuns >= 2 ? "已完成" : "进行中", "推理" + sylRuns + "次" + (sylTrapSeen ? ",已体验「推不出」情形" : ""));
+};
+$("cusRun").onclick = function(){
+  var a = $("cusA").value.trim();
+  var b = $("cusB").value.trim();
+  var x = $("cusX").value.trim();
+  if(!a || !b || !x){
+    showFb("sylFb", "info", "请把 A、B、X 三个空都填上,再点击「用我的规则推理」。");
+    return;
+  }
+  sylRuns++;
+  save("syl_runs", sylRuns);
+  sylStagePlay("所有" + a + "都是" + b, x + "是" + a, true, x + "是" + b);
+  setRec("m2", sylTrapSeen && sylRuns >= 2 ? "已完成" : "进行中", "推理" + sylRuns + "次(含自编规则)" + (sylTrapSeen ? ",已体验「推不出」情形" : ""));
+};
+sylFillMajor();
+sylFillMinor();
+
+/* =====================================================
+   模块3:图灵测试模拟
+===================================================== */
+var TU_QA = [
+  { q: "请计算 3847 × 2956 等于多少?",
+    m: "11371732。计算耗时约 0.0001 秒。",
+    h: "这么大的数我可算不出来……让我拿张草稿纸,呃,大概一千一百多万吧?" },
+  { q: "你昨天晚饭吃了什么?",
+    m: "未检索到相关记录。请提供更具体的查询条件。",
+    h: "我妈做的西红柿炒鸡蛋,还有点剩饭。其实我更想吃火锅来着。" },
+  { q: "你害怕考试吗?",
+    m: "考试是一种评估方式。本系统不具备「害怕」这一情绪参数。",
+    h: "怕啊,尤其数学考试,前一晚总是睡不踏实。" },
+  { q: "用一句话形容春天。",
+    m: "春天:一年四季中的第一个季节,气温回升,降水增多。",
+    h: "春天就像刚打开的汽水,到处都冒着新鲜的泡泡。" },
+  { q: "圆周率小数点后第10位是多少?",
+    m: "圆周率≈3.1415926535,小数点后第10位是 5。",
+    h: "我只背到 3.1415926……第10位?真记不清了。" },
+  { q: "如果朋友难过,你会怎么做?",
+    m: "建议执行以下步骤:1. 询问原因;2. 分析问题;3. 提供解决方案。",
+    h: "先陪着他吧,买瓶饮料听他说说,不一定非要讲道理。" }
+];
+var tuMachineIsA = Math.random() < 0.5;
+var tuAsked = 0;
+var tuStats = load("turing", { rounds: 0, correct: 0 });
+var tuJudged = false;
+
+function tuRenderQbank(){
+  var box = $("tuQbank");
+  box.innerHTML = "";
+  TU_QA.forEach(function(qa, i){
+    var b = document.createElement("button");
+    b.textContent = qa.q;
+    b.onclick = function(){ tuAsk(i, b); };
+    box.appendChild(b);
+  });
+}
+function tuBubble(logId, cls, text){
+  var log = $(logId);
+  var div = document.createElement("div");
+  div.className = "bubble " + cls;
+  div.textContent = text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+function tuAsk(i, btn){
+  if(tuJudged) return;
+  btn.disabled = true;
+  var qa = TU_QA[i];
+  tuBubble("tuLogA", "q", "🧑‍⚖️ " + qa.q);
+  tuBubble("tuLogB", "q", "🧑‍⚖️ " + qa.q);
+  var ansA = tuMachineIsA ? qa.m : qa.h;
+  var ansB = tuMachineIsA ? qa.h : qa.m;
+  var delayA = tuMachineIsA ? 300 : 1400;
+  var delayB = tuMachineIsA ? 1400 : 300;
+  var tA = tuBubble("tuLogA", "typing", "正在输入……");
+  var tB = tuBubble("tuLogB", "typing", "正在输入……");
+  setTimeout(function(){ tA.remove(); tuBubble("tuLogA", "a", ansA); }, delayA);
+  setTimeout(function(){ tB.remove(); tuBubble("tuLogB", "a", ansB); }, delayB);
+  tuAsked++;
+  if(tuAsked >= 3){
+    $("tuJudgeA").disabled = false;
+    $("tuJudgeB").disabled = false;
+  }
+  setRec("m3", "进行中", "本轮已提问 " + tuAsked + " 个问题");
+}
+function tuJudge(saidA){
+  if(tuJudged) return;
+  tuJudged = true;
+  $("tuJudgeA").disabled = true;
+  $("tuJudgeB").disabled = true;
+  var correct = (saidA === tuMachineIsA);
+  tuStats.rounds++;
+  if(correct) tuStats.correct++;
+  save("turing", tuStats);
+  var reveal = "本轮真相:<b>" + (tuMachineIsA ? "甲" : "乙") + "是机器</b>。";
+  var analysis = "<br><b>解析:</b>机器的破绽——大数计算瞬间完成且过分精确;回答缺少个人经历与情绪,像一份说明书。人的特征——会犹豫、会记不清、有生活细节。" +
+    "<br><b>知识点:</b>1950年图灵在《计算机器与智能》中提出:如果裁判仅通过对话<b>无法分辨</b>机器与人,就可以认为机器表现出了智能。这就是「图灵测试」。";
+  if(correct){
+    showFb("tuFb", "ok", "✔ 判断正确!" + reveal + analysis);
+  } else {
+    showFb("tuFb", "bad", "✘ 判断失误。" + reveal + analysis + "<br>点「再来一轮」重试,注意对比两边回答的「人味儿」。");
+  }
+  $("tuScore").textContent = "战绩:" + tuStats.correct + " 胜 / 共 " + tuStats.rounds + " 轮";
+  setRec("m3", "已完成", "共" + tuStats.rounds + "轮,判对" + tuStats.correct + "轮", true);
+}
+$("tuJudgeA").onclick = function(){ tuJudge(true); };
+$("tuJudgeB").onclick = function(){ tuJudge(false); };
+$("tuNext").onclick = function(){
+  tuMachineIsA = Math.random() < 0.5;
+  tuAsked = 0;
+  tuJudged = false;
+  $("tuLogA").innerHTML = "";
+  $("tuLogB").innerHTML = "";
+  $("tuJudgeA").disabled = true;
+  $("tuJudgeB").disabled = true;
+  $("tuFb").className = "fb";
+  tuRenderQbank();
+};
+tuRenderQbank();
+$("tuScore").textContent = tuStats.rounds ? ("战绩:" + tuStats.correct + " 胜 / 共 " + tuStats.rounds + " 轮") : "";
+
+/* =====================================================
+   模块4:三大流派配对
+===================================================== */
+var SCH_KEYS = { s: "符号主义", l: "联结主义", b: "行为主义" };
+var SCH_CASES = [
+  { t: "专家系统:基于人工定义的规则,回答特定领域的问题", k: "s",
+    w: "专家系统是符号主义(设计派)的典型代表——规则由人精确编码。" },
+  { t: "用人工神经网络模拟人的大脑,从大量数据中找到「输入→输出」的映射关系", k: "l",
+    w: "联结主义(学习派)的重点工作就是用人工神经网络模拟人脑。" },
+  { t: "用逻辑符号精确编码已有知识,再通过运算规则派生出新的知识", k: "s",
+    w: "「用语言精确编码知识+运算符号表示规则」正是设计派/符号主义的思路。" },
+  { t: "扫地机器人碰到墙壁后自动调整方向,在与环境的互动中不断改进行为", k: "b",
+    w: "行为主义强调「感知—行动」,智能体在与环境的互动、试错中改进。" },
+  { t: "模型学习了海量图片后,能识别出图像中的物体", k: "l",
+    w: "从大量数据中「学」出能力,是联结主义/学习派(数据驱动)的做法。" },
+  { t: "三段论:由大前提、小前提机械地推出结论", k: "s",
+    w: "三段论逐步发展为逻辑学,是符号主义(逻辑主义)的源头。" },
+  { t: "机器人在一次次摔倒和爬起中,自己练会了走路", k: "b",
+    w: "通过试错与环境反馈改进行为,属于行为主义的典型情境。" },
+  { t: "辛顿总结的「生物启发式(学习派)」范式的典型代表学派", k: "l",
+    w: "教材指出:学习派的典型代表是联结主义学派。" }
+];
+var schAns = new Array(SCH_CASES.length).fill(null);
+function schRender(){
+  var box = $("schList");
+  box.innerHTML = "";
+  SCH_CASES.forEach(function(c, i){
+    var item = document.createElement("div");
+    item.className = "case-item";
+    item.id = "schItem" + i;
+    var btns = "";
+    ["s", "l", "b"].forEach(function(k){
+      btns += "<button data-i='" + i + "' data-k='" + k + "' class='" + (schAns[i] === k ? "sel" : "") + "'>" + SCH_KEYS[k] + "</button>";
+    });
+    item.innerHTML = "<div class='txt'>" + (i + 1) + ". " + c.t + "</div><div class='opts'>" + btns + "</div><div class='why' id='schWhy" + i + "'></div>";
+    box.appendChild(item);
+  });
+  var bs = box.querySelectorAll("button");
+  for(var j = 0; j < bs.length; j++){
+    bs[j].onclick = function(){
+      var i = parseInt(this.getAttribute("data-i"), 10);
+      schAns[i] = this.getAttribute("data-k");
+      var item = $("schItem" + i);
+      item.classList.remove("right", "wrong");
+      $("schWhy" + i).classList.remove("show");
+      var sib = item.querySelectorAll(".opts button");
+      for(var x = 0; x < sib.length; x++){ sib[x].classList.toggle("sel", sib[x] === this); }
+      var done = schAns.filter(function(a){ return a; }).length;
+      setRec("m4", "进行中", "已作答 " + done + "/" + SCH_CASES.length);
+    };
+  }
+}
+$("schSubmit").onclick = function(){
+  var unanswered = schAns.filter(function(a){ return !a; }).length;
+  if(unanswered > 0){
+    showFb("schFb", "info", "还有 " + unanswered + " 个案例没有选择流派,请先全部作答。");
+    return;
+  }
+  var right = 0;
+  SCH_CASES.forEach(function(c, i){
+    var ok = (schAns[i] === c.k);
+    var item = $("schItem" + i);
+    item.classList.remove("right", "wrong");
+    item.classList.add(ok ? "right" : "wrong");
+    var why = $("schWhy" + i);
+    why.innerHTML = (ok ? "✔ 正确。" : "✘ 应为「" + SCH_KEYS[c.k] + "」。") + c.w;
+    why.classList.add("show");
+    if(ok) right++;
+  });
+  if(right === SCH_CASES.length){
+    showFb("schFb", "ok", "🎉 " + right + "/" + SCH_CASES.length + " 全对!你已经能区分三大流派了。记住:设计派(符号主义)→智能靠设计;学习派(联结主义)→智能因学习而来。");
+    setRec("m4", "已完成", right + "/" + SCH_CASES.length + " 全对", true);
+  } else {
+    showFb("schFb", "bad", "答对 " + right + "/" + SCH_CASES.length + "。红色条目下方有解释——修改选择后可再次提交。卡住了就点「提示1」「提示2」。");
+    setRec("m4", "进行中", "最近一次 " + right + "/" + SCH_CASES.length, true);
+  }
+};
+$("schReset").onclick = function(){
+  schAns = new Array(SCH_CASES.length).fill(null);
+  $("schFb").className = "fb";
+  schRender();
+};
+$("schHint1").onclick = function(){ toggleHint("schHintBox1"); };
+$("schHint2").onclick = function(){ toggleHint("schHintBox2"); };
+schRender();
+
+/* =====================================================
+   模块5:三要素实验台
+===================================================== */
+var facSeen = load("fac_seen", {});
+function facUpdate(fromEra){
+  var d = parseInt($("facD").value, 10);
+  var a = parseInt($("facA").value, 10);
+  var p = parseInt($("facP").value, 10);
+  $("facDv").textContent = d;
+  $("facAv").textContent = a;
+  $("facPv").textContent = p;
+  var cap = Math.round(Math.cbrt(d * a * p));
+  $("facBar").style.width = cap + "%";
+  $("facBar").textContent = cap;
+  var level, emoji;
+  if(cap < 30){ level = "萌芽期 · 低谷徘徊"; emoji = "🥶"; }
+  else if(cap < 60){ level = "成长期 · 时起时伏"; emoji = "🤔"; }
+  else if(cap < 85){ level = "跃升期 · 突飞猛进"; emoji = "🤖"; }
+  else { level = "新一代人工智能!"; emoji = "🚀"; }
+  $("facLevel").textContent = level;
+  $("facBrain").textContent = emoji;
+  $("facBrain").style.transform = "scale(" + (0.8 + cap / 120) + ")";
+  var minV = Math.min(d, a, p);
+  var why;
+  if(minV === p){
+    why = "<b>当前瓶颈:算力。</b>就像第一次低谷时——「受限的内存容量和处理速度导致计算机程序无法解决较复杂的问题」,再好的想法也跑不动。";
+  } else if(minV === d){
+    why = "<b>当前瓶颈:数据。</b>教材指出,早期「数据的严重缺失」让程序无法从数据中学到足够知识,「学习派」无法施展手脚。";
+  } else {
+    why = "<b>当前瓶颈:算法。</b>没有算法的突破(如2013年的深度学习),再多的数据和算力也难以转化为智能。";
+  }
+  if(d >= 80 && a >= 80 && p >= 80){
+    why = "<b>三要素齐头并进!</b>这正是2012年以后的情形:「得益于数据技术的发展、算法的突破和计算机性能的提升,人工智能开始突飞猛进」——深度学习、AlphaGo、大模型接连登场。";
+  }
+  $("facWhy").innerHTML = why;
+  if(fromEra){ facSeen[fromEra] = true; save("fac_seen", facSeen); }
+  var seenCount = Object.keys(facSeen).length;
+  var status = seenCount >= 3 ? "已完成" : "进行中";
+  setRec("m5", status, "已探索 " + seenCount + "/3 个历史时期,当前能力值 " + cap);
+  if(seenCount >= 3 && fromEra){
+    showFb("facFb", "ok", "✔ 三个历史时期都探索完了!结论:人工智能的高峰与低谷,本质上是<b>数据、算法、算力</b>三要素此消彼长的结果——木桶效应,短板决定水位。");
+  }
+}
+function facSetEra(d, a, p, name){
+  $("facD").value = d;
+  $("facA").value = a;
+  $("facP").value = p;
+  facUpdate(name);
+}
+$("facD").oninput = function(){ facUpdate(); };
+$("facA").oninput = function(){ facUpdate(); };
+$("facP").oninput = function(){ facUpdate(); };
+$("facEra1").onclick = function(){
+  facSetEra(15, 45, 10, "era1");
+  showFb("facFb", "info", "【1956—70年代】达特茅斯会议后快速涌现许多成果(推理程序等),但算力和数据严重不足——第一次低谷来临。观察右侧瓶颈说明。");
+};
+$("facEra2").onclick = function(){
+  facSetEra(30, 55, 30, "era2");
+  showFb("facFb", "info", "【20世纪80年代】专家系统与人工神经网络让热情再度高涨;但规则定义费时费力,神经网络又受制于计算机性能——第二次低谷。");
+};
+$("facEra3").onclick = function(){
+  facSetEra(90, 88, 92, "era3");
+  showFb("facFb", "info", "【2012年以后】互联网普及、大数据涌现、算法突破、算力提升——三要素合力,人工智能突飞猛进,新一代人工智能登场!");
+};
+facUpdate();
+
+/* =====================================================
+   模块6:智能判断官
+===================================================== */
+var APP_ITEMS = [
+  { t: "语音输入:对着手机说话,自动转成文字", ai: true,
+    w: "识别并「听懂」自然语音,属于感知智能,是典型的人工智能应用。" },
+  { t: "计算器瞬间算出 123456789 × 987654321", ai: false,
+    w: "教材原话:计算很大数字的乘积,我们只会说它算得「正确」,不会说它「聪明」——按固定规则运算,不属于智能。" },
+  { t: "扫码枪「一眼」读出二维码中的信息", ai: false,
+    w: "二维码按固定编码规则解码,机械执行,教材将其列为「非智能」的例子。" },
+  { t: "自动驾驶汽车识别行人并自动避让", ai: true,
+    w: "需要实时识别复杂路况并决策,是教材列举的人工智能应用之一。" },
+  { t: "大模型根据你的提示写出文章、画出图像", ai: true,
+    w: "内容生成属于生成式人工智能——人工智能已从判别式发展到生成式。" },
+  { t: "电子表格对一列数字自动求和", ai: false,
+    w: "求和是事先设定好的固定运算规则,不涉及识别、理解或生成。" },
+  { t: "相册自动辨认出照片里熟悉的面孔", ai: true,
+    w: "「辨认出熟悉的面孔」正是教材所说人类特有的智能表现,图像识别是人工智能应用。" },
+  { t: "智能导航根据实时路况为你规划路线", ai: true,
+    w: "教材:人们依靠智能导航出行——需要对海量实时数据进行智能分析与决策。" }
+];
+var appAnswered = load("app_done", {});
+function appRestoreItem(i){
+  var item = $("appItem" + i);
+  if(!item || appAnswered[i] === undefined) return;
+  item.classList.add(appAnswered[i] ? "right" : "wrong");
+  var why = $("appWhy" + i);
+  why.innerHTML = (appAnswered[i] ? "✔ 正确!" : "✘ 已答错。正确答案:" + (APP_ITEMS[i].ai ? "是人工智能应用。" : "不是人工智能应用。")) + APP_ITEMS[i].w;
+  why.classList.add("show");
+  var btns = item.querySelectorAll("button");
+  for(var x = 0; x < btns.length; x++){ btns[x].disabled = true; }
+}
+function appRender(){
+  var box = $("appList");
+  box.innerHTML = "";
+  APP_ITEMS.forEach(function(it, i){
+    var item = document.createElement("div");
+    item.className = "app-item";
+    item.id = "appItem" + i;
+    item.innerHTML = "<div class='txt'>" + (i + 1) + ". " + it.t + "</div>" +
+      "<div class='opts'>" +
+      "<button data-i='" + i + "' data-v='1'>是人工智能应用</button>" +
+      "<button data-i='" + i + "' data-v='0'>不是</button></div>" +
+      "<div class='why' id='appWhy" + i + "'></div>";
+    box.appendChild(item);
+  });
+  var bs = box.querySelectorAll("button");
+  for(var j = 0; j < bs.length; j++){
+    bs[j].onclick = function(){
+      var i = parseInt(this.getAttribute("data-i"), 10);
+      if(appAnswered[i] !== undefined) return;
+      var saidAI = this.getAttribute("data-v") === "1";
+      var ok = (saidAI === APP_ITEMS[i].ai);
+      appAnswered[i] = ok;
+      save("app_done", appAnswered);
+      var item = $("appItem" + i);
+      item.classList.add(ok ? "right" : "wrong");
+      var why = $("appWhy" + i);
+      why.innerHTML = (ok ? "✔ 正确!" : "✘ 不对哦。正确答案:" + (APP_ITEMS[i].ai ? "是人工智能应用。" : "不是人工智能应用。")) + APP_ITEMS[i].w;
+      why.classList.add("show");
+      var btns = item.querySelectorAll("button");
+      for(var x = 0; x < btns.length; x++){ btns[x].disabled = true; }
+      appScoreUpdate(false);
+    };
+  }
+  APP_ITEMS.forEach(function(it, i){ appRestoreItem(i); });
+  appScoreUpdate(true);
+}
+function appScoreUpdate(silent){
+  var keys = Object.keys(appAnswered);
+  var right = keys.filter(function(k){ return appAnswered[k]; }).length;
+  $("appScore").textContent = keys.length ? ("得分:" + right + "/" + keys.length + "(共" + APP_ITEMS.length + "题)") : "";
+  if(keys.length === APP_ITEMS.length){
+    setRec("m6", "已完成", right + "/" + APP_ITEMS.length + " 答对", !silent);
+    if(!silent){
+      if(right === APP_ITEMS.length){
+        showFb("appFb", "ok", "🎉 全部答对!判断要点你已经掌握:是否需要机器<b>识别、理解或生成</b>复杂的自然信息,而不是机械执行固定规则。");
+      } else {
+        showFb("appFb", "bad", "完成全部 " + APP_ITEMS.length + " 题,答对 " + right + " 题。看看错题下方的解释,点「全部重做」再来一遍,争取全对!");
+      }
+    }
+  } else if(keys.length > 0 && !silent){
+    setRec("m6", "进行中", "已判断 " + keys.length + "/" + APP_ITEMS.length + " 题");
+  }
+}
+$("appReset").onclick = function(){
+  appAnswered = {};
+  save("app_done", appAnswered);
+  $("appFb").className = "fb";
+  appRender();
+};
+$("appHint1").onclick = function(){ toggleHint("appHintBox1"); };
+$("appHint2").onclick = function(){ toggleHint("appHintBox2"); };
+appRender();
+
+/* =====================================================
+   模块7:学习记录与导出
+===================================================== */
+$("recNote").value = load("note", "");
+$("recNote").oninput = function(){
+  save("note", this.value);
+  if(this.value.trim().length >= 10){
+    setRec("m7", "已完成", "小结 " + this.value.trim().length + " 字");
+  } else if(this.value.trim().length > 0){
+    setRec("m7", "进行中", "小结 " + this.value.trim().length + " 字(建议不少于10字)");
+  }
+};
+function buildExport(){
+  return {
+    unit: "第1单元 神机妙算:机器能预测",
+    lesson: "第1节 人工智能的起源与发展(教材P4—P10)",
+    exportTime: new Date().toLocaleString(),
+    modules: MODS.map(function(m){
+      var r = rec[m[0]];
+      return { module: m[1], status: r.status, result: r.detail, attempts: r.attempts || 0, lastTime: r.time || "—" };
+    }),
+    turingStats: tuStats,
+    note: $("recNote").value || "(未填写)"
+  };
+}
+function downloadFile(name, content, mime){
+  var blob = new Blob([content], { type: mime });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+$("recJson").onclick = function(){
+  downloadFile("第1节_人工智能的起源与发展_学习记录.json", JSON.stringify(buildExport(), null, 2), "application/json");
+  showFb("recFb", "ok", "✔ JSON 记录已生成并开始下载。可以交给老师或存入自己的学习档案。");
+};
+$("recTxt").onclick = function(){
+  var d = buildExport();
+  var lines = [];
+  lines.push("====== 学习记录 ======");
+  lines.push(d.unit);
+  lines.push(d.lesson);
+  lines.push("导出时间:" + d.exportTime);
+  lines.push("");
+  d.modules.forEach(function(r){
+    lines.push("【" + r.module + "】 状态:" + r.status + " | 结果:" + r.result + " | 尝试:" + r.attempts + "次");
+  });
+  lines.push("");
+  lines.push("图灵测试战绩:" + d.turingStats.correct + " 胜 / " + d.turingStats.rounds + " 轮");
+  lines.push("学习小结:" + d.note);
+  lines.push("");
+  lines.push("(本记录由教学模拟器生成,仅用于学习)");
+  downloadFile("第1节_人工智能的起源与发展_学习记录.txt", lines.join("\n"), "text/plain;charset=utf-8");
+  showFb("recFb", "ok", "✔ 文本记录已生成并开始下载。");
+};
+var clearArmed = false;
+$("recClear").onclick = function(){
+  if(!clearArmed){
+    clearArmed = true;
+    this.textContent = "再次点击,确认清除!";
+    showFb("recFb", "info", "⚠ 此操作将删除本机浏览器中保存的本节全部学习数据(不可恢复)。若确认,请在5秒内再点一次红色按钮。");
+    var self = this;
+    setTimeout(function(){
+      clearArmed = false;
+      self.textContent = "清除本机学习数据";
+    }, 5000);
+    return;
+  }
+  var keys = [];
+  for(var i = 0; i < localStorage.length; i++){
+    var k = localStorage.key(i);
+    if(k && k.indexOf(PRE) === 0) keys.push(k);
+  }
+  keys.forEach(function(k){ localStorage.removeItem(k); });
+  rec = {};
+  MODS.forEach(function(m){ rec[m[0]] = { status: "未开始", detail: "—", attempts: 0 }; });
+  tuStats = { rounds: 0, correct: 0 };
+  appAnswered = {};
+  facSeen = {};
+  sylRuns = 0;
+  sylTrapSeen = false;
+  $("recNote").value = "";
+  $("tuScore").textContent = "";
+  renderRec();
+  appRender();
+  clearArmed = false;
+  this.textContent = "清除本机学习数据";
+  showFb("recFb", "ok", "✔ 本机学习数据已全部清除,可以重新开始学习了。");
+};
+renderRec();
+</script>
+</body>
+</html>
