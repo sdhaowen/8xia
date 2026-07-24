@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>信息科技·八年级下册 交互学习工具总目录</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1e2a3a; --muted:#5a6b80;
+  --u1:#0e7490; --u1-soft:#e0f4f8;
+  --u2:#7c3aed; --u2-soft:#f0e9fd;
+  --u3:#db2777; --u3-soft:#fde8f1;
+  --gold:#b45309; --radius:16px;
+  --shadow:0 4px 18px rgba(30,42,58,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+.hero{background:linear-gradient(135deg,#0b2545 0%,#13315c 55%,#134074 100%);color:#fff;padding:52px 24px 60px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle at 15% 25%,rgba(56,189,248,.25) 0,transparent 40%),
+  radial-gradient(circle at 85% 70%,rgba(232,121,249,.18) 0,transparent 45%);pointer-events:none}
+.hero h1{font-size:2.1em;letter-spacing:2px;position:relative}
+.hero .sub{margin-top:10px;font-size:1.05em;opacity:.92;position:relative}
+.hero .badges{margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:relative}
+.hero .badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 16px;font-size:.86em}
+.wrap{max-width:1080px;margin:0 auto;padding:34px 20px 20px}
+.howto{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 26px;margin-bottom:34px;border-left:6px solid #134074}
+.howto h2{font-size:1.15em;margin-bottom:8px}
+.howto ol{margin-left:1.4em;color:var(--muted)}
+.howto li{margin:4px 0}
+.unit{margin-bottom:40px}
+.unit-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.unit-head h2{font-size:1.5em}
+.unit-head .proj{font-size:.92em;color:var(--muted)}
+.unit-desc{color:var(--muted);font-size:.95em;margin-bottom:16px}
+.u1 .unit-head h2{color:var(--u1)} .u2 .unit-head h2{color:var(--u2)} .u3 .unit-head h2{color:var(--u3)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{display:block;text-decoration:none;color:var(--ink);background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;border-top:5px solid transparent;transition:transform .18s,box-shadow .18s;position:relative}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(30,42,58,.16)}
+.u1 .card{border-top-color:var(--u1)} .u2 .card{border-top-color:var(--u2)} .u3 .card{border-top-color:var(--u3)}
+.card .no{font-size:.8em;font-weight:700;letter-spacing:1px;padding:2px 10px;border-radius:999px;display:inline-block;margin-bottom:8px}
+.u1 .card .no{background:var(--u1-soft);color:var(--u1)}
+.u2 .card .no{background:var(--u2-soft);color:var(--u2)}
+.u3 .card .no{background:var(--u3-soft);color:var(--u3)}
+.card h3{font-size:1.12em;margin-bottom:6px}
+.card .pages{font-size:.82em;color:var(--muted);margin-bottom:8px}
+.card .desc{font-size:.9em;color:var(--muted)}
+.card .tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.card .tag{font-size:.76em;background:#eef2f7;color:#46586e;border-radius:6px;padding:2px 8px}
+.card .star{position:absolute;top:14px;right:16px;font-size:.76em;background:linear-gradient(90deg,#f59e0b,#d97706);color:#fff;border-radius:999px;padding:3px 10px;font-weight:700}
+.pybox{background:linear-gradient(120deg,#fffbeb,#fef3c7);border:1px solid #fcd34d;border-radius:var(--radius);padding:20px 24px;margin:6px 0 40px}
+.pybox h2{color:var(--gold);font-size:1.15em;margin-bottom:8px}
+.pybox p{font-size:.93em;color:#6b5518}
+.pybox code{background:#fff;border:1px solid #eadfb8;border-radius:6px;padding:1px 8px;font-family:Consolas,Menlo,monospace;font-size:.9em}
+.safe{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 26px;margin-bottom:36px;border-left:6px solid #16a34a}
+.safe h2{font-size:1.15em;margin-bottom:8px;color:#166534}
+.safe ul{margin-left:1.3em;color:var(--muted);font-size:.93em}
+.safe li{margin:3px 0}
+footer{text-align:center;color:var(--muted);font-size:.85em;padding:26px 16px 40px}
+@media (max-width:640px){.hero h1{font-size:1.5em}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>信息科技 · 八年级下册<br>人工智能交互学习工具</h1>
+  <div class="sub">配套清华大学出版社《信息科技》八年级下册 · 3 个单元 · 11 个课时 · 全部可离线运行</div>
+  <div class="badges">
+    <span class="badge">动手做实验,不是翻页课件</span>
+    <span class="badge">模型训练全过程可视化</span>
+    <span class="badge">数据仅保存在本机浏览器</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section class="howto">
+  <h2>使用方法</h2>
+  <ol>
+    <li>点击下面任意课时卡片,即可打开该节的交互学习页面(与本文件放在同一文件夹即可,无需联网)。</li>
+    <li>每节包含 4 个以上互动模块:原理模拟、数据与模型任务、即时反馈练习、实验记录与项目成果。</li>
+    <li>按模块顺序完成任务,注意查看每一步的反馈与提示;做完后在"实验记录"模块导出学习成果。</li>
+    <li>学习数据只保存在本机浏览器(localStorage),每个页面都提供"清除本机学习数据"按钮。</li>
+  </ol>
+</section>
+
+<section class="unit u1">
+  <div class="unit-head"><h2>第1单元 · 神机妙算:机器能预测</h2><span class="proj">贯通项目:简易身高推断系统</span></div>
+  <div class="unit-desc">从人工智能的起源出发,亲手训练第一个机器学习模型,认识算法家族,最终完成"根据脚长、脚宽、步长推断身高"的完整项目。</div>
+  <div class="cards">
+    <a class="card" href="./单元1_第1节_人工智能的起源与发展.html">
+      <span class="no">第1节</span>
+      <h3>人工智能的起源与发展</h3>
+      <div class="pages">教材 P4—10</div>
+      <div class="desc">重排人工智能大事年表,体验三段论推理与图灵测试,分辨三大流派,调节"数据·算法·算力"三要素。</div>
+      <div class="tags"><span class="tag">时间轴排序</span><span class="tag">三段论推理器</span><span class="tag">图灵测试</span><span class="tag">流派配对</span></div>
+    </a>
+    <a class="card" href="./单元1_第2节_机器学习初体验.html">
+      <span class="no">第2节</span>
+      <h3>机器学习初体验</h3>
+      <div class="pages">教材 P11—18</div>
+      <div class="desc">用温度转换数据训练第一个模型:手动调参感受误差,再看梯度下降自动拟合,理解机器学习基本流程。</div>
+      <div class="tags"><span class="tag">可编辑数据表</span><span class="tag">拟合直线</span><span class="tag">损失曲线</span><span class="tag">预测应用</span></div>
+    </a>
+    <a class="card" href="./单元1_第3节_机器学习大家族.html">
+      <span class="no">第3节</span>
+      <h3>机器学习大家族</h3>
+      <div class="pages">教材 P19—28</div>
+      <div class="desc">在"算法博物馆"分拣监督与无监督学习,做投石车落点回归实验,单步观察 K-means 聚类的每一次迭代。</div>
+      <div class="tags"><span class="tag">任务判断</span><span class="tag">投石车实验</span><span class="tag">R² 对比</span><span class="tag">聚类动画</span></div>
+    </a>
+    <a class="card" href="./单元1_第4节_用机器学习解决问题.html">
+      <span class="no">第4节</span><span class="star">样板课 · 配套Python工具</span>
+      <h3>用机器学习解决问题</h3>
+      <div class="pages">教材 P29—38</div>
+      <div class="desc">完整项目工作台:编辑合成数据、划分数据集、训练并比较线性回归/K近邻/决策树,优化模型并生成项目报告。</div>
+      <div class="tags"><span class="tag">数据编辑器</span><span class="tag">三算法对比</span><span class="tag">优化日志</span><span class="tag">模型卡导出</span></div>
+    </a>
+  </div>
+</section>
+
+<section class="unit u2">
+  <div class="unit-head"><h2>第2单元 · 洞明世事:机器能识别</h2><span class="proj">贯通项目:昆虫图像识别系统</span></div>
+  <div class="unit-desc">从一个神经元到多层网络,从像素到卷积特征,亲手完成昆虫图像分类项目的数据整理、训练调参与错误分析。</div>
+  <div class="cards">
+    <a class="card" href="./单元2_第1节_神经网络与深度学习.html">
+      <span class="no">第1节</span>
+      <h3>神经网络与深度学习</h3>
+      <div class="pages">教材 P44—52</div>
+      <div class="desc">调节权重与偏置让感知机学会逻辑门,搭建多层网络单步观察前向传播,训练鸢尾花分类器看损失下降。</div>
+      <div class="tags"><span class="tag">感知机实验台</span><span class="tag">激活函数</span><span class="tag">前向传播单步</span><span class="tag">训练曲线</span></div>
+    </a>
+    <a class="card" href="./单元2_第2节_卷积神经网络及其应用.html">
+      <span class="no">第2节</span>
+      <h3>卷积神经网络及其应用</h3>
+      <div class="pages">教材 P53—64</div>
+      <div class="desc">在像素画板上理解灰度矩阵,单步观看卷积核滑动与特征图生成,对比池化方法,亲手拼装 LeNet 七层结构。</div>
+      <div class="tags"><span class="tag">像素矩阵</span><span class="tag">卷积动画</span><span class="tag">步长与填充</span><span class="tag">LeNet拼装</span></div>
+    </a>
+    <a class="card" href="./单元2_第3节_用深度学习实现图像分类.html">
+      <span class="no">第3节</span>
+      <h3>用深度学习实现图像分类</h3>
+      <div class="pages">教材 P65—78</div>
+      <div class="desc">整理与清洗昆虫数据集,预览数据增强,调节轮次/学习率/批大小观察欠拟合与过拟合,用混淆矩阵分析错误。</div>
+      <div class="tags"><span class="tag">数据清洗</span><span class="tag">增强预览</span><span class="tag">训练调参</span><span class="tag">混淆矩阵</span></div>
+    </a>
+  </div>
+</section>
+
+<section class="unit u3">
+  <div class="unit-head"><h2>第3单元 · 妙笔生花:机器能创作</h2><span class="proj">贯通项目:贵州传统文化电子明信片</span></div>
+  <div class="unit-desc">理解 AIGC、扩散模型与多模态模型的原理,学会结构化提示语与伦理核验,最终完成一张原创电子明信片。</div>
+  <div class="cards">
+    <a class="card" href="./单元3_第1节_人工智能生成内容.html">
+      <span class="no">第1节</span>
+      <h3>人工智能生成内容</h3>
+      <div class="pages">教材 P84—92</div>
+      <div class="desc">体验大语言模型"逐词生成"的原理,用角色/背景/任务/格式四要素改写提示语,完成 AIGC 伦理判断与项目启动。</div>
+      <div class="tags"><span class="tag">逐词生成模拟</span><span class="tag">提示语编辑</span><span class="tag">伦理判断</span><span class="tag">项目规划</span></div>
+    </a>
+    <a class="card" href="./单元3_第2节_图像生成模型.html">
+      <span class="no">第2节</span>
+      <h3>图像生成模型</h3>
+      <div class="pages">教材 P93—100</div>
+      <div class="desc">从墨水扩散类比出发,给图像逐步加噪再一步步去噪,调节步数与噪声强度,在博弈游戏中理解生成对抗网络。</div>
+      <div class="tags"><span class="tag">扩散动画</span><span class="tag">加噪/去噪</span><span class="tag">GAN博弈</span><span class="tag">结果评价</span></div>
+    </a>
+    <a class="card" href="./单元3_第3节_文本与图像的多模态模型.html">
+      <span class="no">第3节</span>
+      <h3>文本与图像的多模态模型</h3>
+      <div class="pages">教材 P101—111</div>
+      <div class="desc">拆解 CLIP 双塔结构,连线正负样本理解对比学习,操作图文相似度矩阵体验零样本分类,练习文生图提示语。</div>
+      <div class="tags"><span class="tag">CLIP结构</span><span class="tag">相似度矩阵</span><span class="tag">零样本分类</span><span class="tag">匹配度评价</span></div>
+    </a>
+    <a class="card" href="./单元3_第4节_借助多模态模型进行创作.html">
+      <span class="no">第4节</span>
+      <h3>借助多模态模型进行创作</h3>
+      <div class="pages">教材 P112—122</div>
+      <div class="desc">用六栏结构化提示语编辑器多轮优化,体验图生图与蒙版局部编辑,在排版工作台完成明信片并通过版权隐私核验导出。</div>
+      <div class="tags"><span class="tag">提示语版本管理</span><span class="tag">蒙版编辑</span><span class="tag">明信片排版</span><span class="tag">核验导出</span></div>
+    </a>
+  </div>
+</section>
+
+<section class="pybox">
+  <h2>配套 Python 工具:身高推断机器学习工作台</h2>
+  <p>第1单元第4节另配有 Tkinter 图形化 Python 工具,位于 <code>python_tools/单元1_第4节_身高推断机器学习工作台/</code> 文件夹,
+  包含完整源码、使用说明、示例数据与 requirements.txt。未安装 scikit-learn 时自动切换纯 Python 降级模式,同样可完成数据管理、划分、训练、评估、预测、模型保存与项目导出。
+  运行方式:<code>python3 身高推断机器学习工作台.py</code>(详见文件夹内"使用说明.txt")。</p>
+</section>
+
+<section class="safe">
+  <h2>安全与数据说明</h2>
+  <ul>
+    <li>所有页面均为<strong>教学模拟器</strong>,使用合成或匿名示例数据,结果仅用于学习,不代表真实商业系统,不能用于医学、健康或个体评价。</li>
+    <li>全部工具完全离线运行,不调用联网 API,不上传任何数据;学习记录仅保存在本机浏览器中。</li>
+    <li>不要求输入姓名、学号、照片等个人信息;不进行人脸识别或学生画像。</li>
+    <li>AI 生成内容可能虚构:请核验事实、尊重版权、保护隐私。</li>
+  </ul>
+</section>
+
+</main>
+<footer>配套清华大学出版社《信息科技》八年级下册 · 交互网页学习工具 · 仅供课堂教学使用</footer>
+</body>
+</html>
